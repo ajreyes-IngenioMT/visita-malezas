@@ -658,7 +658,7 @@
 
 /* Versión visible. En prueba: "Beta 0.x". Al quedar oficial: 1.0, 1.1, 1.2…
    (suba también VERSION en sw.js para que los teléfonos la tomen) */
-var VERSION_WEB = 'Beta 0.11';
+var VERSION_WEB = 'Beta 0.12';
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -1065,6 +1065,8 @@ function arrancar() {
   }
   $('vLogin').classList.remove('oculto');
   $('lPie').textContent = 'Visitas de Malezas · ' + VERSION_WEB;
+  /* despertar el servidor mientras se escribe la clave: el ingreso sale más rápido */
+  if (navigator.onLine !== false && (API_URL || EN_APPS_SCRIPT)) servidor('ping').catch(function () {});
 }
 
 /* --------------------------------------------- instalación como aplicación */
