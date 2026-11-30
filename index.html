@@ -187,6 +187,15 @@
     color:var(--tenue);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px}
   .con-ojo .ojo:hover{color:var(--verde-osc);background:var(--verde-tenue)}
   .con-ojo .ojo svg{width:21px;height:21px}
+  .anom-ico{width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+  .anom-ico b{display:block;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:18px solid #7B1FA2;
+    filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}
+  .anom-ico.bajo b{border-bottom-color:#D32F2F}
+  .rampa{display:inline-block;width:90px;height:10px;border-radius:3px;vertical-align:-1px;margin:0 4px;
+    background:linear-gradient(90deg,#A50026,#F46D43,#FEE08B,#A6D96A,#1A9850)}
+  .revisar-lista{margin:6px 0 0;padding:0;list-style:none}
+  .revisar-lista li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--linea2);font-size:14px}
+  .revisar-lista li i{flex:none}
   .optima{display:inline-block;background:var(--verde-tenue);color:var(--verde-osc);border-radius:8px;padding:3px 8px;font-weight:800;margin-top:4px}
   @media (max-width:760px){ .ayuda{top:4px;right:4px;width:19px;height:19px;font-size:11px;line-height:16px} }
   .kpi.ventana{border-left-color:var(--ambar)}.kpi.ventana b{color:var(--ambar)}
@@ -560,6 +569,15 @@
         <div id="gAviso"></div>
         <button class="btn" id="gBoton" disabled onclick="maestroPublicar()">Publicar maestro</button>
       </div>
+      <div class="panel">
+        <h2>4. Índices satelitales (Sentinel-2)</h2>
+        <p class="sub">Cada noche se baja de Copernicus una imagen sin nubes de las fincas con lotes en ventana o que abren en los
+          próximos días. El mapa la muestra y marca los puntos a revisar en cada lote.</p>
+        <div id="iEstado"><div class="cargando">…</div></div>
+        <div id="iAviso"></div>
+        <div class="fila"><button class="btn" onclick="indicesActualizar(false)">Bajar lo que falte ahora</button>
+          <button class="btn sec" onclick="indicesActualizar(true)">Volver a bajar todo</button></div>
+      </div>
     </div>
     <p class="pie-app" id="pieApp"></p>
   </main>
@@ -613,6 +631,8 @@
       <div class="rapidas"><button onclick="repartirIgual()">Repartir igual</button><button onclick="completarUltima()">Completar con la última</button></div>
     </div>
 
+    <div class="bloque oculto" id="cRevisar"></div>
+
     <div class="bloque resultado-lote" id="cResultado"></div>
 
     <div class="bloque">
@@ -658,7 +678,7 @@
 
 /* Versión visible. En prueba: "Beta 0.x". Al quedar oficial: 1.0, 1.1, 1.2…
    (suba también VERSION en sw.js para que los teléfonos la tomen) */
-var VERSION_WEB = 'Beta 0.12';
+var VERSION_WEB = 'Beta 0.13';
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -724,6 +744,325 @@ function toast(t, ms) {
   clearTimeout(TOAST_T); TOAST_T = setTimeout(function () { e.classList.add('oculto'); }, ms || 3500);
 }
 function abrirModal(html) { $('modalCuerpo').innerHTML = html; ponerOjos($('modalCuerpo')); $('velo').classList.remove('oculto'); $('modal').classList.remove('oculto'); }
+/* ==========================================================================
+ *  ÍNDICES SATELITALES (Sentinel-2)
+ *  El servidor guarda por finca un PNG: R = MSAVI, G = NDVI, B = NDRE (0..1 ->
+ *  0..255), A = 0 donde había nube. Aquí se colorea, se reproyecta a la vista
+ *  del mapa y se buscan las anomalías de cada lote contra su propia mediana.
+ *  Todo queda en el teléfono (almacén idx) para usarse sin señal.
+ * ========================================================================== */
+var INDICE_MODO = 'no';      // no | auto | 0 (MSAVI) | 1 (NDVI) | 2 (NDRE); se lee del teléfono al arrancar
+var INDICE_NOMBRES = ['MSAVI', 'NDVI', 'NDRE'];
+var IDX_LISTA = [];           // lo que el servidor tiene
+var IDX_MEM = {};                                  // clave -> {meta, ancho, alto, px (Uint8ClampedArray)}
+var IDX_ANOM = {};                                 // lote -> {indice, escena, puntos:[...]}
+var IDX_CAPA = null, IDX_PINTADAS = {}, MAPA_FINCAS = [], CAP_REVISAR = null;
+
+function idxClave(zona, finca) { return String(zona).trim() + '|' + norm(finca); }
+function idxMeta(zona, finca) { var k = idxClave(zona, finca); return IDX_LISTA.filter(function (m) { return idxClave(m.zona, m.finca) === k; })[0] || null; }
+
+function indicesLista() {
+  if (navigator.onLine === false) return Promise.resolve(IDX_LISTA);
+  return servidor('getIndicesLista', TOKEN).then(function (l) {
+    IDX_LISTA = l || []; LS.set('idxLista', IDX_LISTA);
+    /* limpieza: lo que el servidor ya no tiene se borra del teléfono */
+    var vale = {}; IDX_LISTA.forEach(function (m) { vale[idxClave(m.zona, m.finca)] = m.escena; });
+    bd('idx', 'readonly', function (a) { return a.getAllKeys(); }).then(function (ks) {
+      (ks || []).forEach(function (k) { if (!vale[k]) bd('idx', 'readwrite', function (a) { return a.delete(k); }).catch(function () {}); });
+    }).catch(function () {});
+    return IDX_LISTA;
+  }).catch(function () { return IDX_LISTA; });
+}
+
+/** Imagen de la finca ya decodificada: del teléfono si está al día, si no del servidor. */
+function indiceFinca(zona, finca, soloLocal) {
+  var k = idxClave(zona, finca), meta = idxMeta(zona, finca);
+  if (IDX_MEM[k] && (!meta || IDX_MEM[k].meta.escena === meta.escena)) return Promise.resolve(IDX_MEM[k]);
+  return bd('idx', 'readonly', function (a) { return a.get(k); }).catch(function () { return null; }).then(function (g) {
+    var alDia = g && (!meta || g.meta.escena === meta.escena);
+    if (alDia || (g && (soloLocal || navigator.onLine === false))) return g;
+    if (!meta || soloLocal || navigator.onLine === false) return null;
+    return servidor('getIndiceFinca', TOKEN, zona, finca).then(function (m) {
+      var png = m.png; delete m.png;
+      var reg = { clave: k, meta: m, png: png, cuando: Date.now() };
+      return bd('idx', 'readwrite', function (a) { return a.put(reg); }).catch(function () {}).then(function () { return reg; });
+    });
+  }).then(function (reg) {
+    if (!reg) return null;
+    return decodificarPng(reg.png).then(function (d) {
+      IDX_MEM[k] = { meta: reg.meta, ancho: d.ancho, alto: d.alto, px: d.px };
+      return IDX_MEM[k];
+    });
+  });
+}
+
+function decodificarPng(b64) {
+  return new Promise(function (ok, mal) {
+    var im = new Image();
+    im.onload = function () {
+      var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      var x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      ok({ ancho: c.width, alto: c.height, px: x.getImageData(0, 0, c.width, c.height).data });
+    };
+    im.onerror = function () { mal(new Error('No se pudo leer la imagen de índices.')); };
+    im.src = 'data:image/png;base64,' + b64;
+  });
+}
+
+/* Canal según la visita que toca: V1 poca cobertura -> MSAVI; V2 -> NDVI; V3 caña cerrada -> NDRE */
+function canalDeLote(lote) {
+  var it = AGENDA_IDX && AGENDA_IDX[normLote(lote)];
+  var n = it && it.actual ? it.actual.n : 2;
+  return n <= 1 ? 0 : n >= 3 ? 2 : 1;
+}
+var AGENDA_IDX = null;
+function prepararAgendaIdx() { AGENDA_IDX = {}; AGENDA.forEach(function (it) { AGENDA_IDX[normLote(it.lote)] = it; }); }
+
+function dentroAnillos(anillos, x, y) {
+  var dentro = false;
+  anillos.forEach(function (a) {
+    for (var i = 0, j = a.length - 2; i < a.length; j = i, i += 2) {
+      var yi = a[i + 1], yj = a[j + 1];
+      if ((yi > y) !== (yj > y) && x < (a[j] - a[i]) * (y - yi) / (yj - yi) + a[i]) dentro = !dentro;
+    }
+  });
+  return dentro;
+}
+
+/** Qué lote cae en cada píxel (índice en formas, -1 fuera). Se guarda con la imagen. */
+function lotesPorPixel(I, g) {
+  if (I.lotes && I.lotesDe === g) return I.lotes;
+  var c = I.meta.caja, W = I.ancho, H = I.alto, m = new Int16Array(W * H).fill(-1);
+  g.formas.forEach(function (f, n) {
+    var i0 = Math.max(0, Math.floor((f.caja[0] - c[0]) / 10)), i1 = Math.min(W - 1, Math.ceil((f.caja[2] - c[0]) / 10));
+    var j0 = Math.max(0, Math.floor((c[3] - f.caja[3]) / 10)), j1 = Math.min(H - 1, Math.ceil((c[3] - f.caja[1]) / 10));
+    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
+      if (dentroAnillos(f.anillos, c[0] + (i + 0.5) * 10, c[3] - (j + 0.5) * 10)) m[j * W + i] = n;
+    }
+  });
+  I.lotes = m; I.lotesDe = g;
+  return m;
+}
+
+/**
+ * Anomalías de cada lote: píxeles interiores (sin orilla) que se apartan de la
+ * mediana del lote más de 2.5 desviaciones robustas y más de 0.06. Se juntan
+ * en manchas (vecinos) de 3 píxeles o más (300 m²); de cada mancha sale un punto.
+ */
+function anomaliasFinca(I, g) {
+  var W = I.ancho, H = I.alto, px = I.px, c = I.meta.caja, lot = lotesPorPixel(I, g), utm = g.paquete.utm || 15;
+  var out = {};
+  g.formas.forEach(function (f, n) {
+    var canal = canalDeLote(f.lote), vals = [], idxs = [];
+    var i0 = Math.max(1, Math.floor((f.caja[0] - c[0]) / 10)), i1 = Math.min(W - 2, Math.ceil((f.caja[2] - c[0]) / 10));
+    var j0 = Math.max(1, Math.floor((c[3] - f.caja[3]) / 10)), j1 = Math.min(H - 2, Math.ceil((c[3] - f.caja[1]) / 10));
+    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
+      var p = j * W + i;
+      if (lot[p] !== n || lot[p - 1] !== n || lot[p + 1] !== n || lot[p - W] !== n || lot[p + W] !== n) continue;
+      if (px[p * 4 + 3] < 128) continue;
+      vals.push(px[p * 4 + canal] / 255); idxs.push(p);
+    }
+    var res = { indice: INDICE_NOMBRES[canal], escena: I.meta.escena, n: vals.length, mediana: null, puntos: [] };
+    out[normLote(f.lote)] = res;
+    if (vals.length < 20) return;
+    var ord = vals.slice().sort(function (a, b) { return a - b; }), med = ord[ord.length >> 1];
+    var dev = vals.map(function (v) { return Math.abs(v - med); }).sort(function (a, b) { return a - b; });
+    var mad = dev[dev.length >> 1] * 1.4826 + 0.015;
+    res.mediana = med;
+    var marca = {};
+    vals.forEach(function (v, k) { var d = v - med; if (Math.abs(d) > 0.06 && Math.abs(d) / mad > 2.5) marca[idxs[k]] = d; });
+    var visto = {};
+    Object.keys(marca).forEach(function (k0) {
+      k0 = Number(k0); if (visto[k0]) return;
+      var signo = marca[k0] > 0, pila = [k0], comp = []; visto[k0] = 1;
+      while (pila.length) {
+        var q = pila.pop(); comp.push(q);
+        [q - 1, q + 1, q - W, q + W].forEach(function (r) {
+          if (!visto[r] && marca[r] !== undefined && (marca[r] > 0) === signo) { visto[r] = 1; pila.push(r); }
+        });
+      }
+      if (comp.length < 3) return;
+      var sx = 0, sy = 0, sd = 0;
+      comp.forEach(function (q) { sx += q % W; sy += Math.floor(q / W); sd += marca[q]; });
+      var x = c[0] + (sx / comp.length + 0.5) * 10, y = c[3] - (sy / comp.length + 0.5) * 10, ll = utmAGeo(x, y, utm);
+      res.puntos.push({ lat: ll[1], lon: ll[0], alto: signo, dif: sd / comp.length, valor: med + sd / comp.length, m2: comp.length * 100 });
+    });
+    res.puntos.sort(function (a, b) { return b.m2 * Math.abs(b.dif) - a.m2 * Math.abs(a.dif); });
+    res.puntos = res.puntos.slice(0, 5);
+  });
+  return out;
+}
+
+function anomaliasDeLote(zona, finca, lote) {
+  if (!IDX_LISTA.length && !navigator.onLine) return Promise.resolve(null);
+  if (!AGENDA_IDX) prepararAgendaIdx();
+  return Promise.all([indiceFinca(zona, finca), geometria(zona, finca, navigator.onLine === false).catch(function () { return null; })])
+    .then(function (r) {
+      if (!r[0] || !r[1]) return null;
+      var a = anomaliasFinca(r[0], r[1]);
+      Object.keys(a).forEach(function (k) { IDX_ANOM[k] = a[k]; });
+      return a[normLote(lote)] || null;
+    }).catch(function () { return null; });
+}
+
+var RAMPA = [[165, 0, 38], [244, 109, 67], [254, 224, 139], [166, 217, 106], [26, 152, 80]];
+function colorRampa(t) {
+  t = Math.max(0, Math.min(1, t)) * 4; var i = Math.min(3, Math.floor(t)), f = t - i, a = RAMPA[i], b = RAMPA[i + 1];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+
+/** Lienzo en lat/lon (lo que pide Leaflet), coloreado con el índice elegido y estirado al 2–98 % de la finca. */
+function lienzoIndice(I, g, modo) {
+  var c = I.meta.caja, utm = g.paquete.utm || 15, W = I.ancho, H = I.alto, px = I.px;
+  var lot = modo === 'auto' ? lotesPorPixel(I, g) : null;
+  var canalDe = []; if (lot) g.formas.forEach(function (f, n) { canalDe[n] = canalDeLote(f.lote); });
+  var canalPx = function (p) { return modo === 'auto' ? (lot[p] >= 0 ? canalDe[lot[p]] : 1) : Number(modo); };
+  var muestra = [];
+  for (var p = 0; p < W * H; p += 7) if (px[p * 4 + 3] > 127) muestra.push(px[p * 4 + canalPx(p)]);
+  muestra.sort(function (a, b) { return a - b; });
+  var lo = muestra.length ? muestra[Math.floor(muestra.length * 0.02)] : 0, hi = muestra.length ? muestra[Math.floor(muestra.length * 0.98)] : 255;
+  if (hi - lo < 10) hi = lo + 10;
+  var esq = [utmAGeo(c[0], c[1], utm), utmAGeo(c[2], c[1], utm), utmAGeo(c[0], c[3], utm), utmAGeo(c[2], c[3], utm)];
+  var oeste = Math.min.apply(null, esq.map(function (e) { return e[0]; })), este = Math.max.apply(null, esq.map(function (e) { return e[0]; }));
+  var sur = Math.min.apply(null, esq.map(function (e) { return e[1]; })), norte = Math.max.apply(null, esq.map(function (e) { return e[1]; }));
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var x = cv.getContext('2d'), img = x.createImageData(W, H), d = img.data;
+  for (var v = 0; v < H; v++) for (var u = 0; u < W; u++) {
+    var lon = oeste + (u + 0.5) / W * (este - oeste), lat = norte - (v + 0.5) / H * (norte - sur);
+    var m = geoAUtm(lon, lat, utm), i = Math.floor((m[0] - c[0]) / 10), j = Math.floor((c[3] - m[1]) / 10);
+    if (i < 0 || j < 0 || i >= W || j >= H) continue;
+    var q = j * W + i; if (px[q * 4 + 3] < 128) continue;
+    var col = colorRampa((px[q * 4 + canalPx(q)] - lo) / (hi - lo)), o = (v * W + u) * 4;
+    d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  return { url: cv.toDataURL('image/png'), limites: [[sur, oeste], [norte, este]] };
+}
+
+/** Pinta la capa de índices y las anomalías de las fincas que se ven (con zoom 13 o más). */
+function indicesEnMapa(reiniciar) {
+  if (!LMAPA) return;
+  if (reiniciar || INDICE_MODO === 'no') {
+    if (IDX_CAPA) LMAPA.removeLayer(IDX_CAPA);
+    IDX_CAPA = null; IDX_PINTADAS = {};
+  }
+  if (INDICE_MODO === 'no') return;
+  if (!IDX_CAPA) IDX_CAPA = L.layerGroup().addTo(LMAPA);
+  if (LMAPA.getZoom() < 13) {
+    if (MAPA_FINCAS.length > 1 && !IDX_AVISO_ZOOM) { IDX_AVISO_ZOOM = true; toast('Acérquese al mapa para ver el índice.'); }
+    return;
+  }
+  if (!AGENDA_IDX) prepararAgendaIdx();
+  var vista = LMAPA.getBounds();
+  MAPA_FINCAS.forEach(function (x) {
+    var k = idxClave(x.zona, x.finca);
+    if (IDX_PINTADAS[k]) return;
+    var meta = idxMeta(x.zona, x.finca);
+    var cj = meta && meta.caja && meta.caja.length === 4 ? meta.caja : null;
+    if (cj) {
+      var a = utmAGeo(cj[0], cj[1], 15), b = utmAGeo(cj[2], cj[3], 15);
+      if (!vista.intersects(L.latLngBounds([a[1], a[0]], [b[1], b[0]]))) return;
+    } else if (navigator.onLine !== false) return;
+    IDX_PINTADAS[k] = 'cargando';
+    indiceFinca(x.zona, x.finca).then(function (I) {
+      if (!I || !IDX_CAPA || INDICE_MODO === 'no') { delete IDX_PINTADAS[k]; return; }
+      var lz = lienzoIndice(I, x.g, INDICE_MODO);
+      L.imageOverlay(lz.url, lz.limites, { pane: 'indice', opacity: 0.85, interactive: false }).addTo(IDX_CAPA);
+      var an = anomaliasFinca(I, x.g);
+      Object.keys(an).forEach(function (l) {
+        IDX_ANOM[l] = an[l];
+        an[l].puntos.forEach(function (pt) {
+          L.marker([pt.lat, pt.lon], { icon: L.divIcon({ className: 'anom-ico' + (pt.alto ? '' : ' bajo'), html: '<b></b>', iconSize: [22, 22], iconAnchor: [11, 14] }) })
+            .bindTooltip(textoAnomalia(pt, an[l]), { direction: 'top' }).addTo(IDX_CAPA);
+        });
+      });
+      IDX_PINTADAS[k] = I.meta.escena;
+      pintarLeyendaMapa();
+    }).catch(function () { delete IDX_PINTADAS[k]; });
+  });
+}
+var IDX_AVISO_ZOOM = false;
+
+function textoAnomalia(pt, a) {
+  return (pt.alto ? 'Más verde que el resto del lote: posible manchón de maleza' : 'Menos verde que el resto del lote: posible falla o daño') +
+    '<br>' + a.indice + ' ' + pt.valor.toFixed(2) + ' (lote ' + a.mediana.toFixed(2) + ') · ~' + num(pt.m2, 0) + ' m²';
+}
+
+function leyendaIndice() {
+  var b = function (m, t) { return '<button class="chip chico ' + (String(INDICE_MODO) === String(m) ? 'on' : '') + '" onclick="ponerIndice(\'' + m + '\')">' + t + '</button>'; };
+  var escenas = Object.keys(IDX_PINTADAS).map(function (k) { return IDX_PINTADAS[k]; }).filter(function (e) { return e && e !== 'cargando'; }).sort();
+  return '<span style="flex-basis:100%;height:0"></span><b style="font-size:12px;color:var(--tenue)">ÍNDICE</b> ' +
+    b('no', 'Apagado') + b('auto', 'Según la visita') + b(0, 'MSAVI') + b(1, 'NDVI') + b(2, 'NDRE') +
+    (INDICE_MODO !== 'no'
+      ? '<span>bajo<i class="rampa"></i>alto</span><span><i class="anom-ico" style="display:inline-flex;width:14px;height:12px;background:none"><b style="border-left-width:6px;border-right-width:6px;border-bottom-width:11px"></b></i>más verde (¿maleza?)</span>' +
+        '<span><i class="anom-ico bajo" style="display:inline-flex;width:14px;height:12px;background:none"><b style="border-left-width:6px;border-right-width:6px;border-bottom-width:11px"></b></i>menos verde (¿falla?)</span>' +
+        (escenas.length ? '<span style="color:var(--tenue)">imagen al ' + dm(escenas[escenas.length - 1]) + '</span>' :
+          (IDX_LISTA.length ? '' : '<span style="color:var(--tenue)">todavía no hay imágenes</span>'))
+      : '');
+}
+function ponerIndice(m) {
+  INDICE_MODO = m; LS.set('indiceModo', m); IDX_AVISO_ZOOM = false;
+  if (m !== 'no' && !IDX_LISTA.length) indicesLista().then(function () { mapaRepintar(true); });
+  else mapaRepintar(true);
+}
+
+/** Con "Guardar fincas sin señal": baja también la imagen de índices de esas fincas. */
+function indicesGuardarSinSenal(lista) {
+  return indicesLista().then(function () {
+    var n = 0;
+    return lista.reduce(function (p, f) {
+      return p.then(function () { if (!idxMeta(f.zona, f.finca)) return; return indiceFinca(f.zona, f.finca).then(function (I) { if (I) n++; }, function () {}); });
+    }, Promise.resolve()).then(function () { return n; });
+  });
+}
+
+/* En la captura: los puntos a revisar del lote, con distancia y rumbo desde el GPS. */
+function pintarRevisar() {
+  var e = $('cRevisar'); if (!e || !CAP) return;
+  var r = CAP_REVISAR;
+  if (!r || !r.puntos.length) { e.classList.add('oculto'); return; }
+  e.classList.remove('oculto');
+  var rumbo = function (a, b) {
+    var dy = (b.lat - a.lat) * 111320, dx = (b.lon - a.lon) * 111320 * Math.cos(a.lat * Math.PI / 180);
+    var dist = Math.sqrt(dx * dx + dy * dy), ang = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+    return { m: dist, dir: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(ang / 45) % 8] };
+  };
+  e.innerHTML = '<h3>Puntos a revisar <small style="font-weight:700;color:var(--tenue)">' + h(r.indice) + ' · imagen al ' + dm(r.escena) + '</small></h3>' +
+    '<p class="sub" style="margin:0">Zonas que el satélite ve distintas al resto del lote. Camine hasta ellas y úselas como puntos de muestreo.</p>' +
+    '<ul class="revisar-lista">' + r.puntos.map(function (pt, i) {
+      var rb = CAP.gps ? rumbo(CAP.gps, pt) : null;
+      return '<li><i class="anom-ico' + (pt.alto ? '' : ' bajo') + '" style="width:22px;height:20px"><b></b></i><div><b>' + (i + 1) + '. ' +
+        (pt.alto ? 'Más verde: ¿maleza?' : 'Menos verde: ¿falla o daño?') + '</b><br><span class="sub" style="margin:0">' +
+        (rb ? 'a ' + (rb.m >= 1000 ? num(rb.m / 1000, 1) + ' km' : num(rb.m, 0) + ' m') + ' al ' + rb.dir + ' · ' : '') + '~' + num(pt.m2, 0) + ' m² · ' + pt.lat.toFixed(5) + ', ' + pt.lon.toFixed(5) + '</span></div></li>';
+    }).join('') + '</ul>';
+}
+
+/* Admin */
+var ESTADO_IDX = { SIN_GEOMETRIA: 'no está en el maestro de lotes', SIN_ESCENAS: 'sin imágenes en el período', MUY_GRANDE: 'finca demasiado grande', ERROR: 'error' };
+function indicesEstado() {
+  servidor('adminEstadoIndices', TOKEN).then(function (r) {
+    var ok = r.fincas.filter(function (f) { return f.estado === 'OK'; });
+    var ult = ok.map(function (f) { return f.escena; }).sort().pop();
+    $('iEstado').innerHTML = (r.llave ? '' : '<div class="aviso ojo">Falta la llave de Copernicus: en Apps Script → Configuración del proyecto → ' +
+        'Propiedades de la secuencia de comandos, agregue <b>CDSE_ID</b> y <b>CDSE_SECRET</b>.</div>') +
+      '<div class="kpis"><div class="kpi"><b>' + r.necesarias + '</b><span>fincas con visitas cerca</span></div>' +
+      '<div class="kpi"><b>' + ok.length + '</b><span>con imagen</span></div>' +
+      (ult ? '<div class="kpi"><b style="font-size:18px">' + dmy(ult) + '</b><span>escena más reciente</span></div>' : '') +
+      '<div class="kpi"><b style="font-size:18px">' + (r.automatico ? 'Sí, 3 a. m.' : 'No') + '</b><span>actualización diaria</span></div></div>' +
+      (r.fincas.filter(function (f) { return f.estado !== 'OK'; }).length ? '<p class="sub">Sin imagen: ' + r.fincas.filter(function (f) { return f.estado !== 'OK'; })
+        .map(function (f) { return h(f.finca) + ' (' + h(ESTADO_IDX[f.estado.split(':')[0]] || f.estado) + ')'; }).join(', ') + '</p>' : '');
+  }).catch(function (e) { $('iEstado').innerHTML = '<div class="aviso error">' + h(e.message) + '</div>'; });
+}
+function indicesActualizar(forzar) {
+  mostrar('iAviso', 'info', 'Pidiendo imágenes a Copernicus… puede tardar unos minutos.');
+  servidor('adminActualizarIndices', TOKEN, forzar).then(function (r) {
+    mostrar('iAviso', r.errores.length ? 'ojo' : 'ok', r.fincas + ' finca(s) con visitas cerca: ' + r.nuevas + ' imagen(es) nueva(s), ' + r.alDia + ' ya al día' +
+      (r.sinEscena ? ', ' + r.sinEscena + ' sin escenas en el período' : '') + (r.pendientes ? '. Faltan ' + r.pendientes + ': siguen en la próxima vuelta.' : '.') +
+      (r.errores.length ? '<br>' + r.errores.map(h).join('<br>') : ''));
+    indicesEstado(); IDX_MEM = {}; indicesLista();
+  }).catch(function (e) { mostrar('iAviso', 'error', h(e.message)); });
+}
+
 /* ------------------------------------------------ ojito para ver la clave */
 var OJO_ABIERTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var OJO_CERRADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19C5 19 1 12 1 12a18.6 18.6 0 0 1 5.1-5.9M9.9 5.2A9.6 9.6 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>';
@@ -784,6 +1123,7 @@ var LS = {
   set: function (k, v) { try { localStorage.setItem('vm_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   del: function (k) { try { localStorage.removeItem('vm_' + k); } catch (e) {} }
 };
+INDICE_MODO = LS.get('indiceModo', 'no'); IDX_LISTA = LS.get('idxLista', []);
 
 /* ==========================================================================
  *  LA PUERTA AL SERVIDOR (la misma de los módulos de mapas y ensayos)
@@ -841,8 +1181,9 @@ window.addEventListener('offline', function () { RED.estado = 'caido'; pintarRed
  *  BASE LOCAL (IndexedDB)
  *    cola  — visitas que no han subido, con sus fotos
  *    geom  — geometría de cada finca, para el mapa y el GPS sin señal
+ *    idx   — imagen de índices (Sentinel-2) de cada finca, para usar sin señal
  * ========================================================================== */
-var BD_NOMBRE = 'visitasMalezas', BD_VER = 1;
+var BD_NOMBRE = 'visitasMalezas', BD_VER = 2;
 function bdAbrir() {
   return new Promise(function (ok, mal) {
     if (!window.indexedDB) return mal(new Error('Este navegador no guarda datos sin señal.'));
@@ -851,6 +1192,7 @@ function bdAbrir() {
       var bd = s.result;
       if (!bd.objectStoreNames.contains('cola')) bd.createObjectStore('cola', { keyPath: 'uuid' });
       if (!bd.objectStoreNames.contains('geom')) bd.createObjectStore('geom', { keyPath: 'clave' });
+      if (!bd.objectStoreNames.contains('idx')) bd.createObjectStore('idx', { keyPath: 'clave' });
     };
     s.onsuccess = function () { ok(s.result); };
     s.onerror = function () { mal(s.error); };
@@ -904,6 +1246,7 @@ function cargarTodo(obligatorio) {
   return Promise.all([servidor('getDatosIniciales', TOKEN), json(servidor('getProgramacion', TOKEN))])
     .then(function (r) {
       DATOS = r[0]; PROG = r[1];
+      AGENDA_IDX = null; indicesLista();
       LS.set('datos', DATOS); LS.set('prog', PROG); LS.set('bajado', Date.now());
       return true;
     })
@@ -1647,6 +1990,8 @@ function abrirCaptura(lote, n) {
       'cuenta para el programa del lote y sale con su nombre.</div>' : '';
   pintarVisitaChips(); pintarPuntos(); pintarControl(); pintarMalezas(); pintarPropuestas(); pintarFotos();
   mostrar('cAviso');
+  $('cRevisar').classList.add('oculto'); CAP_REVISAR = null;
+  anomaliasDeLote(info.zona, info.finca, info.lote).then(function (r) { if (CAP && CAP.lote === info.lote) { CAP_REVISAR = r; pintarRevisar(); } });
   if (LMAPA) LMAPA.closePopup();
   $('hoja').classList.remove('oculto'); $('hoja').scrollTop = 0;
   document.body.style.overflow = 'hidden';
@@ -1944,6 +2289,7 @@ function iniciarGPS() {
       else if (r) { e.className = 'gps lejos'; t += ' · está en el lote ' + r.lote + ', no en el ' + CAP.lote; }
       else { e.className = 'gps'; t += r === null ? ' · fuera de los lotes de la finca' : ''; }
       e.querySelector('span').textContent = t;
+      pintarRevisar();
     });
   }, function () { e.querySelector('span').textContent = 'Sin GPS (permiso negado o sin señal de satélite). Se guarda sin ubicación.'; },
   { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
@@ -2116,8 +2462,14 @@ function guardarFincasSinSenal() {
   mostrar('mAvisoMapa', 'info', 'Guardando ' + lista.length + ' finca(s) en el teléfono…');
   var ok = 0, mal = 0;
   (function sig(i) {
-    if (i >= lista.length) return mostrar('mAvisoMapa', ok ? 'ok' : 'error',
-      ok + ' finca(s) guardadas para usar sin señal.' + (mal ? ' ' + mal + ' sin geometría publicada.' : ''));
+    if (i >= lista.length) {
+      mostrar('mAvisoMapa', ok ? 'ok' : 'error', ok + ' finca(s) guardadas para usar sin señal.' + (mal ? ' ' + mal + ' sin geometría publicada.' : '') +
+        ' Bajando índices…');
+      return indicesGuardarSinSenal(lista).then(function (n) {
+        mostrar('mAvisoMapa', ok ? 'ok' : 'error', ok + ' finca(s) guardadas para usar sin señal' + (n ? ', ' + n + ' con imagen de índices' : '') + '.' +
+          (mal ? ' ' + mal + ' sin geometría publicada.' : ''));
+      });
+    }
     delete GEOM[lista[i].zona + '|' + lista[i].finca];
     bd('geom', 'readwrite', function (a) { return a.delete(lista[i].zona + '|' + lista[i].finca); }).catch(function () {})
       .then(function () { return geometria(lista[i].zona, lista[i].finca); })
@@ -2176,6 +2528,8 @@ function mapaIniciar() {
         { maxZoom: 19, maxNativeZoom: 18, attribution: 'Esri, Maxar' }).addTo(LMAPA);
       LMAPA.setView([14.1, -91.2], 11);
       LMAPA.on('zoomend', function () { $('mapaL').classList.toggle('sin-etq', LMAPA.getZoom() < 14); });
+      LMAPA.createPane('indice'); LMAPA.getPane('indice').style.zIndex = 350;
+      LMAPA.on('moveend', function () { indicesEnMapa(false); });
       if (!MAPA_FOCO) $('mFinca').value = '*';
     }
     setTimeout(function () { LMAPA.invalidateSize(); }, 50);
@@ -2268,7 +2622,8 @@ function pintarLeyendaMapa() {
         '<span><i style="background:#4A90D9"></i>Próxima</span><span><i style="background:#1E9E4A"></i>Hecha</span>'
       : rangosControl().map(function (x) { return '<span><i style="background:' + COLOR_CLASE[x[0]] + '"></i>' + ROT_CLASE[x[0]] + ' ' + x[1] + '</span>'; }).join('')) +
     '<span><i style="background:transparent;border:2px solid #fff;outline:1px solid #999"></i>' + (MAPA_COLOR === 'programa' ? 'Sin programa' : 'Sin visita') + '</span>' +
-    '<span><i style="background:#555;border:2px solid #fff;border-radius:50%;outline:1px solid #999"></i>Punto de muestreo</span>';
+    '<span><i style="background:#555;border:2px solid #fff;border-radius:50%;outline:1px solid #999"></i>Punto de muestreo</span>' +
+    leyendaIndice();
 }
 
 function mapaDibujar(g, zona, finca, mismaVista) { mapaDibujarVarias([{ g: g, zona: zona, finca: finca }], mismaVista); }
@@ -2292,7 +2647,9 @@ function mapaDibujarVarias(lista, mismaVista) {
     var it = ag[normLote(f.lote)], col;
     if (MAPA_COLOR === 'control') { var u = ultimaVisita(f.lote); col = u ? COLOR_CLASE[claseCob(Number(u[3]))] : null; }
     else col = it ? COLOR_EST[it.estado] : null;
-    var capa = L.polygon(anillos, { renderer: LRENDER, color: col || '#FFFFFF', weight: col ? 2.5 : 1.2, fillColor: col || '#FFFFFF', fillOpacity: col ? 0.45 : 0.05 });
+    var conIdx = INDICE_MODO !== 'no';
+    var capa = L.polygon(anillos, { renderer: LRENDER, color: col || '#FFFFFF', weight: col ? 2.5 : 1.2, fillColor: col || '#FFFFFF',
+      fillOpacity: conIdx ? 0.01 : (col ? 0.45 : 0.05) });
     capa.bindTooltip(String(f.lote), { permanent: true, direction: 'center', className: 'etq-lote' });
     capa.on('click', function () { popupLote(capa, f, it, zona, finca); });
     capa.addTo(LCAPA); LCAPAS[normLote(f.lote)] = capa;
@@ -2320,6 +2677,8 @@ function mapaDibujarVarias(lista, mismaVista) {
     MAPA_FOCO = null;
   }
   $('mapaL').classList.toggle('sin-etq', LMAPA.getZoom() < 14);
+  MAPA_FINCAS = lista.map(function (x) { return { zona: x.zona, finca: x.finca, g: x.g }; });
+  indicesEnMapa(true);
 }
 
 function popupLote(capa, f, it, zona, finca) {
@@ -2332,6 +2691,8 @@ function popupLote(capa, f, it, zona, finca) {
         (v.hecha ? ' (control ' + num(v.hecha[2], 0) + ' %' + (v.hecha[5] && it.sup && norm(v.hecha[5]) !== norm(it.sup) ? ', apoyo de ' + h(v.hecha[5]) : '') + ')' : '');
     });
   } else t += '<br><i>Sin fecha de corte ni siembra</i>';
+  var an = IDX_ANOM[normLote(f.lote)];
+  if (an && an.puntos.length) t += '<br><span style="color:#7B1FA2">▲</span> ' + an.puntos.length + (an.puntos.length === 1 ? ' punto' : ' puntos') + ' a revisar (' + an.indice + ' al ' + dm(an.escena) + ')';
   if (SES.captura) t += '<br><button class="btn chico" style="margin-top:8px" onclick="abrirCaptura(\'' + h(f.lote) + '\')">Registrar visita</button>';
   capa.bindPopup(t).openPopup();
 }
@@ -2661,6 +3022,7 @@ function dibujarMapaReporte(visitas) {
 
 function adminIniciar() {
   prepararSoltar();
+  indicesEstado();
   servidor('adminCarpeta', TOKEN, '').then(pintarCarpeta).catch(function (e) { mostrar('dCarpeta', 'error', h(e.message)); });
   json(servidor('adminEstadoCorreo', TOKEN)).then(correoPintar).catch(function (e) { $('coEstado').innerHTML = '<div class="aviso error">' + h(e.message) + '</div>'; });
   servidor('getResumenEventos', TOKEN).then(function (r) {
