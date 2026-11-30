@@ -110,11 +110,29 @@
   .tarjeta-app.nueva{background:var(--ambar-bg);border-color:#F0D49A}
   .tarjeta-app.aldia{background:var(--verde-tenue);border-color:#CDE6D5}
   .lateral .pie-lat{margin-top:auto;padding:12px 16px;font-size:11.5px;color:var(--tenue);border-top:1px solid var(--linea2)}
+  .lateral .plegar{display:none}
+  .lateral .solo-mini{display:none}
+  .lateral button.op{position:relative}
+  .lateral button.op .punto{top:6px;right:auto;left:30px}
   @media (min-width:1100px){
-    .lateral{transform:none;z-index:25;top:0}
+    .lateral{transform:none;z-index:25;top:0;transition:width .2s ease}
     .velo-lat{display:none}
+    #vApp{padding-left:272px;transition:padding-left .2s ease}
     .hamb{display:none}
-    #vApp{padding-left:272px}
+    .lateral .plegar{display:flex;position:absolute;top:18px;right:10px;width:30px;height:30px;border-radius:8px;border:1px solid var(--linea);
+      background:#fff;color:var(--tenue);cursor:pointer;align-items:center;justify-content:center;z-index:2}
+    .lateral .plegar svg{width:18px;height:18px;transition:transform .2s}
+    .lateral .quien{padding-right:46px}
+    body.lat-mini .lateral{width:72px;overflow-x:hidden}
+    body.lat-mini #vApp{padding-left:72px}
+    body.lat-mini .lateral .txt, body.lat-mini .lateral .grupo, body.lat-mini .lateral .tarjeta-app,
+    body.lat-mini .lateral .quien div, body.lat-mini .lateral .pie-lat{display:none}
+    body.lat-mini .lateral .solo-mini{display:block}
+    body.lat-mini .lateral .quien{padding:62px 0 12px;justify-content:center}
+    body.lat-mini .lateral .plegar{right:20px}
+    body.lat-mini .lateral .plegar svg{transform:rotate(180deg)}
+    body.lat-mini .lateral button.op{justify-content:center;padding:12px 0}
+    body.lat-mini .lateral nav, body.lat-mini .lateral .acciones{padding-left:8px;padding-right:8px}
   }
 
   /* ---------- aviso de instalación (enlace compartido) ---------- */
@@ -253,6 +271,7 @@
   .leaflet-tooltip.etq-lote{background:transparent;border:0;box-shadow:none;color:#fff;font:700 11px var(--sans);
     text-shadow:0 0 3px #000,0 1px 3px #000;padding:0}
   .leaflet-tooltip.etq-lote:before{display:none}
+  #mapaL.sin-etq .leaflet-tooltip.etq-lote{display:none}
 
   /* ---------- modal ---------- */
   .velo{position:fixed;inset:0;background:rgba(20,30,24,.5);z-index:1200}
@@ -326,7 +345,7 @@
 <!-- ===================== APLICACIÓN ===================== -->
 <section id="vApp" class="oculto">
   <header>
-    <button class="hamb" id="hHamb" onclick="abrirLateral()" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="punto oculto" id="hPunto"></i></button>
+    <button class="hamb" id="hHamb" onclick="alternarLateral()" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="punto oculto" id="hPunto"></i></button>
     <div class="marca"><svg><use href="#logo"/></svg>
       <div style="min-width:0"><b id="hTitulo">Visitas de Malezas</b><span id="hZafra">Zafra</span></div></div>
     <button class="conexion" id="estadoRed" onclick="sincronizar(true)" title="Tocar para sincronizar">
@@ -336,23 +355,25 @@
   <div class="franja"></div>
   <div class="velo-lat oculto" id="veloLat" onclick="cerrarLateral()"></div>
   <aside class="lateral" id="lateral">
+    <button class="plegar" onclick="alternarLateral()" title="Ocultar o mostrar la barra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div class="quien"><span class="avatar" id="mAvatar" style="display:flex;align-items:center;justify-content:center">--</span>
       <div style="min-width:0"><b id="mNombre"></b><span id="mRol"></span></div></div>
     <nav id="nav">
-    <button class="op on" data-tab="tablero" onclick="irTab('tablero')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Visitar</button>
-    <button class="op" data-tab="plan" onclick="irTab('plan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3v3H7z"/></svg>Plan</button>
-    <button class="op" data-tab="mapa" onclick="irTab('mapa')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
-    <button class="op" data-tab="visitas" onclick="irTab('visitas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Hechas</button>
-    <button class="op" data-tab="reportes" onclick="irTab('reportes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Reportes</button>
-    <button class="op oculto" data-tab="admin" id="navAdmin" onclick="irTab('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Admin</button>
+    <button class="op on" data-tab="tablero" onclick="irTab('tablero')" title="Visitar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="txt">Visitar</span></button>
+    <button class="op" data-tab="plan" onclick="irTab('plan')" title="Plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3v3H7z"/></svg><span class="txt">Plan</span></button>
+    <button class="op" data-tab="mapa" onclick="irTab('mapa')" title="Mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span class="txt">Mapa</span></button>
+    <button class="op" data-tab="visitas" onclick="irTab('visitas')" title="Hechas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span class="txt">Hechas</span></button>
+    <button class="op" data-tab="reportes" onclick="irTab('reportes')" title="Reportes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="txt">Reportes</span></button>
+    <button class="op oculto" data-tab="admin" id="navAdmin" onclick="irTab('admin')" title="Admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span class="txt">Admin</span></button>
     </nav>
     <div class="grupo">App móvil</div>
+    <div class="acciones solo-mini"><button class="op" id="miniApp" title="App móvil" onclick="alternarLateral()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><i class="punto oculto" id="miniPunto"></i></button></div>
     <div class="tarjeta-app" id="tarjetaApp"></div>
     <div class="grupo">Cuenta</div>
     <div class="acciones">
-      <button class="op" onclick="sincronizar(true);cerrarLateral()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 4v5h-5M3 20v-5h5"/></svg>Sincronizar ahora</button>
-      <button class="op" onclick="abrirCambioClave()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Cambiar mi clave</button>
-      <button class="op" onclick="salir()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Salir</button>
+      <button class="op" onclick="sincronizar(true);cerrarLateral()" title="Sincronizar ahora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 4v5h-5M3 20v-5h5"/></svg><span class="txt">Sincronizar ahora</span></button>
+      <button class="op" onclick="abrirCambioClave()" title="Cambiar mi clave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="txt">Cambiar mi clave</span></button>
+      <button class="op" onclick="salir()" title="Salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="txt">Salir</span></button>
     </div>
     <div class="pie-lat" id="pieLat"></div>
   </aside>
@@ -601,7 +622,7 @@
 
 /* Versión visible. En prueba: "Beta 0.x". Al quedar oficial: 1.0, 1.1, 1.2…
    (suba también VERSION en sw.js para que los teléfonos la tomen) */
-var VERSION_WEB = 'Beta 0.7';
+var VERSION_WEB = 'Beta 0.8';
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -838,6 +859,15 @@ function iniciales(n) {
   return p.length ? (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase() : '--';
 }
 /* barra lateral: en el teléfono se abre con ☰; en pantalla ancha queda fija */
+function anchaPantalla() { return window.matchMedia && matchMedia('(min-width:1100px)').matches; }
+/* en pantalla ancha la barra se pliega a solo íconos (y se recuerda); en el teléfono se abre y cierra */
+function alternarLateral() {
+  if (!anchaPantalla()) return $('lateral').classList.contains('abierta') ? cerrarLateral() : abrirLateral();
+  var mini = !document.body.classList.contains('lat-mini');
+  document.body.classList.toggle('lat-mini', mini); LS.set('latMini', mini);
+  setTimeout(function () { if (LMAPA) LMAPA.invalidateSize(); }, 250);
+}
+if (LS.get('latMini', false)) document.body.classList.add('lat-mini');
 function abrirLateral() { cerrarAvisoApk(false); $('lateral').classList.add('abierta'); $('veloLat').classList.remove('oculto'); }
 function cerrarLateral() { $('lateral').classList.remove('abierta'); $('veloLat').classList.add('oculto'); }
 function cerrarMenu() { cerrarLateral(); }
@@ -1009,7 +1039,7 @@ function pintarTarjetaApp() {
   var t = $('tarjetaApp'); if (!t) return;
   var ult = APK_ULTIMA && APK_ULTIMA.version ? APK_ULTIMA.version : '';
   var nueva = hayApkNueva();
-  $('hPunto').classList.toggle('oculto', !nueva);
+  $('hPunto').classList.toggle('oculto', !nueva); $('miniPunto').classList.toggle('oculto', !nueva);
   t.className = 'tarjeta-app' + (nueva ? ' nueva' : (EN_APK ? ' aldia' : ''));
   if (EN_APPS_SCRIPT) { t.innerHTML = '<b>App de Android</b><p>Ábrala desde el enlace del módulo en GitHub.</p>'; return; }
   if (EN_APK) {
@@ -1158,7 +1188,10 @@ function prepararFiltros() {
   llenarFincasDe('rZona', 'rFinca', true);
   $('hFinca').innerHTML = '<option value="">Todas</option>' + todasLasFincas().map(function (f) { return '<option>' + h(f) + '</option>'; }).join('');
   $('fSup').innerHTML = '<option value="">Todos</option>' + (DATOS.supervisores || []).map(function (s) { return '<option>' + h(s) + '</option>'; }).join('');
-  $('mFinca').innerHTML = todasLasFincasZona().map(function (x) {
+  var zonasM = Object.keys(FINCAS).sort(function (a, b) { return a - b; });
+  $('mFinca').innerHTML = '<option value="*">Todas las fincas</option>' +
+    (zonasM.length > 1 ? zonasM.map(function (z) { return '<option value="Z*|' + h(z) + '">Todas · Zona ' + h(z) + '</option>'; }).join('') : '') +
+    todasLasFincasZona().map(function (x) {
     return '<option value="' + h(x.zona + '|' + x.finca) + '">' + h(x.finca) + ' · Z' + h(x.zona) + '</option>';
   }).join('');
   var hoy = hoyISO();
@@ -1911,7 +1944,7 @@ function dondeEstoy() {
 /* ==========================================================================
  *  MAPA (Leaflet)
  * ========================================================================== */
-var LMAPA = null, LCAPA = null, LYO = null, LCAPAS = {}, MAPA_FOCO = null;
+var LRENDER = null, LMAPA = null, LCAPA = null, LYO = null, LCAPAS = {}, MAPA_FOCO = null;
 var COLOR_EST = { EN_VENTANA: '#E8A317', VENCIDA: '#D32F2F', PROXIMA: '#4A90D9', HECHA: '#1E9E4A', OMITIDA: '#9E9E9E', TERMINADO: '#1E9E4A' };
 
 function cargarLeaflet() {
@@ -1932,9 +1965,8 @@ function mapaIniciar() {
       L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
         { maxZoom: 19, maxNativeZoom: 18, attribution: 'Esri, Maxar' }).addTo(LMAPA);
       LMAPA.setView([14.1, -91.2], 11);
-      if (!$('mFinca').value && $('mFinca').options.length) $('mFinca').selectedIndex = 0;
-      var primera = AGENDA.filter(function (it) { return (it.estado === 'EN_VENTANA' || it.estado === 'VENCIDA') && (ALCANCE !== 'mios' || esMio(it)); })[0];
-      if (primera && !MAPA_FOCO) $('mFinca').value = primera.zona + '|' + primera.finca;
+      LMAPA.on('zoomend', function () { $('mapaL').classList.toggle('sin-etq', LMAPA.getZoom() < 14); });
+      if (!MAPA_FOCO) $('mFinca').value = '*';
     }
     setTimeout(function () { LMAPA.invalidateSize(); }, 50);
     mapaCargarFinca();
@@ -1946,16 +1978,65 @@ function verLoteEnMapa(zona, finca, lote) {
   $('mFinca').value = zona + '|' + finca;
 }
 
+/* Fincas que tienen geometría publicada (la lista se guarda para usarla sin señal). */
+function fincasConGeometria() {
+  if (navigator.onLine === false) return Promise.resolve(LS.get('geomLista', null));
+  return json(servidor('getFincasGeometria', TOKEN)).then(function (l) { LS.set('geomLista', l); return l; })
+    .catch(function () { return LS.get('geomLista', null); });
+}
+
+/* Valor del selector: '*' todas, 'Z*|zona' una zona, 'zona|finca' una finca. */
 function mapaCargarFinca(mismaVista) {
   if (!LMAPA) return;
   var v = $('mFinca').value; if (!v) return;
+  var pedido = ++MAPA_PEDIDO;
+  if (v === '*' || v.indexOf('Z*|') === 0) {
+    var zona = v === '*' ? null : v.slice(3);
+    var lista = todasLasFincasZona().filter(function (x) { return !zona || String(x.zona) === String(zona); });
+    if (!mismaVista) mostrar('mAvisoMapa', 'info', 'Cargando ' + lista.length + ' fincas…');
+    fincasConGeometria().then(function (conGeom) {
+      if (conGeom) {
+        var hay = {}; conGeom.forEach(function (x) { hay[norm(x.zona) + '|' + norm(x.finca)] = 1; });
+        lista = lista.filter(function (x) { return hay[norm(x.zona) + '|' + norm(x.finca)]; });
+      }
+      var sinSenal = navigator.onLine === false, res = [], hechas = 0;
+      return new Promise(function (fin) {
+        var k = 0, activos = 0;
+        (function lanzar() {
+          if (pedido !== MAPA_PEDIDO) return fin(null);
+          if (k >= lista.length && !activos) return fin(res);
+          while (activos < 4 && k < lista.length) {
+            var x = lista[k++]; activos++;
+            (function (x) {
+              geometria(x.zona, x.finca, sinSenal || !conGeom).then(function (g) { if (g) res.push({ g: g, zona: x.zona, finca: x.finca }); }, function () {})
+                .then(function () {
+                  activos--; hechas++;
+                  if (!mismaVista && pedido === MAPA_PEDIDO) mostrar('mAvisoMapa', 'info', 'Cargando fincas… ' + hechas + ' de ' + lista.length);
+                  lanzar();
+                });
+            })(x);
+          }
+        })();
+      });
+    }).then(function (res) {
+      if (!res) return;
+      if (!res.length) return mostrar('mAvisoMapa', 'ojo', navigator.onLine === false
+        ? 'Sin señal y sin fincas guardadas en el teléfono. Use "Guardar fincas sin señal" cuando tenga señal.'
+        : 'Todavía no hay geometría publicada. El administrador debe cargar el maestro de lotes.');
+      mostrar('mAvisoMapa');
+      mapaDibujarVarias(res, mismaVista);
+    }).catch(function (e) { mostrar('mAvisoMapa', 'error', h(e.message)); });
+    return;
+  }
   var p = v.split('|');
   if (!mismaVista) mostrar('mAvisoMapa', 'info', 'Cargando ' + h(p[1]) + '…');
   geometria(p[0], p[1]).then(function (g) {
+    if (pedido !== MAPA_PEDIDO) return;
     mostrar('mAvisoMapa');
     mapaDibujar(g, p[0], p[1], mismaVista);
   }).catch(function (e) { mostrar('mAvisoMapa', 'error', h(e.message)); });
 }
+var MAPA_PEDIDO = 0;
 function mapaRepintar(mismaVista) { if (LMAPA && $('mFinca').value) mapaCargarFinca(mismaVista); }
 
 var MAPA_COLOR = 'programa';   // 'programa' | 'control'
@@ -1979,15 +2060,20 @@ function pintarLeyendaMapa() {
     '<span><i style="background:transparent;border:2px solid #fff;outline:1px solid #999"></i>' + (MAPA_COLOR === 'programa' ? 'Sin programa' : 'Sin visita') + '</span>';
 }
 
-function mapaDibujar(g, zona, finca, mismaVista) {
+function mapaDibujar(g, zona, finca, mismaVista) { mapaDibujarVarias([{ g: g, zona: zona, finca: finca }], mismaVista); }
+
+function mapaDibujarVarias(lista, mismaVista) {
   pintarLeyendaMapa();
   var centro = mismaVista && LMAPA ? { c: LMAPA.getCenter(), z: LMAPA.getZoom() } : null;
   if (LCAPA) LMAPA.removeLayer(LCAPA);
   LCAPA = L.layerGroup().addTo(LMAPA); LCAPAS = {};
-  var utm = g.paquete.utm || 15, todos = [];
-  var ag = {};
-  AGENDA.forEach(function (it) { if (it.finca === finca) ag[normLote(it.lote)] = it; });
+  if (!LRENDER) LRENDER = L.canvas({ padding: 0.5 });
+  var todos = [], ag = {}, muchas = lista.length > 1, FORMA_DE = {};
+  AGENDA.forEach(function (it) { ag[normLote(it.lote)] = it; });
+  lista.forEach(function (x) {
+  var g = x.g, zona = x.zona, finca = x.finca, utm = g.paquete.utm || 15;
   g.formas.forEach(function (f) {
+    FORMA_DE[normLote(f.lote)] = { f: f, zona: zona, finca: finca };
     var anillos = f.anillos.map(function (a) {
       var o = []; for (var i = 0; i < a.length; i += 2) { var ll = utmAGeo(a[i], a[i + 1], utm); o.push([ll[1], ll[0]]); }
       return o;
@@ -1995,21 +2081,24 @@ function mapaDibujar(g, zona, finca, mismaVista) {
     var it = ag[normLote(f.lote)], col;
     if (MAPA_COLOR === 'control') { var u = ultimaVisita(f.lote); col = u ? COLOR_CLASE[claseCob(Number(u[3]))] : null; }
     else col = it ? COLOR_EST[it.estado] : null;
-    var capa = L.polygon(anillos, { color: col || '#FFFFFF', weight: col ? 2.5 : 1.2, fillColor: col || '#FFFFFF', fillOpacity: col ? 0.45 : 0.05 });
+    var capa = L.polygon(anillos, { renderer: LRENDER, color: col || '#FFFFFF', weight: col ? 2.5 : 1.2, fillColor: col || '#FFFFFF', fillOpacity: col ? 0.45 : 0.05 });
     capa.bindTooltip(String(f.lote), { permanent: true, direction: 'center', className: 'etq-lote' });
     capa.on('click', function () { popupLote(capa, f, it, zona, finca); });
     capa.addTo(LCAPA); LCAPAS[normLote(f.lote)] = capa;
-    todos = todos.concat(anillos[0]);
+    if (muchas) { var c = f.caja; todos.push(utmAGeo(c[0], c[1], utm).reverse(), utmAGeo(c[2], c[3], utm).reverse()); }
+    else todos = todos.concat(anillos[0]);
+  });
   });
   if (centro) LMAPA.setView(centro.c, centro.z, { animate: false });
   else if (todos.length) LMAPA.fitBounds(L.latLngBounds(todos), { padding: [20, 20] });
   if (MAPA_FOCO && LCAPAS[normLote(MAPA_FOCO)]) {
     var c = LCAPAS[normLote(MAPA_FOCO)];
     LMAPA.fitBounds(c.getBounds(), { maxZoom: 16 });
-    var f0 = g.formas.filter(function (x) { return normLote(x.lote) === normLote(MAPA_FOCO); })[0];
-    popupLote(c, f0, ag[normLote(MAPA_FOCO)], zona, finca);
+    var f0 = FORMA_DE[normLote(MAPA_FOCO)];
+    popupLote(c, f0.f, ag[normLote(MAPA_FOCO)], f0.zona, f0.finca);
     MAPA_FOCO = null;
   }
+  $('mapaL').classList.toggle('sin-etq', LMAPA.getZoom() < 14);
 }
 
 function popupLote(capa, f, it, zona, finca) {
