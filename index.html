@@ -242,6 +242,19 @@
   .soltar.encima{background:var(--lima-cl);border-color:var(--verde)}
   details.a-mano{margin-top:14px;border-top:1px solid var(--linea2);padding-top:10px}
   details.a-mano summary{cursor:pointer;font-weight:700;color:var(--texto2)}
+  .semana{font-weight:900;font-size:15px;color:var(--tenue);text-transform:uppercase;letter-spacing:1px;margin:18px 0 8px}
+  .salida{background:#fff;border:1px solid var(--linea);border-left:6px solid var(--azul);border-radius:13px;padding:13px 14px;margin-bottom:10px}
+  .salida.urgente{border-left-color:var(--rojo)}.salida.hoy{border-left-color:var(--ambar)}
+  .salida .cab{display:flex;gap:12px;align-items:flex-start}
+  .salida .dia{background:var(--fondo);border-radius:10px;padding:6px 10px;text-align:center;min-width:64px}
+  .salida .dia b{display:block;font-size:22px;font-weight:900;line-height:1.1}
+  .salida .dia small{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--tenue)}
+  .salida h3{margin:0;font-size:17px;font-weight:900}
+  .salida .rango{font-size:14px;color:var(--texto2);margin-top:2px}
+  .salida table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  .salida td{border-top:1px solid var(--linea2);padding:6px 4px;vertical-align:top}
+  .salida .junta{background:var(--ambar-bg);color:#7A4E00;border-radius:9px;padding:8px 10px;font-size:14px;margin-top:8px}
+  .limite{color:var(--rojo);font-weight:700}
   .barra-version{position:fixed;top:0;left:0;right:0;z-index:95;background:var(--azul);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center}
 </style>
 </head>
@@ -293,6 +306,7 @@
 
   <nav class="pestanas" id="nav">
     <button data-tab="tablero" class="on" onclick="verTab('tablero')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Visitar</button>
+    <button data-tab="plan" onclick="verTab('plan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3v3H7z"/></svg>Plan</button>
     <button data-tab="mapa" onclick="verTab('mapa')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
     <button data-tab="visitas" onclick="verTab('visitas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Hechas</button>
     <button data-tab="reportes" onclick="verTab('reportes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Reportes</button>
@@ -322,6 +336,28 @@
         </div>
       </div>
       <div class="lista" id="tLista"></div>
+    </div>
+
+    <!-- ---------- PLAN DE SALIDAS ---------- -->
+    <div id="tab-plan" class="oculto">
+      <div class="titulo">Plan de salidas</div>
+      <p class="bajada">Junta en una sola salida los lotes de una finca cuyas ventanas se cruzan: se va menos veces y ningún
+        lote se sale de su ventana. Cada salida se pone lo más tarde que se puede sin pasarse del margen, para que entren
+        los lotes que abren unos días después. Las vencidas van primero.</p>
+      <div class="panel" style="padding:12px 14px">
+        <div class="chips" id="pAlcance" style="margin-top:0"></div>
+        <div class="fila">
+          <div><label for="pDias">Ver las próximas</label><select id="pDias" onchange="pintarPlan()">
+            <option value="14">2 semanas</option><option value="28" selected>4 semanas</option><option value="42">6 semanas</option><option value="63">9 semanas</option></select></div>
+          <div><label for="pMargen">Margen antes del cierre</label><select id="pMargen" onchange="pintarPlan()">
+            <option value="0">Sin margen</option><option value="1">1 día</option><option value="2" selected>2 días</option><option value="3">3 días</option><option value="5">5 días</option></select></div>
+          <div><label for="pZona">Zona</label><select id="pZona" onchange="pintarPlan()"></select></div>
+          <div id="pCajaSup"><label for="pSup">Supervisor</label><select id="pSup" onchange="pintarPlan()"></select></div>
+        </div>
+      </div>
+      <div class="kpis" id="pKpis"></div>
+      <div id="pLista"></div>
+      <button class="btn sec" style="margin-top:6px" onclick="exportarPlan()">Bajar el plan (CSV)</button>
     </div>
 
     <!-- ---------- MAPA ---------- -->
@@ -388,6 +424,14 @@
     <!-- ---------- ADMINISTRACIÓN ---------- -->
     <div id="tab-admin" class="oculto">
       <div class="titulo">Administración</div>
+      <div class="panel">
+        <h2>Carpeta de Drive</h2>
+        <p class="sub">Aquí se guardan las fotos de las visitas, los reportes en PDF y el maestro de lotes.</p>
+        <div id="dCarpeta"><div class="cargando">…</div></div>
+        <div class="fila"><input type="text" id="dCarpetaIn" placeholder="Pegue el enlace de otra carpeta de Drive para cambiarla">
+          <button class="btn sec" style="flex:0 0 auto;min-width:0" onclick="carpetaGuardar()">Cambiar</button></div>
+        <div id="dAviso"></div>
+      </div>
       <div class="panel">
         <h2>1. Fechas de corte y siembra</h2>
         <p class="sub">Suba los archivos tal como le llegan: el de lotes cosechados, el de siembra o el de lotes a renovar.
@@ -513,7 +557,7 @@
  *  guarda primero en el teléfono y se sube cuando hay señal.
  * ========================================================================== */
 
-var VERSION_WEB = 'v3';
+var VERSION_WEB = 'v4';
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -766,10 +810,11 @@ function guardarClave() {
 var TAB = 'tablero';
 function verTab(t) {
   TAB = t; LS.set('tab', t);
-  ['tablero', 'mapa', 'visitas', 'reportes', 'admin'].forEach(function (x) { $('tab-' + x).classList.toggle('oculto', x !== t); });
+  ['tablero', 'plan', 'mapa', 'visitas', 'reportes', 'admin'].forEach(function (x) { $('tab-' + x).classList.toggle('oculto', x !== t); });
   Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('on', b.dataset.tab === t); });
   window.scrollTo(0, 0);
   if (t === 'mapa') mapaIniciar();
+  if (t === 'plan') pintarPlan();
   if (t === 'visitas') cargarVisitas();
   if (t === 'reportes') reporteIniciar();
   if (t === 'admin') adminIniciar();
@@ -955,7 +1000,7 @@ function calcularAgenda() {
 }
 
 /* ------------------------------------------------------------- filtros */
-var ALCANCE = 'todos', FILTRO_ESTADO = 'pendientes';
+var ALCANCE = 'todos', FILTRO_ESTADO = 'auto';
 
 function prepararFiltros() {
   ALCANCE = SES.supervisor ? 'mios' : 'todos';
@@ -1005,7 +1050,8 @@ function filtrarAgenda(conEstado) {
     if (FILTRO_ESTADO === 'pendientes') return e === 'EN_VENTANA' || e === 'VENCIDA';
     if (FILTRO_ESTADO === 'ventana') return e === 'EN_VENTANA';
     if (FILTRO_ESTADO === 'vencidas') return e === 'VENCIDA';
-    if (FILTRO_ESTADO === 'proximas') return e === 'PROXIMA' && difDias(hoy, it.actual.ini) <= prox;
+    if (FILTRO_ESTADO === 'proximas') return e === 'PROXIMA';
+    if (FILTRO_ESTADO === 'semana') return e === 'PROXIMA' && difDias(hoy, it.actual.ini) <= prox;
     if (FILTRO_ESTADO === 'hechas') return it.visitas.some(function (v) { return v.estado === 'HECHA'; });
     if (FILTRO_ESTADO === 'omitidas') return it.visitas.some(function (v) { return v.estado === 'OMITIDA'; });
     if (FILTRO_ESTADO === 'renovar') return e === 'RENOVAR';
@@ -1022,20 +1068,22 @@ function pintarTablero() {
     '<button class="chip ' + (ALCANCE === 'todos' ? 'on' : '') + '" onclick="ALCANCE=\'todos\';pintarTablero()">Todos</button>';
   $('cajaSup').classList.toggle('oculto', ALCANCE === 'mios');
 
-  var base = filtrarAgenda(false), c = { ventana: 0, vencidas: 0, proximas: 0, hechas: 0, omitidas: 0, renovar: 0 };
+  var base = filtrarAgenda(false), c = { ventana: 0, vencidas: 0, proximas: 0, semana: 0, hechas: 0, omitidas: 0, renovar: 0 };
   base.forEach(function (it) {
     if (it.estado === 'EN_VENTANA') c.ventana++;
     if (it.estado === 'VENCIDA') c.vencidas++;
-    if (it.estado === 'PROXIMA' && difDias(hoy, it.actual.ini) <= prox) c.proximas++;
+    if (it.estado === 'PROXIMA') { c.proximas++; if (difDias(hoy, it.actual.ini) <= prox) c.semana++; }
     if (it.estado === 'RENOVAR') c.renovar++;
     it.visitas.forEach(function (v) { if (v.estado === 'HECHA') c.hechas++; if (v.estado === 'OMITIDA') c.omitidas++; });
   });
+  /* sin nada para hoy, abrir en lo que viene: así siempre se ve el programa */
+  if (FILTRO_ESTADO === 'auto') FILTRO_ESTADO = (c.ventana + c.vencidas) ? 'pendientes' : 'proximas';
   function k(clave, cls, n, t) {
     return '<button class="kpi ' + cls + (FILTRO_ESTADO === clave ? ' on' : '') + '" onclick="FILTRO_ESTADO=\'' + clave + '\';pintarTablero()"><b>' + n + '</b><span>' + t + '</span></button>';
   }
   $('tKpis').innerHTML = k('pendientes', 'ventana', c.ventana + c.vencidas, 'Por visitar hoy') +
     k('ventana', 'ventana', c.ventana, 'En ventana') + k('vencidas', 'vencida', c.vencidas, 'Vencidas') +
-    k('proximas', 'proxima', c.proximas, 'Abren en ' + prox + ' días') + k('hechas', 'hecha', c.hechas, 'Visitas hechas') +
+    k('semana', 'proxima', c.semana, 'Abren en ' + prox + ' días') + k('proximas', 'proxima', c.proximas, 'Próximas (todas)') + k('hechas', 'hecha', c.hechas, 'Visitas hechas') +
     k('omitidas', 'gris', c.omitidas, 'Omitidas') + (c.renovar ? k('renovar', 'gris', c.renovar, 'Por sembrar') : '');
 
   var lista = filtrarAgenda(true);
@@ -1105,6 +1153,164 @@ function exportarAgenda() {
   var a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   a.download = 'programa_visitas_' + hoyISO() + '.csv'; a.click();
+}
+
+/* ==========================================================================
+ *  PLAN DE SALIDAS
+ *  Por finca, cada visita pendiente es un intervalo [desde, hasta]: desde que
+ *  abre su ventana (o hoy) hasta que cierra menos el margen. Se busca el menor
+ *  número de días que toquen todos los intervalos: se ordenan por cierre y la
+ *  salida cae en el primer cierre; entran todos los que ya abrieron para ese
+ *  día. Es el mínimo posible (cobertura de intervalos por puntos).
+ *  Después se revisa si dos salidas seguidas de la misma finca se podrían
+ *  juntar sacrificando el margen, y se sugiere marcado "al límite".
+ * ========================================================================== */
+var DIAS_SEM = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+var PLAN = [];
+
+function calcularPlan(dias, margen, zona, sup) {
+  var hoy = hoyISO(), lim = masDias(hoy, dias), porFinca = {};
+  AGENDA.forEach(function (it) {
+    if (it.estado === 'RENOVAR' || !it.visitas.length) return;
+    if (ALCANCE === 'mios' && !esMio(it)) return;
+    if (zona && it.zona !== zona) return;
+    if (sup && norm(it.sup) !== norm(sup)) return;
+    it.visitas.forEach(function (v) {
+      if (v.estado !== 'EN_VENTANA' && v.estado !== 'VENCIDA' && v.estado !== 'PROXIMA') return;
+      if (v.ini > lim) return;
+      var t = { it: it, v: v, urg: v.estado === 'VENCIDA' };
+      if (t.urg) { t.a = hoy; t.b = hoy; t.aR = hoy; t.bR = hoy; }
+      else {
+        t.aR = v.ini > hoy ? v.ini : hoy; t.bR = v.fin;            // ventana real
+        t.a = t.aR; t.b = masDias(v.fin, -margen);               // con margen
+        if (t.b < t.a) t.b = t.bR;                               // ventana muy corta: sin margen
+      }
+      var k = it.zona + '|' + it.finca;
+      (porFinca[k] || (porFinca[k] = { zona: it.zona, finca: it.finca, sup: it.sup, tareas: [] })).tareas.push(t);
+    });
+  });
+  var salidas = [], sinAgrupar = 0;
+  Object.keys(porFinca).forEach(function (k) {
+    var F = porFinca[k], t = F.tareas.slice().sort(function (x, y) { return x.b < y.b ? -1 : x.b > y.b ? 1 : 0; });
+    var dias0 = {};
+    t.forEach(function (x) { dias0[x.a] = 1; });
+    sinAgrupar += Object.keys(dias0).length;               // si se fuera el día que abre cada lote
+    var usado = t.map(function () { return false; }), propias = [];
+    for (var i = 0; i < t.length; i++) {
+      if (usado[i]) continue;
+      var dia = t[i].b, grupo = [];
+      for (var j = i; j < t.length; j++) if (!usado[j] && t[j].a <= dia) { usado[j] = true; grupo.push(t[j]); }
+      var desde = grupo.reduce(function (m, x) { return x.a > m ? x.a : m; }, grupo[0].a);
+      /* domingo no: el sábado si cabe, si no el lunes si cabe */
+      if (deISO(dia).getDay() === 0) {
+        if (masDias(dia, -1) >= desde) dia = masDias(dia, -1);
+        else if (grupo.every(function (x) { return masDias(dia, 1) <= x.bR; })) dia = masDias(dia, 1);
+      }
+      propias.push({ zona: F.zona, finca: F.finca, sup: F.sup, dia: dia, desde: desde, hasta: t[i].b, tareas: grupo,
+                     urg: grupo.some(function (x) { return x.urg; }) });
+    }
+    /* ¿se pueden juntar dos seguidas yendo al límite (sin margen)? */
+    for (var q = 0; q + 1 < propias.length; q++) {
+      var A = propias[q], B = propias[q + 1];
+      if (A.urg) continue;
+      var todas = A.tareas.concat(B.tareas);
+      var L = todas.reduce(function (m, x) { return x.aR > m ? x.aR : m; }, hoy);
+      var R = todas.reduce(function (m, x) { return x.bR < m ? x.bR : m; }, '9999-12-31');
+      if (L <= R) A.juntar = { con: B, dia: L, hasta: R };
+    }
+    salidas = salidas.concat(propias);
+  });
+  salidas.sort(function (x, y) { return x.dia < y.dia ? -1 : x.dia > y.dia ? 1 : (x.finca < y.finca ? -1 : 1); });
+  return { salidas: salidas, sinAgrupar: sinAgrupar };
+}
+
+function pintarPlan() {
+  if (!DATOS) return;
+  AGENDA = calcularAgenda();
+  $('pAlcance').innerHTML =
+    '<button class="chip ' + (ALCANCE === 'mios' ? 'on' : '') + '" onclick="ALCANCE=\'mios\';pintarPlan()">Mis lotes</button>' +
+    '<button class="chip ' + (ALCANCE === 'todos' ? 'on' : '') + '" onclick="ALCANCE=\'todos\';pintarPlan()">Todos</button>';
+  if (!$('pZona').options.length) {
+    $('pZona').innerHTML = $('fZona').innerHTML;
+    $('pSup').innerHTML = $('fSup').innerHTML;
+  }
+  $('pCajaSup').classList.toggle('oculto', ALCANCE === 'mios');
+  var dias = +$('pDias').value, margen = +$('pMargen').value;
+  var r = calcularPlan(dias, margen, $('pZona').value, ALCANCE === 'mios' ? '' : $('pSup').value);
+  PLAN = r.salidas;
+  var nVis = 0, ha = 0, urg = 0, juntables = 0;
+  PLAN.forEach(function (s) {
+    nVis += s.tareas.length; if (s.urg) urg++; if (s.juntar) juntables++;
+    s.tareas.forEach(function (t) { ha += Number(t.it.area) || 0; });
+  });
+  $('pKpis').innerHTML = '<div class="kpi proxima"><b>' + PLAN.length + '</b><span>salidas en ' + Math.round(dias / 7) + ' semanas</span></div>' +
+    '<div class="kpi"><b>' + nVis + '</b><span>visitas de lote · ' + num(ha, 0) + ' ha</span></div>' +
+    '<div class="kpi hecha"><b>' + Math.max(0, r.sinAgrupar - PLAN.length) + '</b><span>salidas que se ahorran juntando</span></div>' +
+    (urg ? '<div class="kpi vencida"><b>' + urg + '</b><span>con vencidas: ir ya</span></div>' : '') +
+    (juntables ? '<div class="kpi ventana"><b>' + juntables + '</b><span>se pueden juntar al límite</span></div>' : '');
+  if (!PLAN.length) {
+    $('pLista').innerHTML = '<div class="vacio">No hay visitas que abran en las próximas ' + Math.round(dias / 7) + ' semanas con estos filtros.' +
+      (PROG && PROG.lotes && PROG.lotes.length ? ' Pruebe con más semanas.' : ' Todavía no hay fechas de corte o siembra cargadas.') + '</div>';
+    return;
+  }
+  var hoy = hoyISO(), html = '', semAnt = '';
+  PLAN.forEach(function (s, i) {
+    var d = deISO(s.dia), lunes = masDias(s.dia, -((d.getDay() + 6) % 7));
+    if (lunes !== semAnt) {
+      semAnt = lunes;
+      html += '<div class="semana">' + (lunes <= hoy && hoy <= masDias(lunes, 6) ? 'Esta semana' : 'Semana del ' + dm(lunes)) + '</div>';
+    }
+    var cls = s.urg ? 'urgente' : (s.dia <= masDias(hoy, 2) ? 'hoy' : '');
+    var haS = s.tareas.reduce(function (a, t) { return a + (Number(t.it.area) || 0); }, 0);
+    html += '<div class="salida ' + cls + '"><div class="cab">' +
+      '<div class="dia"><small>' + DIAS_SEM[d.getDay()] + '</small><b>' + dm(s.dia) + '</b></div>' +
+      '<div style="flex:1;min-width:0"><h3>' + h(s.finca) + ' <span style="font-weight:400;color:var(--tenue)">· Z' + h(s.zona) + '</span></h3>' +
+      '<div class="rango">' + s.tareas.length + (s.tareas.length === 1 ? ' lote' : ' lotes') + ' · ' + num(haS, 1) + ' ha' + (s.sup ? ' · ' + h(s.sup) : '') + '</div>' +
+      '<div class="rango">' + (s.urg ? '<span class="limite">Hay visitas vencidas: ir cuanto antes.</span>'
+        : (s.desde === s.hasta ? 'Sólo ese día cabe con el margen.' : 'Se puede ir del ' + DIAS_SEM[deISO(s.desde).getDay()] + ' ' + dm(s.desde) + ' al ' + DIAS_SEM[deISO(s.hasta).getDay()] + ' ' + dm(s.hasta) + '.')) + '</div>' +
+      '</div></div><table>' +
+      s.tareas.map(function (t) {
+        var ddc = difDias(t.it.base, s.dia), queda = difDias(s.dia, t.v.fin);
+        return '<tr><td><b>' + h(t.it.lote) + '</b> <span style="color:var(--tenue)">' + h(t.it.desc || '') + '</span></td>' +
+          '<td>V' + t.v.n + '</td><td>' + dm(t.v.ini) + '–' + dm(t.v.fin) + '</td>' +
+          '<td>' + (t.urg ? '<span class="limite">vencida</span>' : ddc + (t.it.cultivo === 'PLANTIA' ? ' dds' : ' ddc') +
+            (queda <= 1 ? ' · <span class="limite">' + (queda === 0 ? 'último día' : 'queda 1 día') + '</span>' : '')) + '</td></tr>';
+      }).join('') + '</table>' +
+      (s.juntar ? '<div class="junta">Se puede juntar con la salida del ' + dm(s.juntar.con.dia) + ' (' + s.juntar.con.tareas.length +
+        (s.juntar.con.tareas.length === 1 ? ' lote' : ' lotes') + ') yendo entre el ' + dm(s.juntar.dia) + ' y el ' + dm(s.juntar.hasta) +
+        ', pero sin margen: algún lote quedaría al límite de su ventana.</div>' : '') +
+      '<div class="fila" style="margin-top:10px">' +
+      '<button class="btn sec chico" onclick="verLoteEnMapa(\'' + h(s.zona) + '\',\'' + h(s.finca) + '\',\'' + h(s.tareas[0].it.lote) + '\')">Ver en el mapa</button></div>' +
+      '</div>';
+  });
+  $('pLista').innerHTML = html;
+}
+
+function exportarPlan() {
+  var filas = [['FECHA_SUGERIDA', 'DIA', 'PUEDE_DESDE', 'PUEDE_HASTA', 'ZONA', 'FINCA', 'SUPERVISOR', 'LOTE', 'DESC', 'AREA', 'VISITA',
+                'VENTANA_INI', 'VENTANA_FIN', 'DIAS_EN_LA_SALIDA', 'ESTADO']];
+  PLAN.forEach(function (s) {
+    s.tareas.forEach(function (t) {
+      filas.push([dmy(s.dia), DIAS_SEM[deISO(s.dia).getDay()], dmy(s.desde), dmy(s.hasta), s.zona, s.finca, s.sup, t.it.lote, t.it.desc,
+                  t.it.area, 'V' + t.v.n, dmy(t.v.ini), dmy(t.v.fin), difDias(t.it.base, s.dia), t.urg ? 'VENCIDA' : ROT_ESTADO[t.v.estado]]);
+    });
+  });
+  var csv = '﻿' + filas.map(function (f) { return f.map(function (c) { c = String(c == null ? '' : c); return /[;"\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';'); }).join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'plan_salidas_' + hoyISO() + '.csv'; a.click();
+}
+
+/* --------------------------------------------- carpeta de Drive (Admin) */
+function pintarCarpeta(c) {
+  $('dCarpeta').innerHTML = '<div class="aviso ok">✓ <a href="' + h(c.url) + '" target="_blank"><b>' + h(c.nombre) + '</b></a>' +
+    (c.enConfig ? '' : ' <span style="color:var(--tenue)">(la de omisión del módulo)</span>') + '</div>';
+}
+function carpetaGuardar() {
+  var v = $('dCarpetaIn').value.trim(); if (!v) return;
+  mostrar('dAviso', 'info', 'Revisando la carpeta…');
+  servidor('adminCarpeta', TOKEN, v).then(function (c) { pintarCarpeta(c); $('dCarpetaIn').value = ''; mostrar('dAviso', 'ok', 'Carpeta cambiada.'); })
+    .catch(function (e) { mostrar('dAviso', 'error', h(e.message)); });
 }
 
 /* ==========================================================================
@@ -1939,6 +2145,7 @@ function dibujarMapaReporte(visitas) {
 
 function adminIniciar() {
   prepararSoltar();
+  servidor('adminCarpeta', TOKEN, '').then(pintarCarpeta).catch(function (e) { mostrar('dCarpeta', 'error', h(e.message)); });
   json(servidor('adminEstadoCorreo', TOKEN)).then(correoPintar).catch(function (e) { $('coEstado').innerHTML = '<div class="aviso error">' + h(e.message) + '</div>'; });
   servidor('getResumenEventos', TOKEN).then(function (r) {
     $('eResumen').innerHTML = '<div class="kpi"><b>' + r.CORTE + '</b><span>fechas de corte</span></div>' +
