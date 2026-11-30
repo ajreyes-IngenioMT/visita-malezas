@@ -24,7 +24,7 @@ jobs:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
-            echo "::warning::Faltan los secrets de la firma (KEYSTORE_B64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Vea el README. No se publica APK."
+            echo "::warning::Faltan los secrets de la firma (KEYSTORE_B64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Se compila un APK de prueba y no se publica. Vea el README."
             echo "hay=no" >> "$GITHUB_OUTPUT"
           else
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/firma.jks"
@@ -32,13 +32,11 @@ jobs:
           fi
 
       - uses: actions/setup-java@v4
-        if: steps.llave.outputs.hay == 'si'
         with:
           distribution: temurin
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
-        if: steps.llave.outputs.hay == 'si'
         with:
           gradle-version: '8.14.3'
 
@@ -63,3 +61,20 @@ jobs:
           gh release create "v1.${{ github.run_number }}" visitas-malezas.apk \
             --title "Visitas de Malezas 1.${{ github.run_number }}" \
             --notes "App de Android del módulo de Visitas de Malezas. Descargue visitas-malezas.apk e instálelo (permita instalar desde esta fuente). Se actualiza encima de la versión anterior."
+
+      # Sin llave: APK de prueba (firma de depuración). Sirve para revisar que
+      # compila y para probar en un teléfono, pero no se publica: con otra llave
+      # las versiones no se podrían instalar encima.
+      - name: Compilar APK de prueba
+        if: steps.llave.outputs.hay == 'no'
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 0.${{ github.run_number }}-prueba
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        if: steps.llave.outputs.hay == 'no'
+        with:
+          name: visitas-malezas-prueba
+          path: android/app/build/outputs/apk/debug/app-debug.apk
