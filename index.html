@@ -6,6 +6,12 @@
 <title>Visitas de Malezas · Ingenio Madre Tierra</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#00963F">
+<meta name="description" content="Programación y registro de visitas de malezas después del corte y la siembra. Instale la app de Android desde este enlace.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Visitas de Malezas · Ingenio Madre Tierra">
+<meta property="og:description" content="Abra este enlace en su teléfono Android para instalar la app de Visitas de Malezas.">
+<meta property="og:url" content="https://ajreyes-ingeniomt.github.io/visita-malezas/">
+<meta property="og:image" content="https://ajreyes-ingeniomt.github.io/visita-malezas/icono-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icono-192.png">
@@ -18,7 +24,7 @@
     --rojo:#C62828; --rojo-bg:#FDECEA; --ambar:#B7791F; --ambar-bg:#FFF4E0; --azul:#1D70B9; --azul-bg:#E7F0FA;
     --c-limpio:#1E9E4A; --c-baja:#8CC63F; --c-media:#E8B21B; --c-alta:#D7301F;
     --sans:'Lato','Segoe UI',Calibri,Arial,sans-serif;
-    --nav:64px;
+    --nav:0px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0}
@@ -75,25 +81,52 @@
   .conexion.caido{background:var(--rojo-bg);color:var(--rojo)}.conexion.caido i{background:var(--rojo)}
   .conexion .pend{background:var(--rojo);color:#fff;border-radius:10px;padding:0 6px;font-size:11.5px}
   .avatar{width:38px;height:38px;border-radius:50%;background:var(--verde);color:#fff;font-weight:900;border:0;cursor:pointer;flex:none}
-  .menu{position:absolute;right:12px;top:60px;background:#fff;border:1px solid var(--linea);border-radius:12px;
-    box-shadow:0 12px 30px rgba(0,0,0,.14);min-width:240px;z-index:40;overflow:hidden}
-  .menu .quien{padding:14px 16px;border-bottom:1px solid var(--linea2)}
-  .menu .quien b{display:block}.menu .quien span{font-size:13px;color:var(--tenue)}
-  .menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:13px 16px;cursor:pointer;color:var(--texto)}
-  .menu button:hover{background:var(--verde-tenue)}
+  .hamb{width:40px;height:40px;border-radius:10px;border:0;background:var(--verde-tenue);color:var(--verde-osc);cursor:pointer;flex:none;
+    display:flex;align-items:center;justify-content:center;position:relative}
+  .hamb svg{width:22px;height:22px}
+  header .marca span{white-space:nowrap}
+  @media (max-width:480px){ header{gap:8px;padding-left:10px;padding-right:10px} header .marca svg{display:none} }
+  .punto{position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:var(--rojo);border:2px solid #fff}
 
-  /* ---------- navegación ---------- */
-  nav.pestanas{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--linea);padding:0 12px;overflow-x:auto}
-  nav.pestanas button{background:none;border:0;border-bottom:3px solid transparent;padding:13px 14px;font-weight:700;
-    color:var(--tenue);cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap}
-  nav.pestanas button svg{width:20px;height:20px}
-  nav.pestanas button.on{color:var(--verde);border-bottom-color:var(--verde)}
+  /* ---------- barra lateral ---------- */
+  .lateral{position:fixed;top:0;bottom:0;left:0;width:272px;max-width:86vw;background:#fff;border-right:1px solid var(--linea);
+    z-index:1150;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .22s ease;
+    padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);overflow-y:auto}
+  .lateral.abierta{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  .velo-lat{position:fixed;inset:0;background:rgba(20,30,24,.45);z-index:1140}
+  .lateral .quien{display:flex;gap:11px;align-items:center;padding:16px;border-bottom:1px solid var(--linea2)}
+  .lateral .quien .avatar{cursor:default}
+  .lateral .quien b{display:block;line-height:1.2}.lateral .quien span{font-size:12.5px;color:var(--tenue)}
+  .lateral nav{padding:8px}
+  .lateral .grupo{font-size:10.5px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--tenue);padding:12px 16px 4px}
+  .lateral button.op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:10px;
+    padding:12px 12px;cursor:pointer;color:var(--texto2);font-weight:700;font-size:15px}
+  .lateral button.op svg{width:21px;height:21px;flex:none}
+  .lateral button.op:hover{background:var(--linea2)}
+  .lateral button.op.on{background:var(--verde-tenue);color:var(--verde-osc)}
+  .lateral .acciones{padding:0 8px 8px}
+  .tarjeta-app{margin:6px 12px 10px;border:1px solid var(--linea);border-radius:12px;padding:12px;background:var(--fondo)}
+  .tarjeta-app b{display:block;font-size:14px}.tarjeta-app p{margin:3px 0 9px;font-size:12.5px;color:var(--tenue)}
+  .tarjeta-app.nueva{background:var(--ambar-bg);border-color:#F0D49A}
+  .tarjeta-app.aldia{background:var(--verde-tenue);border-color:#CDE6D5}
+  .lateral .pie-lat{margin-top:auto;padding:12px 16px;font-size:11.5px;color:var(--tenue);border-top:1px solid var(--linea2)}
+  @media (min-width:1100px){
+    .lateral{transform:none;z-index:25;top:0}
+    .velo-lat{display:none}
+    .hamb{display:none}
+    #vApp{padding-left:272px}
+  }
+
+  /* ---------- aviso de instalación (enlace compartido) ---------- */
+  .aviso-apk{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1250;max-width:460px;margin:0 auto;
+    background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:16px;border-top:5px solid var(--verde)}
+  .aviso-apk .cab{display:flex;gap:12px;align-items:center}
+  .aviso-apk .cab svg{width:46px;height:46px;flex:none}
+  .aviso-apk b{font-size:16px;display:block}.aviso-apk p{margin:4px 0 0;font-size:13.5px;color:var(--texto2)}
+  .aviso-apk .pasos{font-size:12.5px;color:var(--tenue);margin:10px 0 0;padding-left:18px}
+  .aviso-apk .botones{display:flex;gap:8px;margin-top:12px}
+  .aviso-apk .botones .btn{flex:1}
   @media (max-width:760px){
-    nav.pestanas{position:fixed;bottom:0;left:0;right:0;z-index:30;border-top:1px solid var(--linea);border-bottom:0;
-      padding:0 0 env(safe-area-inset-bottom);justify-content:space-around;height:calc(var(--nav) + env(safe-area-inset-bottom))}
-    nav.pestanas button{flex-direction:column;gap:3px;font-size:11px;padding:8px 4px;border-bottom:0;border-top:3px solid transparent;flex:1}
-    nav.pestanas button.on{border-top-color:var(--verde)}
-    main{padding-bottom:calc(var(--nav) + 24px + env(safe-area-inset-bottom))!important}
     .kpis{grid-template-columns:repeat(3,1fr);gap:7px}
     .kpi{padding:8px 9px;border-left-width:4px}.kpi b{font-size:21px}.kpi span{font-size:10px;letter-spacing:.3px}
   }
@@ -212,7 +245,7 @@
 
   /* ---------- mapa ---------- */
   #mapaL{height:calc(100vh - 250px);min-height:380px;border-radius:14px;border:1px solid var(--linea);background:#DDE3D8;position:relative;z-index:0;isolation:isolate}
-  @media (max-width:760px){#mapaL{height:calc(100vh - 290px)}}
+  @media (max-width:760px){#mapaL{height:calc(100vh - 230px)}}
   .leyenda{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:8px 0}
   .leyenda span{display:inline-flex;align-items:center;gap:5px}
   .leyenda i{width:14px;height:14px;border-radius:4px;display:inline-block}
@@ -272,6 +305,8 @@
 <div id="barraVersion" class="barra-version oculto"><span>Hay una versión nueva del módulo.</span>
   <button class="btn chico sec" onclick="entrarVersionNueva()">Actualizar</button></div>
 
+<div class="aviso-apk oculto" id="avisoApk"></div>
+
 <!-- ===================== INGRESO ===================== -->
 <section id="vLogin" class="oculto">
   <div class="caja-login">
@@ -291,30 +326,36 @@
 <!-- ===================== APLICACIÓN ===================== -->
 <section id="vApp" class="oculto">
   <header>
+    <button class="hamb" id="hHamb" onclick="abrirLateral()" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="punto oculto" id="hPunto"></i></button>
     <div class="marca"><svg><use href="#logo"/></svg>
       <div style="min-width:0"><b id="hTitulo">Visitas de Malezas</b><span id="hZafra">Zafra</span></div></div>
     <button class="conexion" id="estadoRed" onclick="sincronizar(true)" title="Tocar para sincronizar">
       <i></i><span id="estadoRedTexto">Conectado</span><span class="pend oculto" id="nPend"></span></button>
-    <button class="avatar" id="hAvatar" onclick="alternarMenu(event)">--</button>
+    <button class="avatar" id="hAvatar" onclick="abrirLateral()">--</button>
   </header>
   <div class="franja"></div>
-  <div class="menu oculto" id="menu">
-    <div class="quien"><b id="mNombre"></b><span id="mRol"></span></div>
-    <button onclick="sincronizar(true);cerrarMenu()">Sincronizar ahora</button>
-    <button onclick="abrirCambioClave()">Cambiar mi clave</button>
-    <button id="mInstalar" class="oculto" onclick="instalarPWA()">Instalar en este teléfono</button>
-    <button id="mApk" class="oculto" onclick="cerrarMenu();location.href=BAJAR_APK">Descargar la app de Android (APK)</button>
-    <button onclick="salir()">Salir</button>
-  </div>
-
-  <nav class="pestanas" id="nav">
-    <button data-tab="tablero" class="on" onclick="verTab('tablero')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Visitar</button>
-    <button data-tab="plan" onclick="verTab('plan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3v3H7z"/></svg>Plan</button>
-    <button data-tab="mapa" onclick="verTab('mapa')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
-    <button data-tab="visitas" onclick="verTab('visitas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Hechas</button>
-    <button data-tab="reportes" onclick="verTab('reportes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Reportes</button>
-    <button data-tab="admin" id="navAdmin" class="oculto" onclick="verTab('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Admin</button>
-  </nav>
+  <div class="velo-lat oculto" id="veloLat" onclick="cerrarLateral()"></div>
+  <aside class="lateral" id="lateral">
+    <div class="quien"><span class="avatar" id="mAvatar" style="display:flex;align-items:center;justify-content:center">--</span>
+      <div style="min-width:0"><b id="mNombre"></b><span id="mRol"></span></div></div>
+    <nav id="nav">
+    <button class="op on" data-tab="tablero" onclick="irTab('tablero')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Visitar</button>
+    <button class="op" data-tab="plan" onclick="irTab('plan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3v3H7z"/></svg>Plan</button>
+    <button class="op" data-tab="mapa" onclick="irTab('mapa')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
+    <button class="op" data-tab="visitas" onclick="irTab('visitas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Hechas</button>
+    <button class="op" data-tab="reportes" onclick="irTab('reportes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Reportes</button>
+    <button class="op oculto" data-tab="admin" id="navAdmin" onclick="irTab('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Admin</button>
+    </nav>
+    <div class="grupo">App móvil</div>
+    <div class="tarjeta-app" id="tarjetaApp"></div>
+    <div class="grupo">Cuenta</div>
+    <div class="acciones">
+      <button class="op" onclick="sincronizar(true);cerrarLateral()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 4v5h-5M3 20v-5h5"/></svg>Sincronizar ahora</button>
+      <button class="op" onclick="abrirCambioClave()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Cambiar mi clave</button>
+      <button class="op" onclick="salir()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Salir</button>
+    </div>
+    <div class="pie-lat" id="pieLat"></div>
+  </aside>
 
   <main>
     <!-- ---------- TABLERO ---------- -->
@@ -560,7 +601,7 @@
 
 /* Versión visible. En prueba: "Beta 0.x". Al quedar oficial: 1.0, 1.1, 1.2…
    (suba también VERSION en sw.js para que los teléfonos la tomen) */
-var VERSION_WEB = 'Beta 0.6';
+var VERSION_WEB = 'Beta 0.7';
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -570,6 +611,8 @@ var API_URL = (typeof window !== 'undefined' && window.API_URL_CONFIG) || '';
 var REPO_APP = 'ajreyes-IngenioMT/visita-malezas';
 var BAJAR_APK = 'https://github.com/' + REPO_APP + '/releases/latest/download/visitas-malezas.apk';
 var EN_APK = /VisitasMalezas\//.test(navigator.userAgent);
+var VERSION_APK = (navigator.userAgent.match(/VisitasMalezas\/([^\s]+)/) || [])[1] || '';
+var EN_ANDROID = /Android/i.test(navigator.userAgent);
 
 var EN_APPS_SCRIPT = (typeof google !== 'undefined' && google.script && typeof google.script.run !== 'undefined');
 var ESPERA_SERVIDOR = 120000;
@@ -772,11 +815,12 @@ function abrirApp() {
   $('vLogin').classList.add('oculto'); $('vApp').classList.remove('oculto');
   $('hTitulo').textContent = DATOS.titulo || 'Visitas de Malezas';
   $('hZafra').textContent = 'Zafra ' + (DATOS.zafra || '');
-  $('hAvatar').textContent = iniciales(SES.nombre);
+  $('hAvatar').textContent = iniciales(SES.nombre); $('mAvatar').textContent = iniciales(SES.nombre);
   $('mNombre').textContent = SES.nombre;
   $('mRol').textContent = SES.rol + (SES.zona ? ' · zona ' + SES.zona : '');
   $('navAdmin').classList.toggle('oculto', SES.rol !== 'ADMIN');
-  $('mApk').classList.toggle('oculto', EN_APK || EN_APPS_SCRIPT || !/Android/i.test(navigator.userAgent));
+  $('pieLat').textContent = 'Visitas de Malezas · ' + VERSION_WEB + (VERSION_APK ? ' · app ' + etiquetaApk(VERSION_APK) : '');
+  pintarTarjetaApp();
   $('pieApp').textContent = (DATOS.titulo || '') + ' · ' + (DATOS.credito || '') + ' · ' + (DATOS.actualizado || '') + ' · ' + VERSION_WEB;
   prepararIndices();
   prepararFiltros();
@@ -793,9 +837,12 @@ function iniciales(n) {
   var p = String(n || '').trim().split(/\s+/).filter(Boolean);
   return p.length ? (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase() : '--';
 }
-function alternarMenu(ev) { ev.stopPropagation(); $('menu').classList.toggle('oculto'); }
-function cerrarMenu() { $('menu').classList.add('oculto'); }
-document.addEventListener('click', function (e) { if (!e.target.closest('#menu') && !e.target.closest('#hAvatar')) cerrarMenu(); });
+/* barra lateral: en el teléfono se abre con ☰; en pantalla ancha queda fija */
+function abrirLateral() { cerrarAvisoApk(false); $('lateral').classList.add('abierta'); $('veloLat').classList.remove('oculto'); }
+function cerrarLateral() { $('lateral').classList.remove('abierta'); $('veloLat').classList.add('oculto'); }
+function cerrarMenu() { cerrarLateral(); }
+function irTab(t) { cerrarLateral(); verTab(t); }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarLateral(); });
 
 function abrirCambioClave() {
   cerrarMenu();
@@ -888,6 +935,7 @@ function sincronizar(aMano) {
  * ========================================================================== */
 function arrancar() {
   registrarTrabajador();
+  setTimeout(function () { mostrarAvisoApk(); revisarApk(); }, 900);
   var s = LS.get('sesion', null);
   if (s && s.token && s.expira > Date.now() && LS.get('datos', null)) {
     TOKEN = s.token; DATOS = LS.get('datos'); PROG = LS.get('prog', { lotes: [], hechas: {}, ventanas: DATOS.ventanas });
@@ -919,8 +967,102 @@ function registrarTrabajador() {
 }
 function avisarVersionNueva(w) { SW_ESPERANDO = w; $('barraVersion').classList.remove('oculto'); }
 function entrarVersionNueva() { if (SW_ESPERANDO) SW_ESPERANDO.postMessage('ENTRAR_YA'); else location.reload(); }
-window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); PROMPT_INSTALAR = e; var m = $('mInstalar'); if (m) m.classList.remove('oculto'); });
-function instalarPWA() { cerrarMenu(); if (PROMPT_INSTALAR) { PROMPT_INSTALAR.prompt(); PROMPT_INSTALAR = null; $('mInstalar').classList.add('oculto'); } }
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault(); PROMPT_INSTALAR = e;
+  if ($('tarjetaApp')) pintarTarjetaApp();
+  if (!EN_ANDROID) mostrarAvisoApk();
+});
+function instalarPWA() {
+  cerrarLateral(); cerrarAvisoApk(false);
+  if (PROMPT_INSTALAR) { PROMPT_INSTALAR.prompt(); PROMPT_INSTALAR = null; pintarTarjetaApp(); }
+}
+
+/* ------------------------------------------------ app de Android (APK)
+   Versión publicada: la del último release del repositorio. La instalada
+   viene en la marca VisitasMalezas/x.y del navegador interno del APK. */
+var APK_ULTIMA = LS.get('apkUltima', null);   // { version, revisado }
+function numerosVersion(v) { return (String(v || '').match(/\d+/g) || []).map(Number); }
+function versionMayor(a, b) {
+  var x = numerosVersion(a), y = numerosVersion(b);
+  for (var i = 0; i < Math.max(x.length, y.length); i++) {
+    var p = x[i] || 0, q = y[i] || 0; if (p !== q) return p > q;
+  }
+  return false;
+}
+function etiquetaApk(v) { var n = numerosVersion(v); return n.length ? (n[0] < 1 ? 'Beta ' : '') + n.join('.') : ''; }
+function hayApkNueva() { return EN_APK && APK_ULTIMA && APK_ULTIMA.version && versionMayor(APK_ULTIMA.version, VERSION_APK); }
+function revisarApk() {
+  if (EN_APPS_SCRIPT || navigator.onLine === false) return Promise.resolve();
+  if (APK_ULTIMA && Date.now() - APK_ULTIMA.revisado < 6 * 3600 * 1000) return Promise.resolve();
+  return fetch('https://api.github.com/repos/' + REPO_APP + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (!j || !j.tag_name) return;
+      APK_ULTIMA = { version: j.tag_name.replace(/^[^\d]*/, ''), revisado: Date.now() };
+      LS.set('apkUltima', APK_ULTIMA);
+      if ($('tarjetaApp')) pintarTarjetaApp();
+      if (hayApkNueva()) mostrarAvisoApk();
+    }).catch(function () {});
+}
+function bajarApk() { cerrarLateral(); cerrarAvisoApk(false); location.href = BAJAR_APK; }
+function pintarTarjetaApp() {
+  var t = $('tarjetaApp'); if (!t) return;
+  var ult = APK_ULTIMA && APK_ULTIMA.version ? APK_ULTIMA.version : '';
+  var nueva = hayApkNueva();
+  $('hPunto').classList.toggle('oculto', !nueva);
+  t.className = 'tarjeta-app' + (nueva ? ' nueva' : (EN_APK ? ' aldia' : ''));
+  if (EN_APPS_SCRIPT) { t.innerHTML = '<b>App de Android</b><p>Ábrala desde el enlace del módulo en GitHub.</p>'; return; }
+  if (EN_APK) {
+    t.innerHTML = nueva
+      ? '<b>Hay una versión nueva: ' + h(etiquetaApk(ult)) + '</b><p>Tiene la ' + h(etiquetaApk(VERSION_APK)) + '. Descárguela e instálela encima; no se pierde nada.</p>' +
+        '<button class="btn chico ancho" onclick="bajarApk()">Actualizar app</button>'
+      : '<b>App al día</b><p>Versión ' + h(etiquetaApk(VERSION_APK)) + (ult ? ' · última publicada ' + h(etiquetaApk(ult)) : '') + '.</p>' +
+        '<button class="btn chico sec ancho" onclick="APK_ULTIMA=null;revisarApk()">Buscar actualización</button>';
+    return;
+  }
+  if (EN_ANDROID) {
+    t.innerHTML = '<b>Instalar la app de Android</b><p>Trabaja sin señal, con cámara y GPS' + (ult ? ' · versión ' + h(etiquetaApk(ult)) : '') + '.</p>' +
+      '<button class="btn chico ancho" onclick="bajarApk()">Descargar APK</button>';
+    return;
+  }
+  t.innerHTML = PROMPT_INSTALAR
+    ? '<b>Instalar en este equipo</b><p>Queda como aplicación, con acceso directo.</p><button class="btn chico ancho" onclick="instalarPWA()">Instalar</button>'
+    : '<b>App de Android</b><p>Abra este mismo enlace desde un teléfono Android para instalarla.</p>' +
+      '<button class="btn chico sec ancho" onclick="copiarEnlace()">Copiar enlace</button>';
+}
+function copiarEnlace() {
+  var u = 'https://ajreyes-ingeniomt.github.io/visita-malezas/';
+  if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast('Enlace copiado'); }, function () { prompt('Copie el enlace', u); });
+  else prompt('Copie el enlace', u);
+}
+
+/* Aviso al abrir el enlace compartido: en Android ofrece el APK; dentro del
+   APK solo avisa si hay una versión nueva. "Ahora no" lo calla 3 días. */
+function mostrarAvisoApk() {
+  if (EN_APPS_SCRIPT) return;
+  var nueva = hayApkNueva();
+  if (EN_APK && !nueva) return;
+  if (!EN_APK && !EN_ANDROID && !PROMPT_INSTALAR) return;
+  if (LS.get(nueva ? 'avisoActHasta' : 'avisoApkHasta', 0) > Date.now()) return;
+  var ult = APK_ULTIMA && APK_ULTIMA.version ? APK_ULTIMA.version : '';
+  var html;
+  if (nueva) {
+    html = '<div class="cab"><svg><use href="#logo"/></svg><div><b>Actualice la app</b><p>Hay una versión nueva (' + h(etiquetaApk(ult)) + '). Tiene la ' + h(etiquetaApk(VERSION_APK)) + '.</p></div></div>' +
+      '<div class="botones"><button class="btn sec" onclick="cerrarAvisoApk(true)">Luego</button><button class="btn" onclick="bajarApk()">Actualizar</button></div>';
+  } else if (EN_ANDROID) {
+    html = '<div class="cab"><svg><use href="#logo"/></svg><div><b>Instale la app de Visitas de Malezas</b><p>Funciona sin señal en el campo, con cámara y GPS.</p></div></div>' +
+      '<ol class="pasos"><li>Toque <b style="display:inline;font-size:inherit">Descargar APK</b>.</li><li>Abra el archivo descargado.</li><li>Si Android lo pide, permita instalar desde el navegador.</li></ol>' +
+      '<div class="botones"><button class="btn sec" onclick="cerrarAvisoApk(true)">Ahora no</button><button class="btn" onclick="bajarApk()">Descargar APK</button></div>';
+  } else {
+    html = '<div class="cab"><svg><use href="#logo"/></svg><div><b>Instalar en este equipo</b><p>Queda como aplicación, con acceso directo.</p></div></div>' +
+      '<div class="botones"><button class="btn sec" onclick="cerrarAvisoApk(true)">Ahora no</button><button class="btn" onclick="instalarPWA()">Instalar</button></div>';
+  }
+  $('avisoApk').innerHTML = html; $('avisoApk').classList.remove('oculto');
+}
+function cerrarAvisoApk(callar) {
+  $('avisoApk').classList.add('oculto');
+  if (callar) { if (hayApkNueva()) LS.set('avisoActHasta', Date.now() + 24 * 3600 * 1000); else LS.set('avisoApkHasta', Date.now() + 3 * 24 * 3600 * 1000); }
+}
 </script>
 <script>
 /* ==========================================================================
