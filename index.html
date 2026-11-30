@@ -166,6 +166,23 @@
   .kpi b{display:block;font-size:26px;font-weight:900;line-height:1.1}
   .kpi span{font-size:12.5px;color:var(--tenue);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
   .kpi.on{box-shadow:0 0 0 3px rgba(0,150,63,.25)}
+  .kpi{position:relative}
+  .ayuda{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;border:1.5px solid #C9D3CC;background:#fff;color:var(--tenue);
+    font:800 13px/19px inherit;font-style:normal;text-align:center;cursor:pointer;padding:0}
+  .ayuda:hover{border-color:var(--verde);color:var(--verde)}
+  label .ayuda{position:static;display:inline-block;width:18px;height:18px;font-size:11px;line-height:15px;margin-left:5px;vertical-align:1px}
+  .puntos{display:flex;flex-wrap:wrap;gap:8px}
+  .puntos button{border:2px solid var(--linea);background:#fff;border-radius:12px;padding:8px 12px;min-width:92px;text-align:left;cursor:pointer;font:inherit}
+  .puntos button b{display:block;font-size:15px}.puntos button small{font-size:12px;color:var(--tenue)}
+  .puntos button.on{border-color:var(--verde);background:var(--verde-tenue)}
+  .puntos button.listo small{color:var(--verde-osc)}
+  .puntos button.mas{border-style:dashed;color:var(--verde-osc);font-weight:800;text-align:center}
+  .gps-punto{margin-top:8px;font-size:13px;color:var(--texto2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .resultado-lote{background:var(--verde-tenue);border-color:#CDE6D5}
+  .resultado-lote .cifras{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0}
+  .resultado-lote .cifras b{font-size:26px;display:block;line-height:1.1}.resultado-lote .cifras small{font-size:11px;font-weight:800;color:var(--tenue);text-transform:uppercase}
+  .optima{display:inline-block;background:var(--verde-tenue);color:var(--verde-osc);border-radius:8px;padding:3px 8px;font-weight:800;margin-top:4px}
+  @media (max-width:760px){ .ayuda{top:4px;right:4px;width:19px;height:19px;font-size:11px;line-height:16px} }
   .kpi.ventana{border-left-color:var(--ambar)}.kpi.ventana b{color:var(--ambar)}
   .kpi.vencida{border-left-color:var(--rojo)}.kpi.vencida b{color:var(--rojo)}
   .kpi.proxima{border-left-color:var(--azul)}.kpi.proxima b{color:var(--azul)}
@@ -405,16 +422,15 @@
 
     <!-- ---------- PLAN DE SALIDAS ---------- -->
     <div id="tab-plan" class="oculto">
-      <div class="titulo">Plan de salidas</div>
-      <p class="bajada">Junta en una sola salida los lotes de una finca cuyas ventanas se cruzan: se va menos veces y ningún
-        lote se sale de su ventana. Cada salida se pone lo más tarde que se puede sin pasarse del margen, para que entren
-        los lotes que abren unos días después. Las vencidas van primero.</p>
+      <div class="titulo">Plan de visitas a campo</div>
+      <p class="bajada">Se agrupan en una visita a campo los lotes de una finca cuyas ventanas tienen fechas cercanas, siempre que
+        ningún lote se salga de su ventana de visita (unos 10 días). Así se va menos veces a cada finca. Las vencidas van primero.</p>
       <div class="panel" style="padding:12px 14px">
         <div class="chips" id="pAlcance" style="margin-top:0"></div>
         <div class="fila">
           <div><label for="pDias">Ver las próximas</label><select id="pDias" onchange="pintarPlan()">
             <option value="14">2 semanas</option><option value="28" selected>4 semanas</option><option value="42">6 semanas</option><option value="63">9 semanas</option></select></div>
-          <div><label for="pMargen">Margen antes del cierre</label><select id="pMargen" onchange="pintarPlan()">
+          <div><label for="pMargen">Margen antes del cierre<button class="ayuda" onclick="ayuda('margen')" type="button">?</button></label><select id="pMargen" onchange="pintarPlan()">
             <option value="0">Sin margen</option><option value="1">1 día</option><option value="2" selected>2 días</option><option value="3">3 días</option><option value="5">5 días</option></select></div>
           <div><label for="pZona">Zona</label><select id="pZona" onchange="pintarPlan()"></select></div>
           <div id="pCajaSup"><label for="pSup">Supervisor</label><select id="pSup" onchange="pintarPlan()"></select></div>
@@ -455,7 +471,11 @@
     <!-- ---------- REPORTES ---------- -->
     <div id="tab-reportes" class="oculto">
       <div class="titulo">Reporte para la zona</div>
-      <p class="bajada">Escoja las visitas, escriba lo que proponen y el módulo arma el PDF con el mapa, el detalle por lote y las fotos.</p>
+      <p class="bajada">Escoja las visitas, escriba lo que proponen y el módulo arma el PDF: la primera hoja es el resumen
+        (mapa, control por finca y propuesta) y después va el detalle por lote con las fotos.</p>
+      <div class="aviso ojo" style="margin:0 0 12px">Las fotos se guardan en Drive 15 días. Después sólo quedan dentro del PDF del
+        reporte, así que genere el reporte de cada visita a tiempo. Si una visita no ha salido en un reporte, sus fotos no se borran
+        y le llega un recordatorio por correo.</div>
       <div class="panel">
         <div class="fila">
           <div><label for="rDesde">Desde</label><input type="date" id="rDesde"></div>
@@ -558,8 +578,16 @@
       <div id="cOport" class="sub" style="margin:6px 0 0"></div>
     </div>
 
+    <div class="bloque" id="cPuntosB">
+      <h3>Puntos de muestreo</h3>
+      <p class="sub" style="margin:0 0 8px">Llene el control y las malezas en al menos 2 puntos de distintas partes del lote.
+        El resultado del lote es el promedio de los puntos.</p>
+      <div class="puntos" id="cPuntos"></div>
+      <div class="gps-punto" id="cPuntoGps"></div>
+    </div>
+
     <div class="bloque">
-      <h3>Porcentaje de control</h3>
+      <h3>Porcentaje de control <small style="font-weight:700;color:var(--verde-osc)" id="cRotPunto"></small></h3>
       <p class="sub" style="margin:0 0 6px">Cuánto del lote está limpio. La cobertura de maleza es lo que falta para el 100 %.</p>
       <div class="corredera"><button class="paso" onclick="pasoControl(-1)">−</button>
         <input type="range" id="cControl" min="0" max="100" step="1" value="0" oninput="alMoverControl()">
@@ -578,6 +606,8 @@
       <div class="suma oculto" id="cSuma"></div>
       <div class="rapidas"><button onclick="repartirIgual()">Repartir igual</button><button onclick="completarUltima()">Completar con la última</button></div>
     </div>
+
+    <div class="bloque resultado-lote" id="cResultado"></div>
 
     <div class="bloque">
       <h3>Observaciones</h3>
@@ -622,7 +652,7 @@
 
 /* Versión visible. En prueba: "Beta 0.x". Al quedar oficial: 1.0, 1.1, 1.2…
    (suba también VERSION en sw.js para que los teléfonos la tomen) */
-var VERSION_WEB = 'Beta 0.9';
+var VERSION_WEB = 'Beta 0.10';
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -688,6 +718,38 @@ function toast(t, ms) {
   clearTimeout(TOAST_T); TOAST_T = setTimeout(function () { e.classList.add('oculto'); }, ms || 3500);
 }
 function abrirModal(html) { $('modalCuerpo').innerHTML = html; $('velo').classList.remove('oculto'); $('modal').classList.remove('oculto'); }
+/* ------------------------------------------------ ayudas (signo ?) */
+function textoVentanas(cultivo) {
+  var ven = ((PROG && PROG.ventanas) || (DATOS && DATOS.ventanas) || {})[cultivo] || [];
+  return ven.map(function (w) { return w[0] + '–' + w[1]; }).join(', ');
+}
+function textoAyuda(clave) {
+  var prox = (DATOS && DATOS.diasProximas) || 7;
+  var T = {
+    pendientes: ['Por visitar hoy', 'Todos los lotes que hoy tienen visita pendiente: los que están dentro de su ventana de visita más los que ya se vencieron y todavía se pueden recuperar.'],
+    ventana: ['En ventana', 'Lotes cuya fecha de hoy cae dentro de la ventana de visita. Soca: ' + textoVentanas('SOCA') + ' días después del corte. Plantía: ' + textoVentanas('PLANTIA') + ' días después de la siembra.'],
+    vencidas: ['Vencidas', 'Lotes que pasaron el último día de su ventana sin visita. Todavía se pueden visitar hasta que abre la ventana siguiente (o 30 días después de la última); después cuentan como omitidas.'],
+    semana: ['Abren en ' + prox + ' días', 'Lotes cuya próxima ventana de visita empieza dentro de los próximos ' + prox + ' días. Sirve para organizar la semana.'],
+    proximas: ['Próximas (todas)', 'Todos los lotes que tienen una ventana de visita por venir en esta zafra, sin importar cuándo abre.'],
+    hechas: ['Visitas hechas', 'Visitas registradas en esta zafra, incluidas las que están guardadas en el teléfono y aún no se suben.'],
+    omitidas: ['Omitidas', 'Visitas que no se hicieron a tiempo: ya abrió la ventana siguiente, o pasaron 30 días desde que cerró la última.'],
+    renovar: ['Por sembrar', 'Lotes que van a renovación. Serán plantía: su programa de visitas empieza cuando se cargue la fecha de siembra.'],
+    margen: ['Margen antes del cierre', 'Días de reserva antes del último día de la ventana. Con 2 días, la visita a campo se pone a más tardar 2 días antes de que cierre la ventana del lote más apurado, por si llueve o surge algo. Sin margen se aprovecha hasta el último día, pero sin colchón.'],
+    pSalidas: ['Visitas a campo', 'Cuántas veces hay que ir al campo en el período elegido, ya con los lotes de cada finca agrupados.'],
+    pLotes: ['Visitas de lote', 'Cuántos lotes se visitan en total en esas visitas a campo, y cuántas hectáreas suman.'],
+    pAhorro: ['Se ahorran al agrupar', 'Diferencia entre ir a cada lote el día que abre su ventana y agrupar los lotes de la misma finca en una sola visita a campo.'],
+    pUrg: ['Con vencidas', 'Visitas a campo que incluyen algún lote ya vencido: conviene hacerlas cuanto antes.'],
+    pLimite: ['Agrupar al límite', 'Visitas a campo seguidas de la misma finca que se podrían hacer en una sola, pero sin margen: algún lote quedaría en el último día de su ventana.']
+  };
+  return T[clave];
+}
+function botonAyuda(clave) {
+  return textoAyuda(clave) ? '<i class="ayuda" role="button" title="¿Qué es?" onclick="event.stopPropagation();ayuda(\'' + clave + '\')">?</i>' : '';
+}
+function ayuda(clave) {
+  var t = textoAyuda(clave); if (!t) return;
+  abrirModal('<h3 style="margin:0 0 8px;padding-right:30px">' + h(t[0]) + '</h3><p style="margin:0;line-height:1.5">' + h(t[1]) + '</p>');
+}
 function cerrarModal() { $('velo').classList.add('oculto'); $('modal').classList.add('oculto'); }
 
 /* Almacén chico: localStorage con JSON. */
@@ -1128,7 +1190,9 @@ function hechasLocales() {
   var out = {};
   COLA.forEach(function (r) {
     var p = r.payload, k = normLote(p.lote);
-    (out[k] || (out[k] = {}))[String(p.nVisita)] = ['LOCAL', p.fechaVisita, p.control, r1(100 - p.control), (p.malezas[0] || {}).nombre || '', SES ? SES.nombre : ''];
+    var pts = (p.puntos || []).filter(function (x) { return x.lat !== '' && x.lat != null; }).map(function (x) { return [x.lat, x.lon, x.control]; });
+    if (!pts.length && p.lat) pts = [[p.lat, p.lon, p.control]];
+    (out[k] || (out[k] = {}))[String(p.nVisita)] = ['LOCAL', p.fechaVisita, p.control, r1(100 - p.control), (p.malezas[0] || {}).nombre || '', SES ? SES.nombre : '', pts];
   });
   return out;
 }
@@ -1138,7 +1202,7 @@ function calcularAgenda() {
   var srv = (PROG && PROG.hechas) || {}, loc = hechasLocales();
   ((PROG && PROG.lotes) || []).forEach(function (r) {
     var it = { zona: String(r[0]), finca: r[1], lote: r[2], desc: r[3], variedad: r[4], area: r[5],
-               cultivo: r[6], base: r[7], sup: r[8], renovarProg: r[9] || '', visitas: [], actual: null };
+               cultivo: r[6], base: r[7], sup: r[8], visitas: [], actual: null };
     var k = normLote(it.lote);
     if (it.cultivo === 'RENOVAR' || !it.base) { it.estado = 'RENOVAR'; out.push(it); return; }
     it.dias = difDias(it.base, hoy);
@@ -1258,7 +1322,8 @@ function pintarTablero() {
   /* sin nada para hoy, abrir en lo que viene: así siempre se ve el programa */
   if (FILTRO_ESTADO === 'auto') FILTRO_ESTADO = (c.ventana + c.vencidas) ? 'pendientes' : 'proximas';
   function k(clave, cls, n, t) {
-    return '<button class="kpi ' + cls + (FILTRO_ESTADO === clave ? ' on' : '') + '" onclick="FILTRO_ESTADO=\'' + clave + '\';pintarTablero()"><b>' + n + '</b><span>' + t + '</span></button>';
+    return '<button class="kpi ' + cls + (FILTRO_ESTADO === clave ? ' on' : '') + '" onclick="FILTRO_ESTADO=\'' + clave + '\';pintarTablero()">' +
+      botonAyuda(clave) + '<b>' + n + '</b><span>' + t + '</span></button>';
   }
   $('tKpis').innerHTML = k('pendientes', 'ventana', c.ventana + c.vencidas, 'Por visitar hoy') +
     k('ventana', 'ventana', c.ventana, 'En ventana') + k('vencidas', 'vencida', c.vencidas, 'Vencidas') +
@@ -1304,7 +1369,7 @@ function quienHizo(hecha, asignado) {
 
 function tarjetaLote(it) {
   var hoy = hoyISO(), a = it.actual, linea = '';
-  if (it.estado === 'RENOVAR') linea = 'Lote a renovar' + (it.renovarProg ? ' (programado ' + dmy(it.renovarProg) + ')' : '') + ': las visitas empiezan cuando se cargue la fecha de siembra.';
+  if (it.estado === 'RENOVAR') linea = '<b>Renovación</b> · será plantía: las visitas se programan cuando se cargue la fecha de siembra.';
   else if (a) {
     var cuando = a.estado === 'PROXIMA' ? 'abre en ' + difDias(hoy, a.ini) + ' día(s)'
       : a.estado === 'EN_VENTANA' ? 'quedan ' + difDias(hoy, a.fin) + ' día(s)'
@@ -1324,7 +1389,7 @@ function tarjetaLote(it) {
     '<span class="estado ' + (local ? 'LOCAL' : it.estado) + '">' + (local ? 'Sin subir' : ROT_ESTADO[it.estado] || it.estado) + '</span></div>' +
     '<div class="dato">' + linea + '</div>' +
     (it.dias != null ? '<div class="dato">' + h(it.cultivo === 'PLANTIA' ? 'Plantía' : 'Soca') + ' · ' + it.dias + (it.cultivo === 'PLANTIA' ? ' dds' : ' ddc') +
-      ' · ' + num(it.area, 2) + ' ha · ' + h(it.variedad || '') + (it.renovarProg ? ' · <b>renovación ' + dmy(it.renovarProg) + '</b>' : '') + '</div>' : '') +
+      ' · ' + num(it.area, 2) + ' ha · ' + h(it.variedad || '') + '</div>' : '') +
     (it.sup ? '<div class="dato" style="font-size:13px">Supervisor: ' + h(it.sup) + '</div>' : '') +
     (tira ? '<div class="tira">' + tira + '</div>' : '') +
     (SES.captura && it.estado !== 'RENOVAR' ? '<div class="acc"><button class="btn chico" onclick="abrirCaptura(\'' + h(it.lote) + '\')">Visitar</button>' +
@@ -1434,11 +1499,11 @@ function pintarPlan() {
     nVis += s.tareas.length; if (s.urg) urg++; if (s.juntar) juntables++;
     s.tareas.forEach(function (t) { ha += Number(t.it.area) || 0; });
   });
-  $('pKpis').innerHTML = '<div class="kpi proxima"><b>' + PLAN.length + '</b><span>salidas en ' + Math.round(dias / 7) + ' semanas</span></div>' +
-    '<div class="kpi"><b>' + nVis + '</b><span>visitas de lote · ' + num(ha, 0) + ' ha</span></div>' +
-    '<div class="kpi hecha"><b>' + Math.max(0, r.sinAgrupar - PLAN.length) + '</b><span>salidas que se ahorran juntando</span></div>' +
-    (urg ? '<div class="kpi vencida"><b>' + urg + '</b><span>con vencidas: ir ya</span></div>' : '') +
-    (juntables ? '<div class="kpi ventana"><b>' + juntables + '</b><span>se pueden juntar al límite</span></div>' : '');
+  $('pKpis').innerHTML = '<div class="kpi proxima">' + botonAyuda('pSalidas') + '<b>' + PLAN.length + '</b><span>visitas a campo en ' + Math.round(dias / 7) + ' semanas</span></div>' +
+    '<div class="kpi">' + botonAyuda('pLotes') + '<b>' + nVis + '</b><span>visitas de lote · ' + num(ha, 0) + ' ha</span></div>' +
+    '<div class="kpi hecha">' + botonAyuda('pAhorro') + '<b>' + Math.max(0, r.sinAgrupar - PLAN.length) + '</b><span>visitas a campo que se ahorran al agrupar</span></div>' +
+    (urg ? '<div class="kpi vencida">' + botonAyuda('pUrg') + '<b>' + urg + '</b><span>con vencidas: ir ya</span></div>' : '') +
+    (juntables ? '<div class="kpi ventana">' + botonAyuda('pLimite') + '<b>' + juntables + '</b><span>se pueden agrupar al límite</span></div>' : '');
   if (!PLAN.length) {
     $('pLista').innerHTML = '<div class="vacio">No hay visitas que abran en las próximas ' + Math.round(dias / 7) + ' semanas con estos filtros.' +
       (PROG && PROG.lotes && PROG.lotes.length ? ' Pruebe con más semanas.' : ' Todavía no hay fechas de corte o siembra cargadas.') + '</div>';
@@ -1458,7 +1523,8 @@ function pintarPlan() {
       '<div style="flex:1;min-width:0"><h3>' + h(s.finca) + ' <span style="font-weight:400;color:var(--tenue)">· Z' + h(s.zona) + '</span></h3>' +
       '<div class="rango">' + s.tareas.length + (s.tareas.length === 1 ? ' lote' : ' lotes') + ' · ' + num(haS, 1) + ' ha' + (s.sup ? ' · ' + h(s.sup) : '') + '</div>' +
       '<div class="rango">' + (s.urg ? '<span class="limite">Hay visitas vencidas: ir cuanto antes.</span>'
-        : (s.desde === s.hasta ? 'Sólo ese día cabe con el margen.' : 'Se puede ir del ' + DIAS_SEM[deISO(s.desde).getDay()] + ' ' + dm(s.desde) + ' al ' + DIAS_SEM[deISO(s.hasta).getDay()] + ' ' + dm(s.hasta) + '.')) + '</div>' +
+        : '<span class="optima">Fecha óptima: ' + DIAS_SEM[d.getDay()] + ' ' + dm(s.dia) + ' · todos los lotes dentro de su ventana</span><br>' +
+          (s.desde === s.hasta ? 'Sólo ese día cabe con el margen.' : 'Se puede ir antes o después: del ' + DIAS_SEM[deISO(s.desde).getDay()] + ' ' + dm(s.desde) + ' al ' + DIAS_SEM[deISO(s.hasta).getDay()] + ' ' + dm(s.hasta) + '.')) + '</div>' +
       '</div></div><table>' +
       s.tareas.map(function (t) {
         var ddc = difDias(t.it.base, s.dia), queda = difDias(s.dia, t.v.fin);
@@ -1467,7 +1533,7 @@ function pintarPlan() {
           '<td>' + (t.urg ? '<span class="limite">vencida</span>' : ddc + (t.it.cultivo === 'PLANTIA' ? ' dds' : ' ddc') +
             (queda <= 1 ? ' · <span class="limite">' + (queda === 0 ? 'último día' : 'queda 1 día') + '</span>' : '')) + '</td></tr>';
       }).join('') + '</table>' +
-      (s.juntar ? '<div class="junta">Se puede juntar con la salida del ' + dm(s.juntar.con.dia) + ' (' + s.juntar.con.tareas.length +
+      (s.juntar ? '<div class="junta">Se puede agrupar con la visita a campo del ' + dm(s.juntar.con.dia) + ' (' + s.juntar.con.tareas.length +
         (s.juntar.con.tareas.length === 1 ? ' lote' : ' lotes') + ') yendo entre el ' + dm(s.juntar.dia) + ' y el ' + dm(s.juntar.hasta) +
         ', pero sin margen: algún lote quedaría al límite de su ventana.</div>' : '') +
       '<div class="fila" style="margin-top:10px">' +
@@ -1489,7 +1555,7 @@ function exportarPlan() {
   var csv = '﻿' + filas.map(function (f) { return f.map(function (c) { c = String(c == null ? '' : c); return /[;"\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';'); }).join('\n');
   var a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'plan_salidas_' + hoyISO() + '.csv'; a.click();
+  a.download = 'plan_visitas_campo_' + hoyISO() + '.csv'; a.click();
 }
 
 /* --------------------------------------------- carpeta de Drive (Admin) */
@@ -1528,6 +1594,13 @@ function abrirCaptura(lote, n) {
   } else {
     CAP = { lote: info.lote, n: nSug, fecha: hoyISO(), control: null, malezas: [], obs: '', propuesta: '', propDet: '', fotos: [], gps: null };
   }
+  /* puntos de muestreo: 2 por omisión; CAP.control / CAP.malezas son los del punto activo */
+  if (!CAP.puntos || !CAP.puntos.length) {
+    CAP.puntos = [{ control: CAP.control, malezas: CAP.malezas || [], gps: null }];
+    while (CAP.puntos.length < PUNTOS_MIN) CAP.puntos.push({ control: null, malezas: [], gps: null });
+    CAP.p = 0;
+  }
+  cargarPunto(CAP.p || 0);
   CAP.info = info; CAP.ag = ag;
   $('cTitulo').textContent = 'Lote ' + info.lote;
   $('cSub').textContent = info.finca + ' · Zona ' + info.zona;
@@ -1544,7 +1617,7 @@ function abrirCaptura(lote, n) {
   $('cApoyo').innerHTML = info.sup && norm(info.sup) !== norm(SES.nombre)
     ? '<div class="aviso info" style="margin-top:0">Este lote es de <b>' + h(info.sup) + '</b>. Su visita queda registrada como <b>apoyo</b>: ' +
       'cuenta para el programa del lote y sale con su nombre.</div>' : '';
-  pintarVisitaChips(); pintarControl(); pintarMalezas(); pintarPropuestas(); pintarFotos();
+  pintarVisitaChips(); pintarPuntos(); pintarControl(); pintarMalezas(); pintarPropuestas(); pintarFotos();
   mostrar('cAviso');
   if (LMAPA) LMAPA.closePopup();
   $('hoja').classList.remove('oculto'); $('hoja').scrollTop = 0;
@@ -1553,7 +1626,7 @@ function abrirCaptura(lote, n) {
 }
 
 function cerrarCaptura(sinPreguntar) {
-  if (!sinPreguntar && CAP && (CAP.control != null || CAP.fotos.length || CAP.obs) &&
+  if (!sinPreguntar && CAP && (CAP.control != null || CAP.fotos.length || CAP.obs || (CAP.puntos || []).some(function (p) { return p.control != null; })) &&
       !confirm('¿Salir? Lo llenado queda como borrador en este teléfono.')) return;
   $('hoja').classList.add('oculto'); document.body.style.overflow = '';
   if (GPS_W != null && navigator.geolocation) { navigator.geolocation.clearWatch(GPS_W); GPS_W = null; }
@@ -1563,6 +1636,7 @@ function cerrarCaptura(sinPreguntar) {
 
 function guardarBorrador() {
   if (!CAP) return;
+  if (CAP.puntos) guardarPunto();
   var c = {}; Object.keys(CAP).forEach(function (k) { if (k !== 'info' && k !== 'ag') c[k] = CAP[k]; });
   if (!LS.set('borrador', { lote: CAP.lote, t: Date.now(), cap: c })) {
     /* sin espacio para las fotos: se guarda lo demás */
@@ -1604,7 +1678,7 @@ function rangosControl() {
           ['MEDIA', (100 - u[2]) + '–' + (100 - u[1]) + ' %'], ['ALTA', '< ' + (100 - u[2]) + ' %']];
 }
 
-function ponerControl(v) { CAP.control = Math.max(0, Math.min(100, v)); pintarControl(); guardarBorrador(); }
+function ponerControl(v) { CAP.control = Math.max(0, Math.min(100, v)); ubicarPunto(false); pintarControl(); guardarBorrador(); pintarPuntos(); }
 function pasoControl(d) { ponerControl((CAP.control == null ? 100 : CAP.control) + d); }
 function alMoverControl() { ponerControl(Number($('cControl').value)); }
 function pintarControl() {
@@ -1619,6 +1693,99 @@ function pintarControl() {
   $('cCobG').style.color = cl ? COLOR_CLASE[cl] : '';
   $('cBloqueMalezas').classList.toggle('oculto', cob === 0);
   pintarSuma();
+  pintarResultado();
+}
+
+/* ---- puntos de muestreo ---- */
+var PUNTOS_MIN = 2;
+function guardarPunto() {
+  var p = CAP.puntos[CAP.p]; if (!p) return;
+  p.control = CAP.control; p.malezas = CAP.malezas;
+}
+function cargarPunto(i) {
+  CAP.p = i; var p = CAP.puntos[i];
+  CAP.control = p.control; CAP.malezas = p.malezas || (p.malezas = []);
+}
+function irPunto(i) {
+  guardarPunto(); cargarPunto(i);
+  pintarPuntos(); pintarControl(); pintarMalezas(); guardarBorrador();
+}
+function agregarPunto() {
+  guardarPunto();
+  CAP.puntos.push({ control: null, malezas: [], gps: null });
+  irPunto(CAP.puntos.length - 1);
+  toast('Punto ' + CAP.puntos.length + ' agregado');
+}
+function quitarPunto() {
+  if (CAP.puntos.length <= 1) return;
+  if (!confirm('¿Quitar el punto ' + (CAP.p + 1) + '?')) return;
+  CAP.puntos.splice(CAP.p, 1);
+  cargarPunto(Math.min(CAP.p, CAP.puntos.length - 1));
+  pintarPuntos(); pintarControl(); pintarMalezas(); guardarBorrador();
+}
+/* la ubicación del punto es donde está el teléfono cuando se llena (o al tocar "Ubicar aquí") */
+function ubicarPunto(forzar) {
+  var p = CAP.puntos && CAP.puntos[CAP.p]; if (!p) return;
+  if (!CAP.gps) { if (forzar) toast('Todavía no hay GPS.'); return; }
+  if (p.gps && !forzar) return;
+  p.gps = { lat: CAP.gps.lat, lon: CAP.gps.lon, precision: CAP.gps.precision };
+  if (forzar) { toast('Ubicación del punto ' + (CAP.p + 1) + ' actualizada'); pintarPuntos(); guardarBorrador(); }
+}
+function pintarPuntos() {
+  if (!CAP || !CAP.puntos) return;
+  guardarPunto();
+  $('cPuntos').innerHTML = CAP.puntos.map(function (p, i) {
+    var listo = p.control != null;
+    return '<button class="' + (i === CAP.p ? 'on ' : '') + (listo ? 'listo' : '') + '" onclick="irPunto(' + i + ')"><b>Punto ' + (i + 1) + '</b>' +
+      '<small>' + (listo ? 'Control ' + p.control + ' %' : 'Sin llenar') + (p.gps ? ' · 📍' : '') + '</small></button>';
+  }).join('') + '<button class="mas" onclick="agregarPunto()">+ Agregar<br>otro punto</button>';
+  var p = CAP.puntos[CAP.p];
+  $('cRotPunto').textContent = '· punto ' + (CAP.p + 1) + ' de ' + CAP.puntos.length;
+  $('cPuntoGps').innerHTML = (p.gps ? '📍 Punto ' + (CAP.p + 1) + ': ' + p.gps.lat.toFixed(5) + ', ' + p.gps.lon.toFixed(5) + ' (±' + Math.round(p.gps.precision) + ' m)'
+      : 'El punto ' + (CAP.p + 1) + ' toma la ubicación del GPS al llenarlo.') +
+    ' <button class="btn chico sec" style="flex:0 0 auto" onclick="ubicarPunto(true)">Ubicar aquí</button>' +
+    (CAP.puntos.length > 1 ? ' <button class="btn chico sec" style="flex:0 0 auto" onclick="quitarPunto()">Quitar punto</button>' : '');
+  pintarResultado();
+}
+/* promedio del lote: control promedio; cada maleza con su % del lote promediado
+   y vuelto a repartir sobre la cobertura promedio */
+function promedioPuntos(puntos) {
+  var ps = puntos.filter(function (p) { return p.control != null; });
+  if (!ps.length) return null;
+  var ctrl = ps.reduce(function (a, p) { return a + Number(p.control); }, 0) / ps.length;
+  var cob = 100 - ctrl, abs = {}, info = {};
+  ps.forEach(function (p) {
+    var c = 100 - p.control;
+    (p.malezas || []).forEach(function (m) {
+      var k = norm(m.nombre);
+      abs[k] = (abs[k] || 0) + (Number(m.pct) || 0) * c / 100 / ps.length;
+      if (!info[k]) info[k] = { nombre: m.nombre, tipo: m.tipo || '', etapa: m.etapa || '' };
+      else if (!info[k].etapa && m.etapa) info[k].etapa = m.etapa;
+    });
+  });
+  var tot = Object.keys(abs).reduce(function (a, k) { return a + abs[k]; }, 0);
+  var mal = Object.keys(abs).filter(function (k) { return abs[k] > 0; }).map(function (k) {
+    return { nombre: info[k].nombre, tipo: info[k].tipo, etapa: info[k].etapa, pct: tot ? abs[k] / tot * 100 : 0 };
+  }).sort(function (a, b) { return b.pct - a.pct; });
+  /* redondeo a 1 decimal que siga sumando 100 */
+  if (mal.length) {
+    mal.forEach(function (m) { m.pct = Math.round(m.pct * 10) / 10; });
+    var dif = Math.round((100 - mal.reduce(function (a, m) { return a + m.pct; }, 0)) * 10) / 10;
+    mal[0].pct = Math.round((mal[0].pct + dif) * 10) / 10;
+  }
+  return { n: ps.length, control: Math.round(ctrl * 10) / 10, cobertura: Math.round(cob * 10) / 10, malezas: cob > 0 ? mal : [] };
+}
+function pintarResultado() {
+  var e = $('cResultado'); if (!e || !CAP || !CAP.puntos) return;
+  guardarPunto();
+  var r = promedioPuntos(CAP.puntos);
+  if (!r) { e.innerHTML = '<h3>Resultado del lote</h3><p class="sub" style="margin:0">Aparece al llenar el primer punto.</p>'; return; }
+  var cl = claseCob(r.cobertura);
+  e.innerHTML = '<h3>Resultado del lote <small style="font-weight:700;color:var(--tenue)">promedio de ' + r.n + (r.n === 1 ? ' punto' : ' puntos') + '</small></h3>' +
+    '<div class="cifras"><div><small>Control</small><b style="color:' + COLOR_CLASE[cl] + '">' + r.control + ' %</b></div>' +
+    '<div><small>Cobertura de maleza</small><b>' + r.cobertura + ' %</b></div></div>' +
+    (r.malezas.length ? '<div class="sub" style="margin:0">' + r.malezas.map(function (m) { return h(m.nombre) + ' ' + m.pct + ' %'; }).join(' · ') + '</div>' : '') +
+    (r.n < PUNTOS_MIN ? '<div class="sub" style="margin:6px 0 0;color:var(--ambar)">Faltan puntos: se recomiendan al menos ' + PUNTOS_MIN + '.</div>' : '');
 }
 
 /* ---- malezas: reparto del 100 % de la cobertura ---- */
@@ -1639,7 +1806,7 @@ function pintarMalezas() {
         return '<button class="chip chico ' + (m.etapa === e ? 'on' : '') + '" onclick="ponerEtapa(' + i + ',\'' + e + '\')">' + e + '</button>';
       }).join('') + '</div></div>';
   }).join('');
-  pintarSuma();
+  pintarSuma(); pintarResultado();
 }
 function sumaMalezas() { return CAP.malezas.reduce(function (a, m) { return a + Number(m.pct || 0); }, 0); }
 function pintarSuma() {
@@ -1653,7 +1820,7 @@ function agregarMaleza(i) {
   if (CAP.malezas.some(function (x) { return norm(x.nombre) === norm(m.nombre); })) return;
   var resto = Math.max(0, 100 - sumaMalezas());
   CAP.malezas.push({ nombre: m.nombre, tipo: m.tipo, pct: resto, etapa: '' });
-  pintarMalezas(); guardarBorrador();
+  ubicarPunto(false); pintarMalezas(); pintarResultado(); guardarBorrador();
 }
 function agregarOtra() {
   var n = $('cOtra').value.trim(); if (!n) return;
@@ -1668,7 +1835,7 @@ function ponerMaleza(i, v) {
   $('mv' + i).textContent = CAP.malezas[i].pct + ' %';
   var cob = CAP.control == null ? null : 100 - CAP.control;
   $('ml' + i).textContent = cob != null ? '≈ ' + r1(CAP.malezas[i].pct * cob / 100) + ' % del lote' : '';
-  pintarSuma(); guardarBorrador();
+  pintarSuma(); pintarResultado(); guardarBorrador();
 }
 function pasoMaleza(i, d) { ponerMaleza(i, CAP.malezas[i].pct + d); pintarMalezas(); }
 function ponerEtapa(i, e) { CAP.malezas[i].etapa = CAP.malezas[i].etapa === e ? '' : e; pintarMalezas(); guardarBorrador(); }
@@ -1757,16 +1924,30 @@ function iniciarGPS() {
 /* ---- guardar: primero en el teléfono, después al servidor ---- */
 function guardarCaptura() {
   var c = CAP;
-  if (c.control == null) return mostrar('cAviso', 'error', 'Ponga el porcentaje de control.');
-  var cob = 100 - c.control;
-  if (cob > 0 && !c.malezas.length && !confirm('Hay ' + cob + ' % de cobertura pero no anotó malezas. ¿Guardar así?')) return;
-  if (cob > 0 && c.malezas.length && sumaMalezas() !== 100) return mostrar('cAviso', 'error', 'Las malezas deben sumar 100 %; van ' + sumaMalezas() + ' %.');
+  guardarPunto();
   if (!c.fecha) return mostrar('cAviso', 'error', 'Ponga la fecha de la visita.');
+  /* los puntos agregados que quedaron vacíos no cuentan */
+  var llenos = c.puntos.filter(function (p) { return p.control != null; });
+  if (!llenos.length) return mostrar('cAviso', 'error', 'Ponga el porcentaje de control del punto 1.');
+  for (var i = 0; i < c.puntos.length; i++) {
+    var p = c.puntos[i]; if (p.control == null) continue;
+    var cobP = 100 - p.control, suma = (p.malezas || []).reduce(function (a, m) { return a + Number(m.pct || 0); }, 0);
+    if (cobP > 0 && p.malezas.length && suma !== 100) { irPunto(i); return mostrar('cAviso', 'error', 'Punto ' + (i + 1) + ': las malezas deben sumar 100 %; van ' + suma + ' %.'); }
+  }
+  var sinMal = c.puntos.map(function (p, i) { return p.control != null && p.control < 100 && !p.malezas.length ? i + 1 : 0; }).filter(Boolean);
+  if (sinMal.length && !confirm('Punto ' + sinMal.join(', ') + ': hay cobertura pero no anotó malezas. ¿Guardar así?')) return;
+  if (llenos.length < PUNTOS_MIN && !confirm('Sólo llenó ' + llenos.length + ' punto. Se recomiendan al menos ' + PUNTOS_MIN + '. ¿Guardar así?')) return;
+  var r = promedioPuntos(llenos);
+  var gps0 = (llenos.filter(function (p) { return p.gps; })[0] || {}).gps || c.gps;
   var id = uuid();
-  var payload = { token: TOKEN, uuid: id, lote: c.lote, nVisita: c.n, fechaVisita: c.fecha, control: c.control,
-    malezas: cob > 0 ? c.malezas.filter(function (m) { return m.pct > 0; }) : [],
+  var payload = { token: TOKEN, uuid: id, lote: c.lote, nVisita: c.n, fechaVisita: c.fecha, control: r.control,
+    malezas: r.malezas,
+    puntos: llenos.map(function (p) {
+      return { control: p.control, malezas: 100 - p.control > 0 ? p.malezas.filter(function (m) { return m.pct > 0; }) : [],
+               lat: p.gps ? p.gps.lat : '', lon: p.gps ? p.gps.lon : '', precision: p.gps ? p.gps.precision : '' };
+    }),
     observaciones: c.obs, propuesta: c.propuesta, propuestaDet: c.propDet,
-    lat: c.gps ? c.gps.lat : '', lon: c.gps ? c.gps.lon : '', precision: c.gps ? c.gps.precision : '', fotos: c.fotos };
+    lat: gps0 ? gps0.lat : '', lon: gps0 ? gps0.lon : '', precision: gps0 ? gps0.precision : '', fotos: c.fotos };
   $('cGuardar').disabled = true;
   colaPoner({ uuid: id, payload: payload, cuando: new Date().toISOString(), intentos: 0, motivo: '',
               rotulo: c.info.finca + ' · ' + c.lote + ' · V' + (c.n || 'extra') })
@@ -2058,7 +2239,8 @@ function pintarLeyendaMapa() {
       ? '<span><i style="background:#E8A317"></i>En ventana</span><span><i style="background:#D32F2F"></i>Vencida</span>' +
         '<span><i style="background:#4A90D9"></i>Próxima</span><span><i style="background:#1E9E4A"></i>Hecha</span>'
       : rangosControl().map(function (x) { return '<span><i style="background:' + COLOR_CLASE[x[0]] + '"></i>' + ROT_CLASE[x[0]] + ' ' + x[1] + '</span>'; }).join('')) +
-    '<span><i style="background:transparent;border:2px solid #fff;outline:1px solid #999"></i>' + (MAPA_COLOR === 'programa' ? 'Sin programa' : 'Sin visita') + '</span>';
+    '<span><i style="background:transparent;border:2px solid #fff;outline:1px solid #999"></i>' + (MAPA_COLOR === 'programa' ? 'Sin programa' : 'Sin visita') + '</span>' +
+    '<span><i style="background:#555;border:2px solid #fff;border-radius:50%;outline:1px solid #999"></i>Punto de muestreo</span>';
 }
 
 function mapaDibujar(g, zona, finca, mismaVista) { mapaDibujarVarias([{ g: g, zona: zona, finca: finca }], mismaVista); }
@@ -2086,6 +2268,16 @@ function mapaDibujarVarias(lista, mismaVista) {
     capa.bindTooltip(String(f.lote), { permanent: true, direction: 'center', className: 'etq-lote' });
     capa.on('click', function () { popupLote(capa, f, it, zona, finca); });
     capa.addTo(LCAPA); LCAPAS[normLote(f.lote)] = capa;
+    /* puntos de muestreo de la última visita, con el color de su control */
+    var uv = ultimaVisita(f.lote);
+    ((uv && uv[6]) || []).forEach(function (pt, i) {
+      if (!pt || !pt[0] || !pt[1]) return;
+      var cp = COLOR_CLASE[claseCob(100 - Number(pt[2]))];
+      L.circleMarker([pt[0], pt[1]], { renderer: LRENDER, radius: 6, color: '#fff', weight: 2, fillColor: cp, fillOpacity: 1 })
+        .bindTooltip('Punto ' + (i + 1) + ' · control ' + pt[2] + ' %', { direction: 'top' })
+        .on('click', function () { popupLote(capa, f, it, zona, finca); })
+        .addTo(LCAPA);
+    });
     if (muchas) { var c = f.caja; todos.push(utmAGeo(c[0], c[1], utm).reverse(), utmAGeo(c[2], c[3], utm).reverse()); }
     else todos = todos.concat(anillos[0]);
   });
@@ -2377,6 +2569,16 @@ function dibujarMapaReporte(visitas) {
         trazo(F); ctx.globalAlpha = 0.55; ctx.fillStyle = col; ctx.fill('evenodd'); ctx.globalAlpha = 1;
         ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.stroke();
       });
+      /* puntos de muestreo, con el color del control de cada punto */
+      formas.forEach(function (F) {
+        ((F.v && F.v.puntos) || []).forEach(function (pt) {
+          var m = geoAMercator(pt[1], pt[0]), x = X(m[0]), y = Y(m[1]);
+          if (x < 0 || x > W || y < cabeza || y > H) return;
+          ctx.beginPath(); ctx.arc(x, y, 9, 0, 2 * Math.PI);
+          ctx.fillStyle = COLOR_CLASE[claseCob(100 - pt[2])]; ctx.fill();
+          ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+        });
+      });
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       formas.forEach(function (F) {
         var c = centroide(F), x = X(c[0]), y = Y(c[1]);
@@ -2448,7 +2650,7 @@ function adminIniciar() {
 }
 
 var ROT_TIPO = { CORTE: 'Lotes cosechados (corte)', SIEMBRA: 'Siembra (plantía)', RENOVAR: 'Lotes a renovar' };
-var ROT_FECHA = { CORTE: 'fecha final de corte', SIEMBRA: 'fecha de siembra', RENOVAR: 'fecha programada (opcional)' };
+var ROT_FECHA = { CORTE: 'fecha final de corte', SIEMBRA: 'fecha de siembra' };
 
 function textoResultado(r) {
   return '<b>' + r.nuevos + '</b> nuevas, <b>' + r.actualizados + '</b> con fecha cambiada, ' + (r.sinCambio || 0) + ' ya estaban igual.' +
@@ -2532,7 +2734,7 @@ function pintarExcels() {
       (a.hojas.length > 1 ? '<div><label>Hoja</label><select onchange="excelCorregir(' + i + ',{hoja:+this.value})">' +
         a.hojas.map(function (n, k) { return '<option value="' + k + '"' + (k === a.hoja ? ' selected' : '') + '>' + h(n) + '</option>'; }).join('') + '</select></div>' : '') +
       '<div><label>Lote</label>' + sel(a.colLote, 'colLote') + '</div>' +
-      '<div><label>' + ROT_FECHA[a.tipo] + '</label>' + sel(a.colFecha, 'colFecha', true) + '</div>' +
+      (a.tipo !== 'RENOVAR' ? '<div><label>' + ROT_FECHA[a.tipo] + '</label>' + sel(a.colFecha, 'colFecha', true) + '</div>' : '') +
       '</div>' +
       '<p class="sub" style="margin:8px 0 4px">Hoja "' + h(a.hojas[a.hoja]) + '", encabezado en la fila ' + (a.enc + 1) + '.</p>' +
       '<div class="kpis" style="margin:8px 0">' +
@@ -2541,10 +2743,10 @@ function pintarExcels() {
         (a.desde ? '<div class="kpi"><b style="font-size:17px">' + dm(a.desde) + (a.hasta !== a.desde ? ' al ' + dm(a.hasta) : '') + '</b><span>' + ROT_FECHA[a.tipo] + '</span></div>' : '') +
       '</div>' +
       (notas.length ? '<div class="aviso ojo" style="font-size:14px">' + notas.join('<br>') + '</div>' : '') +
-      (a.muestra.length ? '<div class="tabla-env"><table class="tabla"><tr><th>Lote</th><th>Finca</th><th>Zona</th>' + '<th>' + (a.tipo === 'RENOVAR' ? 'Programado' : 'Fecha') + '</th>' + '</tr>' +
+      (a.muestra.length ? '<div class="tabla-env"><table class="tabla"><tr><th>Lote</th><th>Finca</th><th>Zona</th>' + (a.tipo !== 'RENOVAR' ? '<th>Fecha</th>' : '') + '</tr>' +
         a.muestra.map(function (m) {
           return '<tr><td><b>' + h(m[0]) + '</b></td><td>' + (m[1] ? h(m[1]) : '<span style="color:var(--rojo)">no está en el catálogo</span>') + '</td><td>' + h(m[2]) + '</td>' +
-            '<td>' + (m[3] ? dmy(m[3]) : '—') + '</td>' + '</tr>';
+            (a.tipo !== 'RENOVAR' ? '<td>' + dmy(m[3]) + '</td>' : '') + '</tr>';
         }).join('') + (a.filas.length > a.muestra.length ? '<tr><td colspan="4" class="sub">… y ' + (a.filas.length - a.muestra.length) + ' más</td></tr>' : '') + '</table></div>' : '') +
       '</div>';
   }).join('');
