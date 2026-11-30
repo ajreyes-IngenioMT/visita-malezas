@@ -154,7 +154,7 @@
   .vacio{text-align:center;color:var(--tenue);padding:36px 12px;background:#fff;border:1px dashed var(--linea);border-radius:14px}
 
   /* ---------- hoja de captura ---------- */
-  .hoja{position:fixed;inset:0;z-index:60;background:var(--fondo);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .hoja{position:fixed;inset:0;z-index:1100;background:var(--fondo);overflow-y:auto;-webkit-overflow-scrolling:touch}
   .hoja .barra{position:sticky;top:0;z-index:2;background:var(--verde);color:#fff;padding:12px 14px;
     padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
   .hoja .barra button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;width:42px;height:42px;font-size:22px;cursor:pointer;flex:none}
@@ -211,18 +211,19 @@
   .pastilla{display:inline-block;color:#fff;font-weight:900;border-radius:10px;padding:2px 8px;font-size:13px}
 
   /* ---------- mapa ---------- */
-  #mapaL{height:calc(100vh - 250px);min-height:380px;border-radius:14px;border:1px solid var(--linea);background:#DDE3D8}
+  #mapaL{height:calc(100vh - 250px);min-height:380px;border-radius:14px;border:1px solid var(--linea);background:#DDE3D8;position:relative;z-index:0;isolation:isolate}
   @media (max-width:760px){#mapaL{height:calc(100vh - 290px)}}
   .leyenda{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:8px 0}
   .leyenda span{display:inline-flex;align-items:center;gap:5px}
   .leyenda i{width:14px;height:14px;border-radius:4px;display:inline-block}
   .leaflet-container{font-family:var(--sans)}
-  .etq-lote{background:transparent;border:0;box-shadow:none;color:#fff;font:700 11px var(--sans);text-shadow:0 1px 3px #000;padding:0}
-  .etq-lote:before{display:none}
+  .leaflet-tooltip.etq-lote{background:transparent;border:0;box-shadow:none;color:#fff;font:700 11px var(--sans);
+    text-shadow:0 0 3px #000,0 1px 3px #000;padding:0}
+  .leaflet-tooltip.etq-lote:before{display:none}
 
   /* ---------- modal ---------- */
-  .velo{position:fixed;inset:0;background:rgba(20,30,24,.5);z-index:70}
-  .modal{position:fixed;z-index:71;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;
+  .velo{position:fixed;inset:0;background:rgba(20,30,24,.5);z-index:1200}
+  .modal{position:fixed;z-index:1201;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;
     width:min(720px,94vw);max-height:90vh;overflow:auto;padding:18px}
   .modal h2{margin:0 0 6px;font-size:20px}
   .modal .cerrar{float:right;border:0;background:var(--fondo);width:38px;height:38px;border-radius:10px;font-size:20px;cursor:pointer}
@@ -230,7 +231,7 @@
   .galeria img{width:100%;border-radius:10px;display:block}
   iframe.previa{width:100%;height:70vh;border:1px solid var(--linea);border-radius:12px;background:#fff}
 
-  .toast{position:fixed;left:50%;bottom:calc(var(--nav) + 18px);transform:translateX(-50%);z-index:90;background:#2F3A33;color:#fff;
+  .toast{position:fixed;left:50%;bottom:calc(var(--nav) + 18px);transform:translateX(-50%);z-index:1300;background:#2F3A33;color:#fff;
     padding:12px 18px;border-radius:12px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw}
   .cargando{color:var(--tenue);padding:20px;text-align:center}
   .pie-app{color:var(--tenue);font-size:12.5px;text-align:center;margin:24px 0 8px}
@@ -255,7 +256,7 @@
   .salida td{border-top:1px solid var(--linea2);padding:6px 4px;vertical-align:top}
   .salida .junta{background:var(--ambar-bg);color:#7A4E00;border-radius:9px;padding:8px 10px;font-size:14px;margin-top:8px}
   .limite{color:var(--rojo);font-weight:700}
-  .barra-version{position:fixed;top:0;left:0;right:0;z-index:95;background:var(--azul);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center}
+  .barra-version{position:fixed;top:0;left:0;right:0;z-index:1400;background:var(--azul);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -369,10 +370,7 @@
           <button class="btn sec chico" onclick="guardarFincasSinSenal()">Guardar fincas sin señal</button>
         </div>
       </div>
-      <div class="leyenda">
-        <span><i style="background:#E8A317"></i>En ventana</span><span><i style="background:#D32F2F"></i>Vencida</span>
-        <span><i style="background:#4A90D9"></i>Próxima</span><span><i style="background:#1E9E4A"></i>Hecha</span>
-        <span><i style="background:transparent;border:2px solid #fff;outline:1px solid #999"></i>Sin programa</span></div>
+      <div class="leyenda" id="mLeyenda" style="align-items:center"></div>
       <div id="mAvisoMapa"></div>
       <div id="mapaL"></div>
     </div>
@@ -557,7 +555,7 @@
  *  guarda primero en el teléfono y se sube cuando hay señal.
  * ========================================================================== */
 
-var VERSION_WEB = 'v4';
+var VERSION_WEB = 'v5';
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -871,7 +869,7 @@ function sincronizar(aMano) {
       if (subidas) toast(subidas === 1 ? 'Se subió 1 visita.' : 'Se subieron ' + subidas + ' visitas.');
       else if (aMano && !fallos) toast('Todo al día.');
       if (fallos) toast(fallos + ' visita(s) no subieron. Revise en "Hechas".', 5000);
-      if (TAB === 'mapa') mapaRepintar();
+      if (TAB === 'mapa') mapaRepintar(true);
     })
     .catch(function (e) {
       SINCRONIZANDO = false; colaLeer(); pintarTablero();
@@ -1351,6 +1349,7 @@ function abrirCaptura(lote, n) {
   $('cRapidas').innerHTML = [100, 95, 90, 85, 80, 70, 60, 50].map(function (v) { return '<button onclick="ponerControl(' + v + ')">' + v + '</button>'; }).join('');
   pintarVisitaChips(); pintarControl(); pintarMalezas(); pintarPropuestas(); pintarFotos();
   mostrar('cAviso');
+  if (LMAPA) LMAPA.closePopup();
   $('hoja').classList.remove('oculto'); $('hoja').scrollTop = 0;
   document.body.style.overflow = 'hidden';
   iniciarGPS();
@@ -1361,6 +1360,8 @@ function cerrarCaptura(sinPreguntar) {
       !confirm('¿Salir? Lo llenado queda como borrador en este teléfono.')) return;
   $('hoja').classList.add('oculto'); document.body.style.overflow = '';
   if (GPS_W != null && navigator.geolocation) { navigator.geolocation.clearWatch(GPS_W); GPS_W = null; }
+  /* si se vino del mapa, se vuelve a él tal como estaba, con el lote ya pintado */
+  if (TAB === 'mapa' && LMAPA) setTimeout(function () { LMAPA.invalidateSize(); mapaRepintar(true); }, 60);
 }
 
 function guardarBorrador() {
@@ -1398,7 +1399,13 @@ function claseCob(c) {
   return c <= u[0] ? 'LIMPIO' : c <= u[1] ? 'BAJA' : c <= u[2] ? 'MEDIA' : 'ALTA';
 }
 var COLOR_CLASE = { LIMPIO: '#1E9E4A', BAJA: '#8CC63F', MEDIA: '#E8B21B', ALTA: '#D7301F' };
-var ROT_CLASE = { LIMPIO: 'Limpio', BAJA: 'Baja', MEDIA: 'Media', ALTA: 'Alta' };
+var ROT_CLASE = { LIMPIO: 'Alto', BAJA: 'Bueno', MEDIA: 'Regular', ALTA: 'Bajo' };   // se leen por el control
+/** [['LIMPIO','≥ 95 %'], ...] rangos de control según UMBRALES_COBERTURA */
+function rangosControl() {
+  var u = DATOS.umbrales || [5, 15, 30];
+  return [['LIMPIO', '≥ ' + (100 - u[0]) + ' %'], ['BAJA', (100 - u[1]) + '–' + (100 - u[0]) + ' %'],
+          ['MEDIA', (100 - u[2]) + '–' + (100 - u[1]) + ' %'], ['ALTA', '< ' + (100 - u[2]) + ' %']];
+}
 
 function ponerControl(v) { CAP.control = Math.max(0, Math.min(100, v)); pintarControl(); guardarBorrador(); }
 function pasoControl(d) { ponerControl((CAP.control == null ? 100 : CAP.control) + d); }
@@ -1776,19 +1783,42 @@ function verLoteEnMapa(zona, finca, lote) {
   $('mFinca').value = zona + '|' + finca;
 }
 
-function mapaCargarFinca() {
+function mapaCargarFinca(mismaVista) {
   if (!LMAPA) return;
   var v = $('mFinca').value; if (!v) return;
   var p = v.split('|');
-  mostrar('mAvisoMapa', 'info', 'Cargando ' + h(p[1]) + '…');
+  if (!mismaVista) mostrar('mAvisoMapa', 'info', 'Cargando ' + h(p[1]) + '…');
   geometria(p[0], p[1]).then(function (g) {
     mostrar('mAvisoMapa');
-    mapaDibujar(g, p[0], p[1]);
+    mapaDibujar(g, p[0], p[1], mismaVista);
   }).catch(function (e) { mostrar('mAvisoMapa', 'error', h(e.message)); });
 }
-function mapaRepintar() { if (LMAPA && $('mFinca').value) mapaCargarFinca(); }
+function mapaRepintar(mismaVista) { if (LMAPA && $('mFinca').value) mapaCargarFinca(mismaVista); }
 
-function mapaDibujar(g, zona, finca) {
+var MAPA_COLOR = 'programa';   // 'programa' | 'control'
+
+/** La última visita registrada (o sin subir) de un lote: [id, fecha, control, cobertura, ...] */
+function ultimaVisita(lote) {
+  var k = normLote(lote), u = null;
+  [((PROG && PROG.hechas) || {})[k] || {}, hechasLocales()[k] || {}].forEach(function (m) {
+    Object.keys(m).forEach(function (n) { if (!u || String(m[n][1]) > String(u[1])) u = m[n]; });
+  });
+  return u;
+}
+
+function pintarLeyendaMapa() {
+  $('mLeyenda').innerHTML = '<button class="chip chico ' + (MAPA_COLOR === 'programa' ? 'on' : '') + '" onclick="MAPA_COLOR=\'programa\';mapaRepintar(true)">Programa</button>' +
+    '<button class="chip chico ' + (MAPA_COLOR === 'control' ? 'on' : '') + '" onclick="MAPA_COLOR=\'control\';mapaRepintar(true)">Control de la última visita</button> ' +
+    (MAPA_COLOR === 'programa'
+      ? '<span><i style="background:#E8A317"></i>En ventana</span><span><i style="background:#D32F2F"></i>Vencida</span>' +
+        '<span><i style="background:#4A90D9"></i>Próxima</span><span><i style="background:#1E9E4A"></i>Hecha</span>'
+      : rangosControl().map(function (x) { return '<span><i style="background:' + COLOR_CLASE[x[0]] + '"></i>' + ROT_CLASE[x[0]] + ' ' + x[1] + '</span>'; }).join('')) +
+    '<span><i style="background:transparent;border:2px solid #fff;outline:1px solid #999"></i>' + (MAPA_COLOR === 'programa' ? 'Sin programa' : 'Sin visita') + '</span>';
+}
+
+function mapaDibujar(g, zona, finca, mismaVista) {
+  pintarLeyendaMapa();
+  var centro = mismaVista && LMAPA ? { c: LMAPA.getCenter(), z: LMAPA.getZoom() } : null;
   if (LCAPA) LMAPA.removeLayer(LCAPA);
   LCAPA = L.layerGroup().addTo(LMAPA); LCAPAS = {};
   var utm = g.paquete.utm || 15, todos = [];
@@ -1799,14 +1829,17 @@ function mapaDibujar(g, zona, finca) {
       var o = []; for (var i = 0; i < a.length; i += 2) { var ll = utmAGeo(a[i], a[i + 1], utm); o.push([ll[1], ll[0]]); }
       return o;
     });
-    var it = ag[normLote(f.lote)], col = it ? COLOR_EST[it.estado] : null;
+    var it = ag[normLote(f.lote)], col;
+    if (MAPA_COLOR === 'control') { var u = ultimaVisita(f.lote); col = u ? COLOR_CLASE[claseCob(Number(u[3]))] : null; }
+    else col = it ? COLOR_EST[it.estado] : null;
     var capa = L.polygon(anillos, { color: col || '#FFFFFF', weight: col ? 2.5 : 1.2, fillColor: col || '#FFFFFF', fillOpacity: col ? 0.45 : 0.05 });
     capa.bindTooltip(String(f.lote), { permanent: true, direction: 'center', className: 'etq-lote' });
     capa.on('click', function () { popupLote(capa, f, it, zona, finca); });
     capa.addTo(LCAPA); LCAPAS[normLote(f.lote)] = capa;
     todos = todos.concat(anillos[0]);
   });
-  if (todos.length) LMAPA.fitBounds(L.latLngBounds(todos), { padding: [20, 20] });
+  if (centro) LMAPA.setView(centro.c, centro.z, { animate: false });
+  else if (todos.length) LMAPA.fitBounds(L.latLngBounds(todos), { padding: [20, 20] });
   if (MAPA_FOCO && LCAPAS[normLote(MAPA_FOCO)]) {
     var c = LCAPAS[normLote(MAPA_FOCO)];
     LMAPA.fitBounds(c.getBounds(), { maxZoom: 16 });
@@ -1823,7 +1856,7 @@ function popupLote(capa, f, it, zona, finca) {
     t += '<br>' + (it.cultivo === 'PLANTIA' ? 'Plantía' : it.cultivo === 'SOCA' ? 'Soca' : 'Por sembrar') + (it.dias != null ? ' · ' + it.dias + ' días' : '');
     it.visitas.forEach(function (v) {
       t += '<br><span style="color:' + (COLOR_EST[v.estado] || '#666') + '">●</span> V' + v.n + ' ' + dm(v.ini) + '–' + dm(v.fin) + ' · ' + ROT_ESTADO[v.estado] +
-        (v.hecha ? ' (cob. ' + num(v.hecha[3], 1) + ' %)' : '');
+        (v.hecha ? ' (control ' + num(v.hecha[2], 0) + ' %)' : '');
     });
   } else t += '<br><i>Sin fecha de corte ni siembra</i>';
   if (SES.captura) t += '<br><button class="btn chico" style="margin-top:8px" onclick="abrirCaptura(\'' + h(f.lote) + '\')">Registrar visita</button>';
@@ -1871,8 +1904,8 @@ function tablaVisitas(locales, lista) {
     locales + lista.map(function (v) {
       var cl = claseCob(v.cobertura);
       return '<tr class="clic" onclick="verVisita(\'' + h(v.id) + '\')"><td>' + (v.nFotos ? '📷' + v.nFotos : '') + '</td><td>' + dmy(v.fecha) + '</td><td>' + h(v.finca) + '</td><td><b>' + h(v.lote) + '</b></td>' +
-        '<td>' + (v.n ? 'V' + v.n : 'Extra') + '</td><td class="num">' + num(v.control, 1) + ' %</td>' +
-        '<td class="num"><span class="pastilla" style="background:' + COLOR_CLASE[cl] + '">' + num(v.cobertura, 1) + ' %</span></td><td>' + h(v.malezas) + '</td></tr>';
+        '<td>' + (v.n ? 'V' + v.n : 'Extra') + '</td><td class="num"><span class="pastilla" style="background:' + COLOR_CLASE[cl] + '">' + num(v.control, 1) + ' %</span></td>' +
+        '<td class="num">' + num(v.cobertura, 1) + ' %</td><td>' + h(v.malezas) + '</td></tr>';
     }).join('') + '</table></div>';
 }
 
@@ -1893,7 +1926,7 @@ function verVisita(id) {
     abrirModal('<h2>' + h(v.finca) + ' · Lote ' + h(v.lote) + '</h2>' +
       '<p class="sub">' + (v.n ? 'Visita ' + v.n : 'Visita extra') + ' del ' + dmy(v.fecha) + (v.oportunidad ? ' (' + h(v.oportunidad.toLowerCase()) + ')' : '') +
       ' · ' + h(v.supervisor) + (v.dias !== '' ? ' · ' + v.dias + (v.estadoCultivo === 'PLANTIA' ? ' dds' : ' ddc') : '') + '</p>' +
-      '<div class="grande"><div><small>Control</small><b>' + num(v.control, 1) + ' %</b></div><div style="background:' + COLOR_CLASE[cl] + '22"><small>Cobertura · ' + ROT_CLASE[cl] + '</small><b style="color:' + COLOR_CLASE[cl] + '">' + num(v.cobertura, 1) + ' %</b></div></div>' +
+      '<div class="grande"><div style="background:' + COLOR_CLASE[cl] + '22"><small>Control · ' + ROT_CLASE[cl] + '</small><b style="color:' + COLOR_CLASE[cl] + '">' + num(v.control, 1) + ' %</b></div><div><small>Cobertura de maleza</small><b>' + num(v.cobertura, 1) + ' %</b></div></div>' +
       (v.especies.length ? '<table class="tabla" style="margin-top:10px"><tr><th>Maleza</th><th class="num">% de la maleza</th><th class="num">% del lote</th><th>Etapa</th></tr>' +
         v.especies.map(function (e) { return '<tr><td>' + h(e.nombre) + '</td><td class="num">' + num(e.pct, 1) + '</td><td class="num">' + num(e.pctLote, 1) + '</td><td>' + h(e.etapa) + '</td></tr>'; }).join('') + '</table>' : '') +
       (v.observaciones ? '<p><b>Observaciones:</b> ' + h(v.observaciones) + '</p>' : '') +
@@ -1938,12 +1971,12 @@ function reporteBuscar() {
     var zonas = {}; REP.visitas.forEach(function (v) { zonas[v.zona] = 1; });
     $('rLista').innerHTML = (Object.keys(zonas).length > 1 ? '<div class="aviso ojo">Hay visitas de varias zonas. Para enviar, conviene un reporte por zona.</div>' : '') +
       '<div class="chips"><button class="chip chico" onclick="reporteMarcar(true)">Marcar todas</button><button class="chip chico" onclick="reporteMarcar(false)">Ninguna</button></div>' +
-      '<div class="tabla-env"><table class="tabla"><tr><th></th><th>Fecha</th><th>Zona</th><th>Finca</th><th>Lote</th><th>Visita</th><th class="num">Cobertura</th><th>Malezas</th><th>Supervisor</th></tr>' +
+      '<div class="tabla-env"><table class="tabla"><tr><th></th><th>Fecha</th><th>Zona</th><th>Finca</th><th>Lote</th><th>Visita</th><th class="num">Control</th><th>Malezas</th><th>Supervisor</th></tr>' +
       REP.visitas.map(function (v, i) {
         var cl = claseCob(v.cobertura);
         return '<tr><td><input type="checkbox" class="rSel" data-i="' + i + '" checked></td><td>' + dmy(v.fecha) + '</td><td>' + h(v.zona) + '</td><td>' + h(v.finca) +
           '</td><td><b>' + h(v.lote) + '</b></td><td>' + (v.n ? 'V' + v.n : 'Extra') + '</td><td class="num"><span class="pastilla" style="background:' + COLOR_CLASE[cl] + '">' +
-          num(v.cobertura, 1) + ' %</span></td><td>' + h(v.malezas) + '</td><td>' + h(v.supervisor) + '</td></tr>';
+          num(v.control, 1) + ' %</span></td><td>' + h(v.malezas) + '</td><td>' + h(v.supervisor) + '</td></tr>';
       }).join('') + '</table></div>';
   }).catch(function (e) { $('rLista').innerHTML = '<div class="aviso error">' + h(e.message) + '</div>'; });
 }
@@ -2098,7 +2131,7 @@ function dibujarMapaReporte(visitas) {
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.fillStyle = '#fff';
         if (F.v) {
           ctx.font = 'bold 19px Arial'; ctx.strokeText(F.lote, x, y - 11); ctx.fillText(F.lote, x, y - 11);
-          ctx.font = 'bold 17px Arial'; var t = num(F.v.cobertura, 1) + ' %'; ctx.strokeText(t, x, y + 11); ctx.fillText(t, x, y + 11);
+          ctx.font = 'bold 17px Arial'; var t = 'C ' + num(F.v.control, 0) + ' %'; ctx.strokeText(t, x, y + 11); ctx.fillText(t, x, y + 11);
         } else if ((F.caja[2] - F.caja[0]) * kx > 50) {
           ctx.font = '13px Arial'; ctx.fillStyle = '#F4F4F4'; ctx.strokeText(F.lote, x, y); ctx.fillText(F.lote, x, y);
         }
@@ -2107,15 +2140,15 @@ function dibujarMapaReporte(visitas) {
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, cabeza);
       ctx.fillStyle = '#00963F'; ctx.fillRect(0, cabeza - 5, W, 5);
       ctx.textAlign = 'left'; ctx.fillStyle = '#2F3A33'; ctx.font = 'bold 28px Arial';
-      ctx.fillText('Lotes visitados · cobertura de maleza', 24, 30);
+      ctx.fillText('Lotes visitados · control de malezas', 24, 30);
       ctx.font = '17px Arial'; ctx.fillStyle = '#5A665E';
       ctx.fillText(Object.keys(fincas).map(function (k) { return fincas[k][1]; }).join(', ') + ' · ' + visitas.length + ' visita(s)', 24, 54);
       /* leyenda */
       var u = DATOS.umbrales || [5, 15, 30];
-      var ley = [['LIMPIO', '≤ ' + u[0] + ' %'], ['BAJA', u[0] + '–' + u[1] + ' %'], ['MEDIA', u[1] + '–' + u[2] + ' %'], ['ALTA', '> ' + u[2] + ' %']];
+      var ley = rangosControl();
       var lx = W - 250, ly = H - 160;
       ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(lx - 14, ly - 34, 250, 160);
-      ctx.fillStyle = '#2F3A33'; ctx.font = 'bold 16px Arial'; ctx.fillText('Cobertura de maleza', lx, ly - 14);
+      ctx.fillStyle = '#2F3A33'; ctx.font = 'bold 16px Arial'; ctx.fillText('Control de malezas', lx, ly - 14);
       ley.forEach(function (l, i) {
         ctx.fillStyle = COLOR_CLASE[l[0]]; ctx.fillRect(lx, ly + i * 30, 26, 20);
         ctx.fillStyle = '#2F3A33'; ctx.font = '15px Arial'; ctx.fillText(ROT_CLASE[l[0]] + '  ' + l[1], lx + 36, ly + i * 30 + 11);
