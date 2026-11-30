@@ -1,0 +1,46 @@
+plugins { id 'com.android.application' }
+
+/* La versión la pone GitHub Actions (número de corrida); a mano queda en 1. */
+def codigo = (System.getenv('VERSION_CODE') ?: '1').toInteger()
+def nombre = System.getenv('VERSION_NAME') ?: '1.0'
+
+android {
+    namespace 'com.ingeniomt.visitasmalezas'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.ingeniomt.visitasmalezas'
+        minSdk 24
+        targetSdk 35
+        versionCode codigo
+        versionName nombre
+        /* la dirección de la app web; si cambia, se cambia aquí y se publica otro APK */
+        buildConfigField 'String', 'URL_APP', '"https://ajreyes-ingeniomt.github.io/visita-malezas/"'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        firma {
+            /* la llave vive en los secretos del repositorio, nunca en el código */
+            def ks = System.getenv('KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('KEYSTORE_FILE')) signingConfig signingConfigs.firma
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+}

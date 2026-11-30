@@ -1,0 +1,16 @@
+# El servidor (Apps Script) y los datos NO van al repositorio
+*.gs
+Codigo*
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.json
+!manifest.webmanifest
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore

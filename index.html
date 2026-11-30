@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<title>Visitas de Malezas · Ingenio Madre Tierra</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00963F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde:#00963F; --verde-osc:#007532; --lima:#8CC63F; --lima-cl:#DDEBC4; --verde-tenue:#E8F4EC;
+    --texto:#2F3A33; --texto2:#4A564E; --tenue:#7A857D;
+    --linea:#DFE4DC; --linea2:#EDF0EA; --panel:#FFFFFF; --fondo:#F2F4F0;
+    --rojo:#C62828; --rojo-bg:#FDECEA; --ambar:#B7791F; --ambar-bg:#FFF4E0; --azul:#1D70B9; --azul-bg:#E7F0FA;
+    --c-limpio:#1E9E4A; --c-baja:#8CC63F; --c-media:#E8B21B; --c-alta:#D7301F;
+    --sans:'Lato','Segoe UI',Calibri,Arial,sans-serif;
+    --nav:64px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:var(--sans);font-size:16px;color:var(--texto);background:var(--fondo);min-height:100vh}
+  button,input,select,textarea{font-family:var(--sans);font-size:16px}
+  .oculto{display:none!important}
+  a{color:var(--verde-osc)}
+
+  /* ---------- ingreso ---------- */
+  #vLogin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:linear-gradient(160deg,#FFFFFF 0%,#EEF4E8 60%,#DDEBC4 100%)}
+  .caja-login{background:#fff;border:1px solid var(--linea);border-radius:18px;padding:30px 26px;width:100%;max-width:400px;
+    box-shadow:0 10px 30px rgba(47,58,51,.10)}
+  .caja-login .logo{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .caja-login .logo svg{width:52px;height:52px}
+  .caja-login h1{font-size:23px;font-weight:900;margin:0;line-height:1.15}
+  .caja-login h1 span{display:block;font-size:12px;color:var(--verde);letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-top:4px}
+
+  label{display:block;font-size:12.5px;font-weight:700;margin:14px 0 6px;color:var(--tenue);text-transform:uppercase;letter-spacing:1.1px}
+  input[type=text],input[type=password],input[type=email],input[type=date],input[type=search],select,textarea{
+    width:100%;padding:12px 13px;border:2px solid var(--linea);border-radius:10px;background:#fff;color:var(--texto)}
+  input:focus,select:focus,textarea:focus{outline:0;border-color:var(--verde);box-shadow:0 0 0 4px rgba(0,150,63,.12)}
+  textarea{resize:vertical;min-height:84px;line-height:1.5}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--verde);color:#fff;
+    border:2px solid var(--verde);padding:13px 22px;border-radius:11px;font-weight:700;cursor:pointer;text-decoration:none}
+  .btn:hover{background:var(--verde-osc);border-color:var(--verde-osc)}
+  .btn:disabled{background:#B7C1B9;border-color:#B7C1B9;cursor:not-allowed}
+  .btn.sec{background:#fff;color:var(--verde)}
+  .btn.sec:hover{background:var(--verde-tenue)}
+  .btn.chico{padding:8px 14px;font-size:14.5px;border-radius:9px}
+  .btn.ancho{width:100%}
+  .btn.peligro{background:#fff;color:var(--rojo);border-color:#F1C2BE}
+  .btn svg{width:19px;height:19px}
+
+  .aviso{border-radius:10px;padding:11px 14px;margin:12px 0;font-size:15px;line-height:1.45}
+  .aviso.ok{background:var(--verde-tenue);color:var(--verde-osc)}
+  .aviso.error{background:var(--rojo-bg);color:var(--rojo)}
+  .aviso.info{background:var(--azul-bg);color:var(--azul)}
+  .aviso.ojo{background:var(--ambar-bg);color:#8A5A00}
+
+  /* ---------- encabezado ---------- */
+  header{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--linea);
+    padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+  header .marca{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+  header .marca svg{width:36px;height:36px;flex:none}
+  header .marca b{display:block;font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .marca span{display:block;font-size:10.5px;color:var(--verde);letter-spacing:1.6px;text-transform:uppercase;font-weight:700}
+  .franja{height:4px;background:linear-gradient(90deg,var(--lima),var(--verde))}
+  .conexion{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:20px;
+    background:var(--verde-tenue);color:var(--verde-osc);cursor:pointer;border:0;white-space:nowrap}
+  .conexion i{width:8px;height:8px;border-radius:50%;background:var(--verde)}
+  .conexion.flojo{background:var(--ambar-bg);color:#8A5A00}.conexion.flojo i{background:var(--ambar)}
+  .conexion.caido{background:var(--rojo-bg);color:var(--rojo)}.conexion.caido i{background:var(--rojo)}
+  .conexion .pend{background:var(--rojo);color:#fff;border-radius:10px;padding:0 6px;font-size:11.5px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--verde);color:#fff;font-weight:900;border:0;cursor:pointer;flex:none}
+  .menu{position:absolute;right:12px;top:60px;background:#fff;border:1px solid var(--linea);border-radius:12px;
+    box-shadow:0 12px 30px rgba(0,0,0,.14);min-width:240px;z-index:40;overflow:hidden}
+  .menu .quien{padding:14px 16px;border-bottom:1px solid var(--linea2)}
+  .menu .quien b{display:block}.menu .quien span{font-size:13px;color:var(--tenue)}
+  .menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:13px 16px;cursor:pointer;color:var(--texto)}
+  .menu button:hover{background:var(--verde-tenue)}
+
+  /* ---------- navegación ---------- */
+  nav.pestanas{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--linea);padding:0 12px;overflow-x:auto}
+  nav.pestanas button{background:none;border:0;border-bottom:3px solid transparent;padding:13px 14px;font-weight:700;
+    color:var(--tenue);cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap}
+  nav.pestanas button svg{width:20px;height:20px}
+  nav.pestanas button.on{color:var(--verde);border-bottom-color:var(--verde)}
+  @media (max-width:760px){
+    nav.pestanas{position:fixed;bottom:0;left:0;right:0;z-index:30;border-top:1px solid var(--linea);border-bottom:0;
+      padding:0 0 env(safe-area-inset-bottom);justify-content:space-around;height:calc(var(--nav) + env(safe-area-inset-bottom))}
+    nav.pestanas button{flex-direction:column;gap:3px;font-size:11px;padding:8px 4px;border-bottom:0;border-top:3px solid transparent;flex:1}
+    nav.pestanas button.on{border-top-color:var(--verde)}
+    main{padding-bottom:calc(var(--nav) + 24px + env(safe-area-inset-bottom))!important}
+    .kpis{grid-template-columns:repeat(3,1fr);gap:7px}
+    .kpi{padding:8px 9px;border-left-width:4px}.kpi b{font-size:21px}.kpi span{font-size:10px;letter-spacing:.3px}
+  }
+
+  main{padding:16px;max-width:1280px;margin:0 auto}
+  .titulo{font-size:24px;font-weight:900;margin:4px 0 2px}
+  .bajada{color:var(--texto2);margin:0 0 14px;line-height:1.5;font-size:15px}
+  .panel{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:16px;margin-bottom:14px}
+  .panel h2{font-size:18px;margin:0 0 6px;font-weight:900}
+  .sub{color:var(--tenue);font-size:14px;margin:0 0 10px;line-height:1.5}
+  .fila{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .fila > *{flex:1;min-width:140px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  /* ---------- tablero ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;
+    border-left:5px solid var(--linea)}
+  .kpi b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+  .kpi span{font-size:12.5px;color:var(--tenue);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+  .kpi.on{box-shadow:0 0 0 3px rgba(0,150,63,.25)}
+  .kpi.ventana{border-left-color:var(--ambar)}.kpi.ventana b{color:var(--ambar)}
+  .kpi.vencida{border-left-color:var(--rojo)}.kpi.vencida b{color:var(--rojo)}
+  .kpi.proxima{border-left-color:var(--azul)}.kpi.proxima b{color:var(--azul)}
+  .kpi.hecha{border-left-color:var(--verde)}.kpi.hecha b{color:var(--verde)}
+  .kpi.gris{border-left-color:#B7C1B9}.kpi.gris b{color:var(--texto2)}
+
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .chip{border:2px solid var(--linea);background:#fff;border-radius:22px;padding:8px 14px;font-weight:700;cursor:pointer;color:var(--texto2);font-size:14.5px}
+  .chip.on{background:var(--verde);border-color:var(--verde);color:#fff}
+  .chip.chico{padding:5px 11px;font-size:13.5px}
+
+  .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+  .tarjeta{background:#fff;border:1px solid var(--linea);border-radius:13px;padding:13px 14px;border-left:6px solid #B7C1B9;
+    display:flex;flex-direction:column;gap:6px}
+  .tarjeta.EN_VENTANA{border-left-color:var(--ambar)}
+  .tarjeta.VENCIDA{border-left-color:var(--rojo)}
+  .tarjeta.PROXIMA{border-left-color:var(--azul)}
+  .tarjeta.HECHA{border-left-color:var(--verde)}
+  .tarjeta .cab{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .tarjeta .cab b{font-size:18px;font-weight:900}
+  .tarjeta .cab small{display:block;color:var(--tenue);font-size:13.5px;margin-top:2px}
+  .estado{font-size:11.5px;font-weight:900;padding:4px 9px;border-radius:12px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+  .estado.EN_VENTANA{background:var(--ambar-bg);color:#8A5A00}
+  .estado.VENCIDA{background:var(--rojo-bg);color:var(--rojo)}
+  .estado.PROXIMA{background:var(--azul-bg);color:var(--azul)}
+  .estado.HECHA{background:var(--verde-tenue);color:var(--verde-osc)}
+  .estado.OMITIDA{background:#EEE;color:#666}
+  .estado.LOCAL{background:#FFF0F0;color:var(--rojo)}
+  .tarjeta .dato{font-size:14px;color:var(--texto2)}
+  .tarjeta .dato b{color:var(--texto)}
+  .tira{display:flex;gap:5px;margin-top:2px}
+  .tira i{flex:1;height:7px;border-radius:4px;background:var(--linea2);position:relative}
+  .tira i.HECHA{background:var(--verde)}.tira i.EN_VENTANA{background:var(--ambar)}.tira i.VENCIDA{background:var(--rojo)}
+  .tira i.OMITIDA{background:#BDBDBD}.tira i.PROXIMA{background:#B9D3EE}
+  .tarjeta .acc{display:flex;gap:8px;margin-top:4px}
+  .tarjeta .acc .btn{flex:1}
+  .vacio{text-align:center;color:var(--tenue);padding:36px 12px;background:#fff;border:1px dashed var(--linea);border-radius:14px}
+
+  /* ---------- hoja de captura ---------- */
+  .hoja{position:fixed;inset:0;z-index:60;background:var(--fondo);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .hoja .barra{position:sticky;top:0;z-index:2;background:var(--verde);color:#fff;padding:12px 14px;
+    padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+  .hoja .barra button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;width:42px;height:42px;font-size:22px;cursor:pointer;flex:none}
+  .hoja .barra b{display:block;font-size:18px;font-weight:900}
+  .hoja .barra span{font-size:13px;opacity:.9}
+  .hoja .cuerpo{padding:14px;max-width:760px;margin:0 auto;padding-bottom:110px}
+  .hoja .pie{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linea);
+    padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));z-index:3;display:flex;gap:10px}
+  .hoja .pie .btn{flex:1;padding:15px}
+  .bloque{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:14px;margin-bottom:12px}
+  .bloque h3{margin:0 0 8px;font-size:16px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .ficha-lote{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;font-size:14px}
+  .ficha-lote div{background:var(--fondo);border-radius:9px;padding:7px 9px}
+  .ficha-lote small{display:block;color:var(--tenue);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+
+  .corredera{display:flex;align-items:center;gap:10px}
+  .corredera input[type=range]{flex:1;height:34px;accent-color:var(--verde)}
+  .corredera .paso{width:46px;height:46px;border-radius:12px;border:2px solid var(--linea);background:#fff;font-size:24px;font-weight:900;cursor:pointer;color:var(--verde);flex:none}
+  .corredera .val{min-width:70px;text-align:right;font-size:24px;font-weight:900}
+  .grande{display:flex;gap:10px;margin-top:10px}
+  .grande div{flex:1;border-radius:12px;padding:10px 12px;background:var(--fondo)}
+  .grande small{display:block;font-size:11.5px;font-weight:700;color:var(--tenue);text-transform:uppercase;letter-spacing:.6px}
+  .grande b{font-size:28px;font-weight:900}
+  .rapidas{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .rapidas button{border:1px solid var(--linea);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700;color:var(--texto2)}
+
+  .maleza{border:1px solid var(--linea);border-radius:12px;padding:10px 12px;margin-top:10px;background:#FBFCFA}
+  .maleza .cab{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .maleza .cab b{flex:1}
+  .maleza .cab small{color:var(--tenue)}
+  .maleza .x{border:0;background:#fff;border:1px solid var(--linea);width:34px;height:34px;border-radius:9px;color:var(--rojo);font-size:18px;cursor:pointer}
+  .maleza .lote-pct{font-size:12.5px;color:var(--tenue)}
+  .suma{margin-top:10px;font-weight:900;padding:10px 12px;border-radius:10px;text-align:center}
+  .suma.ok{background:var(--verde-tenue);color:var(--verde-osc)}
+  .suma.mal{background:var(--ambar-bg);color:#8A5A00}
+  .catalogo{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .catalogo button{border:2px solid var(--linea);background:#fff;border-radius:20px;padding:7px 12px;cursor:pointer;font-size:14px;font-weight:700;color:var(--texto2)}
+  .catalogo button.ya{opacity:.35}
+  .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+  .fotos div{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#ddd}
+  .fotos img{width:100%;height:100%;object-fit:cover;display:block}
+  .fotos button{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:28px;height:28px;cursor:pointer}
+  .gps{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--texto2);margin-top:6px}
+  .gps i{width:10px;height:10px;border-radius:50%;background:#B7C1B9}
+  .gps.bien i{background:var(--verde)}.gps.lejos i{background:var(--ambar)}
+
+  /* ---------- tablas ---------- */
+  .tabla-env{overflow-x:auto;border:1px solid var(--linea);border-radius:12px;background:#fff}
+  table.tabla{border-collapse:collapse;width:100%;font-size:14px}
+  .tabla th{background:#F5F7F3;text-align:left;padding:9px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--tenue);white-space:nowrap}
+  .tabla td{border-top:1px solid var(--linea2);padding:9px 10px;vertical-align:top}
+  .tabla tr.clic{cursor:pointer}.tabla tr.clic:hover td{background:var(--verde-tenue)}
+  .num{text-align:right;white-space:nowrap}
+  .pastilla{display:inline-block;color:#fff;font-weight:900;border-radius:10px;padding:2px 8px;font-size:13px}
+
+  /* ---------- mapa ---------- */
+  #mapaL{height:calc(100vh - 250px);min-height:380px;border-radius:14px;border:1px solid var(--linea);background:#DDE3D8}
+  @media (max-width:760px){#mapaL{height:calc(100vh - 290px)}}
+  .leyenda{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:8px 0}
+  .leyenda span{display:inline-flex;align-items:center;gap:5px}
+  .leyenda i{width:14px;height:14px;border-radius:4px;display:inline-block}
+  .leaflet-container{font-family:var(--sans)}
+  .etq-lote{background:transparent;border:0;box-shadow:none;color:#fff;font:700 11px var(--sans);text-shadow:0 1px 3px #000;padding:0}
+  .etq-lote:before{display:none}
+
+  /* ---------- modal ---------- */
+  .velo{position:fixed;inset:0;background:rgba(20,30,24,.5);z-index:70}
+  .modal{position:fixed;z-index:71;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;
+    width:min(720px,94vw);max-height:90vh;overflow:auto;padding:18px}
+  .modal h2{margin:0 0 6px;font-size:20px}
+  .modal .cerrar{float:right;border:0;background:var(--fondo);width:38px;height:38px;border-radius:10px;font-size:20px;cursor:pointer}
+  .galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+  .galeria img{width:100%;border-radius:10px;display:block}
+  iframe.previa{width:100%;height:70vh;border:1px solid var(--linea);border-radius:12px;background:#fff}
+
+  .toast{position:fixed;left:50%;bottom:calc(var(--nav) + 18px);transform:translateX(-50%);z-index:90;background:#2F3A33;color:#fff;
+    padding:12px 18px;border-radius:12px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw}
+  .cargando{color:var(--tenue);padding:20px;text-align:center}
+  .pie-app{color:var(--tenue);font-size:12.5px;text-align:center;margin:24px 0 8px}
+  .mapeo td{padding:6px 8px;border-top:1px solid var(--linea2);font-size:14px}
+  .mapeo select{padding:7px 9px}
+  .soltar{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed var(--lima);background:#F7FBF2;border-radius:14px;
+    padding:22px 14px;margin:10px 0;cursor:pointer;text-align:center;color:var(--verde-osc);text-transform:none;letter-spacing:0;font-size:15px}
+  .soltar svg{width:34px;height:34px}.soltar span{color:var(--tenue);font-weight:400;font-size:13.5px}
+  .soltar.encima{background:var(--lima-cl);border-color:var(--verde)}
+  details.a-mano{margin-top:14px;border-top:1px solid var(--linea2);padding-top:10px}
+  details.a-mano summary{cursor:pointer;font-weight:700;color:var(--texto2)}
+  .barra-version{position:fixed;top:0;left:0;right:0;z-index:95;background:var(--azul);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#00963F"/>
+    <path d="M32 52V26" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M32 34c0-8-6-13-14-13 0 8 6 13 14 13Z" fill="#8CC63F"/><path d="M32 29c0-9 7-15 16-15 0 9-7 15-16 15Z" fill="#fff"/></symbol>
+</svg>
+
+<div id="barraVersion" class="barra-version oculto"><span>Hay una versión nueva del módulo.</span>
+  <button class="btn chico sec" onclick="entrarVersionNueva()">Actualizar</button></div>
+
+<!-- ===================== INGRESO ===================== -->
+<section id="vLogin" class="oculto">
+  <div class="caja-login">
+    <div class="logo"><svg><use href="#logo"/></svg>
+      <h1>Visitas de Malezas<span>Ingenio Madre Tierra</span></h1></div>
+    <p class="sub" style="margin:0">Departamento de Malezas y Madurantes. Entre con el usuario y la clave que le dio el administrador.</p>
+    <label for="lUsuario">Usuario</label>
+    <input type="text" id="lUsuario" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="lClave">Clave</label>
+    <input type="password" id="lClave" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()">
+    <div id="lAviso"></div>
+    <button class="btn ancho" style="margin-top:16px" id="lBoton" onclick="entrar()">Entrar</button>
+    <p class="pie-app" id="lPie"></p>
+  </div>
+</section>
+
+<!-- ===================== APLICACIÓN ===================== -->
+<section id="vApp" class="oculto">
+  <header>
+    <div class="marca"><svg><use href="#logo"/></svg>
+      <div style="min-width:0"><b id="hTitulo">Visitas de Malezas</b><span id="hZafra">Zafra</span></div></div>
+    <button class="conexion" id="estadoRed" onclick="sincronizar(true)" title="Tocar para sincronizar">
+      <i></i><span id="estadoRedTexto">Conectado</span><span class="pend oculto" id="nPend"></span></button>
+    <button class="avatar" id="hAvatar" onclick="alternarMenu(event)">--</button>
+  </header>
+  <div class="franja"></div>
+  <div class="menu oculto" id="menu">
+    <div class="quien"><b id="mNombre"></b><span id="mRol"></span></div>
+    <button onclick="sincronizar(true);cerrarMenu()">Sincronizar ahora</button>
+    <button onclick="abrirCambioClave()">Cambiar mi clave</button>
+    <button id="mInstalar" class="oculto" onclick="instalarPWA()">Instalar en este teléfono</button>
+    <button id="mApk" class="oculto" onclick="cerrarMenu();location.href=BAJAR_APK">Descargar la app de Android (APK)</button>
+    <button onclick="salir()">Salir</button>
+  </div>
+
+  <nav class="pestanas" id="nav">
+    <button data-tab="tablero" class="on" onclick="verTab('tablero')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Visitar</button>
+    <button data-tab="mapa" onclick="verTab('mapa')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
+    <button data-tab="visitas" onclick="verTab('visitas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Hechas</button>
+    <button data-tab="reportes" onclick="verTab('reportes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Reportes</button>
+    <button data-tab="admin" id="navAdmin" class="oculto" onclick="verTab('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Admin</button>
+  </nav>
+
+  <main>
+    <!-- ---------- TABLERO ---------- -->
+    <div id="tab-tablero">
+      <div class="fila" style="align-items:center;margin-bottom:6px">
+        <div style="flex:3;min-width:220px"><div class="titulo">Lotes por visitar</div>
+          <p class="bajada" id="tBajada" style="margin:0">Calculado con las fechas de corte y siembra.</p></div>
+        <div style="flex:0 0 auto;min-width:0;display:flex;gap:8px">
+          <button class="btn sec chico" onclick="dondeEstoy()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>¿En qué lote estoy?</button>
+          <button class="btn sec chico" onclick="exportarAgenda()">CSV</button>
+        </div>
+      </div>
+      <div id="tAviso"></div>
+      <div class="kpis" id="tKpis"></div>
+      <div class="panel" style="padding:12px 14px">
+        <div class="chips" id="tAlcance" style="margin-top:0"></div>
+        <div class="fila">
+          <div><label for="fBuscar">Buscar</label><input type="search" id="fBuscar" placeholder="Lote, finca o descripción" oninput="pintarTablero()"></div>
+          <div><label for="fZona">Zona</label><select id="fZona" onchange="alCambiarZonaFiltro()"></select></div>
+          <div><label for="fFinca">Finca</label><select id="fFinca" onchange="pintarTablero()"></select></div>
+          <div id="cajaSup"><label for="fSup">Supervisor</label><select id="fSup" onchange="pintarTablero()"></select></div>
+        </div>
+      </div>
+      <div class="lista" id="tLista"></div>
+    </div>
+
+    <!-- ---------- MAPA ---------- -->
+    <div id="tab-mapa" class="oculto">
+      <div class="fila" style="align-items:flex-end;margin-bottom:8px">
+        <div style="flex:2"><label for="mFinca">Finca</label><select id="mFinca" onchange="mapaCargarFinca()"></select></div>
+        <div style="flex:0 0 auto;min-width:0;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn sec chico" onclick="mapaUbicarme()">Mi ubicación</button>
+          <button class="btn sec chico" onclick="guardarFincasSinSenal()">Guardar fincas sin señal</button>
+        </div>
+      </div>
+      <div class="leyenda">
+        <span><i style="background:#E8A317"></i>En ventana</span><span><i style="background:#D32F2F"></i>Vencida</span>
+        <span><i style="background:#4A90D9"></i>Próxima</span><span><i style="background:#1E9E4A"></i>Hecha</span>
+        <span><i style="background:transparent;border:2px solid #fff;outline:1px solid #999"></i>Sin programa</span></div>
+      <div id="mAvisoMapa"></div>
+      <div id="mapaL"></div>
+    </div>
+
+    <!-- ---------- VISITAS HECHAS ---------- -->
+    <div id="tab-visitas" class="oculto">
+      <div class="titulo">Visitas registradas</div>
+      <p class="bajada">Las que aún no suben (sin señal) salen primero, marcadas en rojo.</p>
+      <div class="panel" style="padding:12px 14px"><div class="fila">
+        <div><label for="hDesde">Desde</label><input type="date" id="hDesde"></div>
+        <div><label for="hHasta">Hasta</label><input type="date" id="hHasta"></div>
+        <div><label for="hFinca">Finca</label><select id="hFinca"></select></div>
+        <div style="flex:0 0 auto;min-width:0"><button class="btn" onclick="cargarVisitas()">Buscar</button></div>
+      </div></div>
+      <div id="hLista"></div>
+    </div>
+
+    <!-- ---------- REPORTES ---------- -->
+    <div id="tab-reportes" class="oculto">
+      <div class="titulo">Reporte para la zona</div>
+      <p class="bajada">Escoja las visitas, escriba lo que proponen y el módulo arma el PDF con el mapa, el detalle por lote y las fotos.</p>
+      <div class="panel">
+        <div class="fila">
+          <div><label for="rDesde">Desde</label><input type="date" id="rDesde"></div>
+          <div><label for="rHasta">Hasta</label><input type="date" id="rHasta"></div>
+          <div><label for="rZona">Zona</label><select id="rZona" onchange="llenarFincasDe('rZona','rFinca',true)"></select></div>
+          <div><label for="rFinca">Finca</label><select id="rFinca"></select></div>
+          <div style="flex:0 0 auto;min-width:0"><button class="btn" onclick="reporteBuscar()">Buscar visitas</button></div>
+        </div>
+        <div id="rLista" style="margin-top:12px"></div>
+      </div>
+      <div class="panel" id="rArmar">
+        <h2>Lo que proponemos</h2>
+        <p class="sub">Va arriba en el reporte y en el cuerpo del correo.</p>
+        <textarea id="rPropuesta" placeholder="Ej.: Aplicar post-emergente dirigido en los lotes con caminadora y coyolillo arriba de 15 % antes del cierre de calle…"></textarea>
+        <label for="rCorreos">Enviar a (opcional)</label>
+        <input type="text" id="rCorreos" placeholder="Vacío = a los usuarios ZONA de la zona, según Catalogo">
+        <div class="chips"><button class="chip on" id="rConMapa" onclick="this.classList.toggle('on')">Con mapa satelital</button></div>
+        <div id="rAviso"></div>
+        <div class="fila" style="margin-top:6px">
+          <button class="btn sec" onclick="reporteVista()">Vista previa</button>
+          <button class="btn sec" onclick="reporteGenerar(false)">Sólo guardar PDF</button>
+          <button class="btn" onclick="reporteGenerar(true)">Guardar y enviar a la zona</button>
+        </div>
+      </div>
+      <div class="panel"><h2>Reportes anteriores</h2><div id="rAnteriores"><div class="cargando">…</div></div></div>
+    </div>
+
+    <!-- ---------- ADMINISTRACIÓN ---------- -->
+    <div id="tab-admin" class="oculto">
+      <div class="titulo">Administración</div>
+      <div class="panel">
+        <h2>1. Fechas de corte y siembra</h2>
+        <p class="sub">Suba los archivos tal como le llegan: el de lotes cosechados, el de siembra o el de lotes a renovar.
+          El módulo reconoce qué es cada uno y encuentra solo la hoja, el lote y la fecha final de corte (o de siembra).
+          Puede subir el archivo acumulado completo: lo que ya estaba igual no se toca.</p>
+        <div id="eResumen" class="kpis" style="margin-bottom:6px"></div>
+        <label class="soltar" id="eSoltar" for="eArchivo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <b>Toque para escoger los archivos</b><span>o arrástrelos aquí · .xlsx o .csv · puede ser más de uno</span>
+        </label>
+        <input type="file" id="eArchivo" class="oculto" multiple accept=".xlsx,.xlsm,.csv" onchange="excelElegidos(this.files);this.value=''">
+        <div id="eExcel"></div>
+        <div id="eAviso"></div>
+      </div>
+      <div class="panel">
+        <h2>2. Desde el correo, sin descargar nada</h2>
+        <p class="sub">El servidor revisa su Gmail cada 3 horas, encuentra el correo con el Excel adjunto y carga las fechas solo.
+          Basta con un texto que venga en el asunto <b>o</b> en el nombre del archivo; el remitente es opcional.</p>
+        <div id="coEstado"></div>
+        <div class="tabla-env" style="margin:10px 0"><table class="tabla mapeo">
+          <tr><th>Archivo</th><th>Asunto o nombre del archivo contiene</th><th>Remitente (opcional)</th></tr>
+          <tr><td><b>Cosecha</b></td><td><input type="text" id="coCORTEa" placeholder="Lotes Cosechados"></td><td><input type="text" id="coCORTEd" placeholder="alguien@ingenio.com"></td></tr>
+          <tr><td><b>Siembra</b></td><td><input type="text" id="coSIEMBRAa" placeholder="(no se revisa)"></td><td><input type="text" id="coSIEMBRAd"></td></tr>
+          <tr><td><b>Renovar</b></td><td><input type="text" id="coRENOVARa" placeholder="(no se revisa)"></td><td><input type="text" id="coRENOVARd"></td></tr>
+        </table></div>
+        <div class="chips"><button class="chip" id="coAuto" onclick="this.classList.toggle('on')">Revisar automáticamente cada 3 horas</button></div>
+        <div id="coAviso"></div>
+        <div class="fila"><button class="btn sec" onclick="correoGuardar()">Guardar</button><button class="btn" onclick="correoRevisar()">Revisar el correo ahora</button></div>
+        <h2 style="margin-top:18px;font-size:16px">Últimas cargas</h2>
+        <div id="coCargas"><div class="cargando">…</div></div>
+      </div>
+      <div class="panel">
+        <h2>3. Maestro de lotes (geometría)</h2>
+        <p class="sub">El shapefile del maestro (.shp + .dbf, o un .zip con ellos) o un GeoJSON. Se parte por finca en este navegador y se publica: los teléfonos bajan sólo las fincas que usan.</p>
+        <div id="gEstado" class="kpis"></div>
+        <input type="file" id="gArchivos" multiple accept=".shp,.dbf,.prj,.cpg,.shx,.zip,.geojson,.json" onchange="maestroArchivos()">
+        <div id="gMapeo" class="oculto" style="margin-top:12px"><table class="tabla mapeo" id="gTabla"></table></div>
+        <div id="gAviso"></div>
+        <button class="btn" id="gBoton" disabled onclick="maestroPublicar()">Publicar maestro</button>
+      </div>
+    </div>
+    <p class="pie-app" id="pieApp"></p>
+  </main>
+</section>
+
+<!-- ===================== HOJA DE CAPTURA ===================== -->
+<div class="hoja oculto" id="hoja">
+  <div class="barra">
+    <button onclick="cerrarCaptura()" aria-label="Cerrar">×</button>
+    <div style="min-width:0"><b id="cTitulo">Lote</b><span id="cSub"></span></div>
+  </div>
+  <div class="cuerpo">
+    <div class="bloque"><div class="ficha-lote" id="cFicha"></div>
+      <div class="gps" id="cGps"><i></i><span>Buscando GPS…</span></div></div>
+
+    <div class="bloque">
+      <h3>Visita</h3>
+      <div class="chips" id="cVisita" style="margin:0"></div>
+      <label for="cFecha">Fecha de la visita</label>
+      <input type="date" id="cFecha">
+      <div id="cOport" class="sub" style="margin:6px 0 0"></div>
+    </div>
+
+    <div class="bloque">
+      <h3>Porcentaje de control</h3>
+      <p class="sub" style="margin:0 0 6px">Cuánto del lote está limpio. La cobertura de maleza es lo que falta para el 100 %.</p>
+      <div class="corredera"><button class="paso" onclick="pasoControl(-1)">−</button>
+        <input type="range" id="cControl" min="0" max="100" step="1" value="0" oninput="alMoverControl()">
+        <button class="paso" onclick="pasoControl(1)">+</button><span class="val" id="cControlVal">—</span></div>
+      <div class="rapidas" id="cRapidas"></div>
+      <div class="grande"><div><small>Control</small><b id="cCtrlG">—</b></div>
+        <div id="cCobCaja"><small>Cobertura de maleza</small><b id="cCobG">—</b></div></div>
+    </div>
+
+    <div class="bloque" id="cBloqueMalezas">
+      <h3>¿De qué está hecha la maleza? <small style="font-weight:700;color:var(--tenue)">reparta el 100 %</small></h3>
+      <p class="sub" style="margin:0">No es el % del lote: es cómo se reparte la cobertura entre las malezas que vio. Toque las que encontró.</p>
+      <div class="catalogo" id="cCatalogo"></div>
+      <div id="cOtraCaja" class="fila oculto" style="margin-top:8px"><input type="text" id="cOtra" placeholder="Nombre común de la maleza"><button class="btn chico" style="flex:0 0 auto;min-width:0" onclick="agregarOtra()">Agregar</button></div>
+      <div id="cMalezas"></div>
+      <div class="suma oculto" id="cSuma"></div>
+      <div class="rapidas"><button onclick="repartirIgual()">Repartir igual</button><button onclick="completarUltima()">Completar con la última</button></div>
+    </div>
+
+    <div class="bloque">
+      <h3>Observaciones</h3>
+      <textarea id="cObs" placeholder="Lo que vio en el lote: manchones, bordes, calles, humedad, rebrote…"></textarea>
+    </div>
+
+    <div class="bloque">
+      <h3>Propuesta</h3>
+      <div class="chips" id="cPropuesta" style="margin-top:0"></div>
+      <input type="text" id="cPropDet" placeholder="Detalle (producto, dosis, sector del lote…)">
+    </div>
+
+    <div class="bloque">
+      <h3>Fotos <small style="font-weight:700;color:var(--tenue)" id="cNFotos"></small></h3>
+      <input type="file" id="cFotoIn" accept="image/*" capture="environment" class="oculto" onchange="alElegirFoto(this)">
+      <input type="file" id="cFotoGal" accept="image/*" multiple class="oculto" onchange="alElegirFoto(this)">
+      <div class="fila"><button class="btn sec" onclick="document.getElementById('cFotoIn').click()">Tomar foto</button>
+        <button class="btn sec" onclick="document.getElementById('cFotoGal').click()">De la galería</button></div>
+      <div class="fotos" id="cFotos"></div>
+    </div>
+    <div id="cAviso"></div>
+  </div>
+  <div class="pie"><button class="btn sec" style="flex:0 0 auto" onclick="cerrarCaptura()">Cancelar</button>
+    <button class="btn" id="cGuardar" onclick="guardarCaptura()">Guardar visita</button></div>
+</div>
+
+<!-- ===================== MODAL ===================== -->
+<div class="velo oculto" id="velo" onclick="cerrarModal()"></div>
+<div class="modal oculto" id="modal"><button class="cerrar" onclick="cerrarModal()">×</button><div id="modalCuerpo"></div></div>
+<div class="toast oculto" id="toast"></div>
+<script src="config.js"></script>
+<script>
+/* ============================================================================
+ *  MODULO DE VISITAS DE MALEZAS · aplicación del navegador y del teléfono
+ *  Ingenio Madre Tierra | Departamento de Malezas y Madurantes
+ *  Desarrollado por: Armando Reyes
+ *
+ *  El mismo archivo corre dentro de Apps Script (google.script.run) y servido
+ *  desde GitHub Pages (POST a /exec). Todo lo que se captura en el campo se
+ *  guarda primero en el teléfono y se sube cuando hay señal.
+ * ========================================================================== */
+
+var VERSION_WEB = 'v3';
+
+/* La dirección /exec de la implementación vive en config.js, para cambiarla
+   sin tocar este archivo. Dentro de Apps Script no hace falta. */
+var API_URL = (typeof window !== 'undefined' && window.API_URL_CONFIG) || '';
+
+/* La aplicación de Android (APK) se publica en los releases del repositorio. */
+var REPO_APP = 'ajreyes-IngenioMT/visita-malezas';
+var BAJAR_APK = 'https://github.com/' + REPO_APP + '/releases/latest/download/visitas-malezas.apk';
+var EN_APK = /VisitasMalezas\//.test(navigator.userAgent);
+
+var EN_APPS_SCRIPT = (typeof google !== 'undefined' && google.script && typeof google.script.run !== 'undefined');
+var ESPERA_SERVIDOR = 120000;
+
+/* ------------------------------------------------------------ utilidades */
+function $(id) { return document.getElementById(id); }
+function h(t) {
+  return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function r1(n) { return Math.round(n * 10) / 10; }
+function r2(n) { return Math.round(n * 100) / 100; }
+function num(n, d) {
+  var x = Number(n); if (isNaN(x)) return '—';
+  return x.toLocaleString('es-GT', { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 2 : d });
+}
+function uuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+    var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+  });
+}
+var ACENTOS = { 'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'Ü': 'U', 'Ñ': 'N' };
+function norm(s) {
+  var t = String(s == null ? '' : s).toUpperCase().trim(), o = '';
+  for (var i = 0; i < t.length; i++) o += ACENTOS[t.charAt(i)] || t.charAt(i);
+  return o.replace(/\s+/g, ' ');
+}
+function normLote(x) {
+  var s = String(x == null ? '' : x).trim().toUpperCase();
+  var sin = s.replace(/^0+/, '');
+  return sin === '' ? s : sin;
+}
+
+/* Fechas: siempre texto yyyy-mm-dd de calendario, sin horas. */
+function hoyISO() {
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function deISO(s) { var p = String(s || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2], 12) : null; }
+function aISO(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function masDias(iso, n) { var d = deISO(iso); d.setDate(d.getDate() + n); return aISO(d); }
+function difDias(a, b) { return Math.round((deISO(b) - deISO(a)) / 86400000); }
+function dmy(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+function dm(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; }
+
+function mostrar(id, tipo, html) { var e = $(id); if (!e) return; e.innerHTML = html ? '<div class="aviso ' + tipo + '">' + html + '</div>' : ''; }
+var TOAST_T = null;
+function toast(t, ms) {
+  var e = $('toast'); e.textContent = t; e.classList.remove('oculto');
+  clearTimeout(TOAST_T); TOAST_T = setTimeout(function () { e.classList.add('oculto'); }, ms || 3500);
+}
+function abrirModal(html) { $('modalCuerpo').innerHTML = html; $('velo').classList.remove('oculto'); $('modal').classList.remove('oculto'); }
+function cerrarModal() { $('velo').classList.add('oculto'); $('modal').classList.add('oculto'); }
+
+/* Almacén chico: localStorage con JSON. */
+var LS = {
+  get: function (k, d) { try { var v = localStorage.getItem('vm_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem('vm_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del: function (k) { try { localStorage.removeItem('vm_' + k); } catch (e) {} }
+};
+
+/* ==========================================================================
+ *  LA PUERTA AL SERVIDOR (la misma de los módulos de mapas y ensayos)
+ * ========================================================================== */
+function servidor(metodo) {
+  var args = [].slice.call(arguments, 1);
+  return new Promise(function (ok, mal) {
+    var listo = false, t0 = Date.now();
+    var reloj = setTimeout(function () {
+      fin(new Error('El servidor tardó demasiado en responder. Puede que sí haya terminado: revise antes de repetir.'));
+    }, ESPERA_SERVIDOR);
+    function fin(err, datos) {
+      if (listo) return; listo = true; clearTimeout(reloj);
+      if (err) { if (err.sinRed) redFallo(); mal(err); } else { redOk(Date.now() - t0); ok(datos); }
+    }
+    if (EN_APPS_SCRIPT) {
+      google.script.run.withSuccessHandler(function (d) { fin(null, d); })
+        .withFailureHandler(function (e) { fin(e instanceof Error ? e : new Error(String((e && e.message) || e))); })
+        .api(metodo, args);
+      return;
+    }
+    if (!API_URL) return fin(new Error('Falta la dirección del servidor: póngala en config.js (API_URL_CONFIG).'));
+    fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                     body: JSON.stringify({ metodo: metodo, args: args }) })
+      .then(function (r) { return r.text(); })
+      .then(function (txt) {
+        var r;
+        try { r = JSON.parse(txt); } catch (e) {
+          return fin(new Error('El servidor respondió con una página en vez de datos. Revise que la implementación esté en «Cualquier usuario».'));
+        }
+        if (r && r._ok) fin(null, r._datos); else fin(new Error((r && r._error) || 'Respuesta no reconocida.'));
+      })
+      .catch(function () { var x = new Error('Sin conexión con el servidor.'); x.sinRed = true; fin(x); });
+  });
+}
+function json(p) { return p.then(function (t) { return typeof t === 'string' ? JSON.parse(t) : t; }); }
+function esSesionVencida(e) { return /sesi[oó]n expir/i.test(String(e && e.message)); }
+
+/* ---------------------------------------------------- estado de la conexión */
+var RED = { estado: navigator.onLine === false ? 'caido' : 'bien', fallos: 0, lentas: 0 };
+function pintarRed() {
+  var e = $('estadoRed'); if (!e) return;
+  e.className = 'conexion ' + RED.estado;
+  $('estadoRedTexto').textContent = { bien: 'Conectado', flojo: 'Señal débil', caido: 'Sin señal' }[RED.estado];
+}
+function redOk(ms) {
+  RED.fallos = 0; if (ms > 8000) RED.lentas++; else RED.lentas = 0;
+  RED.estado = navigator.onLine === false ? 'caido' : (RED.lentas >= 3 ? 'flojo' : 'bien'); pintarRed();
+}
+function redFallo() { RED.fallos++; RED.estado = (navigator.onLine === false || RED.fallos >= 2) ? 'caido' : 'flojo'; pintarRed(); }
+window.addEventListener('online', function () { RED.fallos = 0; RED.estado = 'bien'; pintarRed(); setTimeout(function () { sincronizar(false); }, 1500); });
+window.addEventListener('offline', function () { RED.estado = 'caido'; pintarRed(); });
+
+/* ==========================================================================
+ *  BASE LOCAL (IndexedDB)
+ *    cola  — visitas que no han subido, con sus fotos
+ *    geom  — geometría de cada finca, para el mapa y el GPS sin señal
+ * ========================================================================== */
+var BD_NOMBRE = 'visitasMalezas', BD_VER = 1;
+function bdAbrir() {
+  return new Promise(function (ok, mal) {
+    if (!window.indexedDB) return mal(new Error('Este navegador no guarda datos sin señal.'));
+    var s = indexedDB.open(BD_NOMBRE, BD_VER);
+    s.onupgradeneeded = function () {
+      var bd = s.result;
+      if (!bd.objectStoreNames.contains('cola')) bd.createObjectStore('cola', { keyPath: 'uuid' });
+      if (!bd.objectStoreNames.contains('geom')) bd.createObjectStore('geom', { keyPath: 'clave' });
+    };
+    s.onsuccess = function () { ok(s.result); };
+    s.onerror = function () { mal(s.error); };
+  });
+}
+function bd(almacen, modo, fn) {
+  return bdAbrir().then(function (b) {
+    return new Promise(function (ok, mal) {
+      var tx = b.transaction(almacen, modo), p = fn(tx.objectStore(almacen));
+      tx.oncomplete = function () { b.close(); ok(p && p.result !== undefined ? p.result : null); };
+      tx.onerror = function () { b.close(); mal(tx.error); };
+    });
+  });
+}
+
+/* ==========================================================================
+ *  SESIÓN
+ *  Dura DIAS_SESION en el teléfono (15 por omisión). Mientras no venza, la
+ *  aplicación abre sin señal con lo último que bajó.
+ * ========================================================================== */
+var TOKEN = null, SES = null, DATOS = null, PROG = null, COLA = [];
+
+function entrar() {
+  var u = $('lUsuario').value.trim(), c = $('lClave').value;
+  if (!u || !c) return mostrar('lAviso', 'error', 'Escriba usuario y clave.');
+  $('lBoton').disabled = true; mostrar('lAviso', 'info', 'Entrando…');
+  servidor('login', u, c).then(function (r) {
+    $('lBoton').disabled = false;
+    if (!r || !r.ok) return mostrar('lAviso', 'error', h((r && r.mensaje) || 'No se pudo entrar.'));
+    TOKEN = r.token;
+    LS.set('sesion', { token: r.token, expira: r.expira, usuario: r.usuario, nombre: r.nombre, zona: r.zona, rol: r.rol });
+    $('lClave').value = ''; mostrar('lAviso');
+    return cargarTodo(true).then(abrirApp);
+  }).catch(function (e) {
+    $('lBoton').disabled = false;
+    mostrar('lAviso', 'error', e.sinRed ? 'Sin señal. Para entrar la primera vez hace falta conexión.' : h(e.message));
+  });
+}
+
+function salir() {
+  cerrarMenu();
+  var pend = COLA.length;
+  if (pend && !confirm('Hay ' + pend + ' visita(s) sin subir en este teléfono. Si sale, se quedan guardadas aquí y suben cuando vuelva a entrar. ¿Salir?')) return;
+  if (TOKEN) servidor('cerrarSesion', TOKEN).catch(function () {});
+  TOKEN = null; LS.del('sesion'); LS.del('datos'); LS.del('prog');
+  location.reload();
+}
+
+/** Baja datos iniciales y programación. obligatorio: si falla, se propaga. */
+function cargarTodo(obligatorio) {
+  return Promise.all([servidor('getDatosIniciales', TOKEN), json(servidor('getProgramacion', TOKEN))])
+    .then(function (r) {
+      DATOS = r[0]; PROG = r[1];
+      LS.set('datos', DATOS); LS.set('prog', PROG); LS.set('bajado', Date.now());
+      return true;
+    })
+    .catch(function (e) {
+      if (esSesionVencida(e)) { sesionVencida(); throw e; }
+      if (obligatorio) throw e;
+      return false;
+    });
+}
+
+function sesionVencida() {
+  LS.del('sesion'); TOKEN = null;
+  toast('Su sesión venció. Entre otra vez; lo que no ha subido sigue guardado.', 6000);
+  setTimeout(function () { location.reload(); }, 2500);
+}
+
+function abrirApp() {
+  SES = DATOS.sesion;
+  $('vLogin').classList.add('oculto'); $('vApp').classList.remove('oculto');
+  $('hTitulo').textContent = DATOS.titulo || 'Visitas de Malezas';
+  $('hZafra').textContent = 'Zafra ' + (DATOS.zafra || '');
+  $('hAvatar').textContent = iniciales(SES.nombre);
+  $('mNombre').textContent = SES.nombre;
+  $('mRol').textContent = SES.rol + (SES.zona ? ' · zona ' + SES.zona : '');
+  $('navAdmin').classList.toggle('oculto', SES.rol !== 'ADMIN');
+  $('mApk').classList.toggle('oculto', EN_APK || EN_APPS_SCRIPT || !/Android/i.test(navigator.userAgent));
+  $('pieApp').textContent = (DATOS.titulo || '') + ' · ' + (DATOS.credito || '') + ' · ' + (DATOS.actualizado || '') + ' · ' + VERSION_WEB;
+  prepararIndices();
+  prepararFiltros();
+  pintarRed();
+  colaLeer().then(function () { pintarTablero(); sincronizar(false); });
+  pintarTablero();
+  var t = LS.get('tab', 'tablero');
+  verTab(t === 'admin' && SES.rol !== 'ADMIN' ? 'tablero' : t);
+  if (!colaTimer) colaTimer = setInterval(function () { sincronizar(false); }, 120000);
+}
+var colaTimer = null;
+
+function iniciales(n) {
+  var p = String(n || '').trim().split(/\s+/).filter(Boolean);
+  return p.length ? (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase() : '--';
+}
+function alternarMenu(ev) { ev.stopPropagation(); $('menu').classList.toggle('oculto'); }
+function cerrarMenu() { $('menu').classList.add('oculto'); }
+document.addEventListener('click', function (e) { if (!e.target.closest('#menu') && !e.target.closest('#hAvatar')) cerrarMenu(); });
+
+function abrirCambioClave() {
+  cerrarMenu();
+  abrirModal('<h2>Cambiar mi clave</h2><label>Clave actual</label><input type="password" id="kA">' +
+    '<label>Clave nueva (6 o más, sin espacios)</label><input type="password" id="kN">' +
+    '<div id="kAviso"></div><button class="btn" style="margin-top:12px" onclick="guardarClave()">Guardar</button>');
+}
+function guardarClave() {
+  servidor('cambiarClave', TOKEN, $('kA').value, $('kN').value)
+    .then(function (r) { mostrar('kAviso', 'ok', h(r.mensaje)); setTimeout(cerrarModal, 1500); })
+    .catch(function (e) { mostrar('kAviso', 'error', h(e.message)); });
+}
+
+/* ---------------------------------------------------------- pestañas */
+var TAB = 'tablero';
+function verTab(t) {
+  TAB = t; LS.set('tab', t);
+  ['tablero', 'mapa', 'visitas', 'reportes', 'admin'].forEach(function (x) { $('tab-' + x).classList.toggle('oculto', x !== t); });
+  Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('on', b.dataset.tab === t); });
+  window.scrollTo(0, 0);
+  if (t === 'mapa') mapaIniciar();
+  if (t === 'visitas') cargarVisitas();
+  if (t === 'reportes') reporteIniciar();
+  if (t === 'admin') adminIniciar();
+}
+
+/* ==========================================================================
+ *  SINCRONIZACIÓN: sube la cola y luego baja lo nuevo
+ * ========================================================================== */
+var SINCRONIZANDO = false;
+
+function colaLeer() {
+  return bd('cola', 'readonly', function (a) { return a.getAll(); })
+    .then(function (l) { COLA = (l || []).sort(function (a, b) { return a.cuando < b.cuando ? -1 : 1; }); pintarPendientes(); return COLA; })
+    .catch(function () { COLA = []; return COLA; });
+}
+function colaPoner(reg) { return bd('cola', 'readwrite', function (a) { return a.put(reg); }).then(colaLeer); }
+function colaQuitar(id) { return bd('cola', 'readwrite', function (a) { return a.delete(id); }).then(colaLeer); }
+
+function pintarPendientes() {
+  var e = $('nPend'); if (!e) return;
+  e.textContent = COLA.length; e.classList.toggle('oculto', !COLA.length);
+  e.title = COLA.length + ' visita(s) sin subir';
+}
+
+function sincronizar(aMano) {
+  if (!TOKEN || SINCRONIZANDO) return Promise.resolve();
+  if (navigator.onLine === false) { if (aMano) toast('Sin señal. Lo guardado sube solo cuando vuelva.'); return Promise.resolve(); }
+  SINCRONIZANDO = true;
+  if (aMano) toast('Sincronizando…', 1500);
+  var subidas = 0, fallos = 0;
+  function siguiente(i) {
+    if (i >= COLA.length) return Promise.resolve();
+    var reg = COLA[i];
+    if (!aMano && reg.intentos >= 5) return siguiente(i + 1);
+    reg.payload.token = TOKEN;
+    return servidor('guardarVisita', reg.payload).then(function () {
+      subidas++;
+      return colaQuitar(reg.uuid).then(function () { return siguiente(i); });
+    }).catch(function (e) {
+      if (esSesionVencida(e)) throw e;
+      fallos++;
+      reg.intentos = (reg.intentos || 0) + 1; reg.motivo = e.message;
+      return bd('cola', 'readwrite', function (a) { return a.put(reg); }).then(function () {
+        if (e.sinRed) throw e;
+        return siguiente(i + 1);
+      });
+    });
+  }
+  return colaLeer().then(function () { return siguiente(0); })
+    .then(function () { return cargarTodo(false); })
+    .then(function () {
+      SINCRONIZANDO = false; colaLeer();
+      prepararIndices(); pintarTablero();
+      if (subidas) toast(subidas === 1 ? 'Se subió 1 visita.' : 'Se subieron ' + subidas + ' visitas.');
+      else if (aMano && !fallos) toast('Todo al día.');
+      if (fallos) toast(fallos + ' visita(s) no subieron. Revise en "Hechas".', 5000);
+      if (TAB === 'mapa') mapaRepintar();
+    })
+    .catch(function (e) {
+      SINCRONIZANDO = false; colaLeer(); pintarTablero();
+      if (esSesionVencida(e)) return sesionVencida();
+      if (aMano) toast(e.sinRed ? 'Sin señal: se reintenta solo.' : e.message, 5000);
+    });
+}
+
+/* ==========================================================================
+ *  ARRANQUE
+ * ========================================================================== */
+function arrancar() {
+  registrarTrabajador();
+  var s = LS.get('sesion', null);
+  if (s && s.token && s.expira > Date.now() && LS.get('datos', null)) {
+    TOKEN = s.token; DATOS = LS.get('datos'); PROG = LS.get('prog', { lotes: [], hechas: {}, ventanas: DATOS.ventanas });
+    abrirApp();
+    /* con señal, refrescar en segundo plano */
+    if (navigator.onLine !== false) cargarTodo(false).then(function (ok) { if (ok) { SES = DATOS.sesion; prepararIndices(); pintarTablero(); } });
+    return;
+  }
+  $('vLogin').classList.remove('oculto');
+  $('lPie').textContent = 'Visitas de Malezas · ' + VERSION_WEB;
+}
+
+/* --------------------------------------------- instalación como aplicación */
+var SW_ESPERANDO = null, PROMPT_INSTALAR = null;
+function registrarTrabajador() {
+  if (EN_APPS_SCRIPT || !('serviceWorker' in navigator)) return;
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+  navigator.serviceWorker.register('sw.js').then(function (reg) {
+    if (reg.waiting && navigator.serviceWorker.controller) avisarVersionNueva(reg.waiting);
+    reg.addEventListener('updatefound', function () {
+      var n = reg.installing; if (!n) return;
+      n.addEventListener('statechange', function () {
+        if (n.state === 'installed' && navigator.serviceWorker.controller) avisarVersionNueva(n);
+      });
+    });
+  }).catch(function () {});
+  var recargado = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (!recargado) { recargado = true; location.reload(); } });
+}
+function avisarVersionNueva(w) { SW_ESPERANDO = w; $('barraVersion').classList.remove('oculto'); }
+function entrarVersionNueva() { if (SW_ESPERANDO) SW_ESPERANDO.postMessage('ENTRAR_YA'); else location.reload(); }
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); PROMPT_INSTALAR = e; var m = $('mInstalar'); if (m) m.classList.remove('oculto'); });
+function instalarPWA() { cerrarMenu(); if (PROMPT_INSTALAR) { PROMPT_INSTALAR.prompt(); PROMPT_INSTALAR = null; $('mInstalar').classList.add('oculto'); } }
+</script>
+<script>
+/* ==========================================================================
+ *  AGENDA DE VISITAS
+ *  Para cada lote: fecha base (corte o siembra) + ventanas de días. El estado
+ *  de cada visita se calcula aquí contra la fecha del teléfono, así sigue
+ *  siendo cierto aunque no haya señal.
+ *
+ *    HECHA       ya hay visita registrada con ese número (o en la cola)
+ *    PROXIMA     todavía no abre la ventana
+ *    EN_VENTANA  hoy está dentro del rango
+ *    VENCIDA     pasó la ventana y la siguiente no ha abierto: aún se puede hacer
+ *    OMITIDA     pasó y ya abrió la siguiente: se perdió
+ * ========================================================================== */
+var LOTE_INFO = {};    // normLote -> {zona, finca, lote, area, desc, variedad, sup}
+var FINCAS = {};       // zona -> [fincas]
+var AGENDA = [];       // un renglón por lote con programa
+var MARGEN_ULTIMA = 30; // días que la última visita sigue "vencida" antes de darse por omitida
+
+function prepararIndices() {
+  LOTE_INFO = {}; FINCAS = {};
+  (DATOS.lotes || []).forEach(function (l) {
+    LOTE_INFO[normLote(l[2])] = { zona: String(l[0]), finca: l[1], lote: l[2], area: l[3], desc: l[4], variedad: l[5], sup: l[6] };
+    var z = String(l[0]);
+    (FINCAS[z] || (FINCAS[z] = {}))[l[1]] = true;
+  });
+  Object.keys(FINCAS).forEach(function (z) { FINCAS[z] = Object.keys(FINCAS[z]).sort(); });
+  AGENDA = calcularAgenda();
+}
+
+function hechasLocales() {
+  var out = {};
+  COLA.forEach(function (r) {
+    var p = r.payload, k = normLote(p.lote);
+    (out[k] || (out[k] = {}))[String(p.nVisita)] = ['LOCAL', p.fechaVisita, p.control, r1(100 - p.control), (p.malezas[0] || {}).nombre || '', SES ? SES.nombre : ''];
+  });
+  return out;
+}
+
+function calcularAgenda() {
+  var hoy = hoyISO(), ven = (PROG && PROG.ventanas) || DATOS.ventanas, out = [];
+  var srv = (PROG && PROG.hechas) || {}, loc = hechasLocales();
+  ((PROG && PROG.lotes) || []).forEach(function (r) {
+    var it = { zona: String(r[0]), finca: r[1], lote: r[2], desc: r[3], variedad: r[4], area: r[5],
+               cultivo: r[6], base: r[7], sup: r[8], visitas: [], actual: null };
+    var k = normLote(it.lote);
+    if (it.cultivo === 'RENOVAR' || !it.base) { it.estado = 'RENOVAR'; out.push(it); return; }
+    it.dias = difDias(it.base, hoy);
+    var hechas = srv[k] || {}, locales = loc[k] || {};
+    (ven[it.cultivo] || []).forEach(function (w, i) {
+      var n = i + 1, v = { n: n, ini: masDias(it.base, w[0]), fin: masDias(it.base, w[1]), d0: w[0], d1: w[1] };
+      v.hecha = locales[n] || hechas[n] || null;
+      v.local = !!locales[n];
+      if (v.hecha) v.estado = 'HECHA';
+      else if (hoy < v.ini) v.estado = 'PROXIMA';
+      else if (hoy <= v.fin) v.estado = 'EN_VENTANA';
+      else v.estado = 'VENCIDA';
+      it.visitas.push(v);
+    });
+    /* Vencida se puede recuperar hasta que abre la siguiente ventana; la
+       última, hasta MARGEN_ULTIMA días después de cerrar. Después, omitida. */
+    it.visitas.forEach(function (v, i) {
+      var sig = it.visitas[i + 1];
+      if (v.estado !== 'VENCIDA') return;
+      if (sig ? hoy >= sig.ini : difDias(v.fin, hoy) > MARGEN_ULTIMA) v.estado = 'OMITIDA';
+    });
+    for (var i = 0; i < it.visitas.length; i++) {
+      var v = it.visitas[i];
+      if (v.estado === 'EN_VENTANA' || v.estado === 'VENCIDA') { it.actual = v; break; }
+    }
+    if (!it.actual) for (var j = 0; j < it.visitas.length; j++) if (it.visitas[j].estado === 'PROXIMA') { it.actual = it.visitas[j]; break; }
+    if (!it.actual) {
+      var ult = null;
+      it.visitas.forEach(function (v) { if (v.estado === 'HECHA') ult = v; });
+      it.actual = ult; it.estado = ult ? 'HECHA' : 'TERMINADO';
+    } else it.estado = it.actual.estado;
+    out.push(it);
+  });
+  return out;
+}
+
+/* ------------------------------------------------------------- filtros */
+var ALCANCE = 'todos', FILTRO_ESTADO = 'pendientes';
+
+function prepararFiltros() {
+  ALCANCE = SES.supervisor ? 'mios' : 'todos';
+  var zonas = Object.keys(FINCAS).sort(function (a, b) { return a - b; });
+  ['fZona', 'rZona'].forEach(function (id) {
+    $(id).innerHTML = (zonas.length > 1 ? '<option value="">Todas</option>' : '') +
+      zonas.map(function (z) { return '<option value="' + h(z) + '">Zona ' + h(z) + '</option>'; }).join('');
+  });
+  llenarFincasDe('fZona', 'fFinca', true);
+  llenarFincasDe('rZona', 'rFinca', true);
+  $('hFinca').innerHTML = '<option value="">Todas</option>' + todasLasFincas().map(function (f) { return '<option>' + h(f) + '</option>'; }).join('');
+  $('fSup').innerHTML = '<option value="">Todos</option>' + (DATOS.supervisores || []).map(function (s) { return '<option>' + h(s) + '</option>'; }).join('');
+  $('mFinca').innerHTML = todasLasFincasZona().map(function (x) {
+    return '<option value="' + h(x.zona + '|' + x.finca) + '">' + h(x.finca) + ' · Z' + h(x.zona) + '</option>';
+  }).join('');
+  var hoy = hoyISO();
+  $('hDesde').value = masDias(hoy, -30); $('hHasta').value = hoy;
+  $('rDesde').value = masDias(hoy, -7); $('rHasta').value = hoy;
+}
+function todasLasFincas() {
+  var s = {}; Object.keys(FINCAS).forEach(function (z) { FINCAS[z].forEach(function (f) { s[f] = 1; }); });
+  return Object.keys(s).sort();
+}
+function todasLasFincasZona() {
+  var o = [];
+  Object.keys(FINCAS).sort(function (a, b) { return a - b; }).forEach(function (z) { FINCAS[z].forEach(function (f) { o.push({ zona: z, finca: f }); }); });
+  return o;
+}
+function llenarFincasDe(idZona, idFinca, conTodas) {
+  var z = $(idZona).value, lista = z ? (FINCAS[z] || []) : todasLasFincas();
+  $(idFinca).innerHTML = (conTodas ? '<option value="">Todas</option>' : '') + lista.map(function (f) { return '<option>' + h(f) + '</option>'; }).join('');
+}
+function alCambiarZonaFiltro() { llenarFincasDe('fZona', 'fFinca', true); pintarTablero(); }
+function esMio(it) { return norm(it.sup) === norm(SES.nombre); }
+
+function filtrarAgenda(conEstado) {
+  var q = norm($('fBuscar').value), z = $('fZona').value, f = $('fFinca').value, sp = $('fSup').value;
+  var hoy = hoyISO(), prox = DATOS.diasProximas || 7;
+  return AGENDA.filter(function (it) {
+    if (ALCANCE === 'mios' && !esMio(it)) return false;
+    if (z && it.zona !== z) return false;
+    if (f && it.finca !== f) return false;
+    if (sp && norm(it.sup) !== norm(sp)) return false;
+    if (q && norm(it.lote + ' ' + it.finca + ' ' + it.desc).indexOf(q) === -1) return false;
+    if (!conEstado) return true;
+    var e = it.estado;
+    if (FILTRO_ESTADO === 'pendientes') return e === 'EN_VENTANA' || e === 'VENCIDA';
+    if (FILTRO_ESTADO === 'ventana') return e === 'EN_VENTANA';
+    if (FILTRO_ESTADO === 'vencidas') return e === 'VENCIDA';
+    if (FILTRO_ESTADO === 'proximas') return e === 'PROXIMA' && difDias(hoy, it.actual.ini) <= prox;
+    if (FILTRO_ESTADO === 'hechas') return it.visitas.some(function (v) { return v.estado === 'HECHA'; });
+    if (FILTRO_ESTADO === 'omitidas') return it.visitas.some(function (v) { return v.estado === 'OMITIDA'; });
+    if (FILTRO_ESTADO === 'renovar') return e === 'RENOVAR';
+    return true;
+  });
+}
+
+function pintarTablero() {
+  if (!DATOS || !$('tLista')) return;
+  AGENDA = calcularAgenda();
+  var hoy = hoyISO(), prox = DATOS.diasProximas || 7;
+  $('tAlcance').innerHTML =
+    '<button class="chip ' + (ALCANCE === 'mios' ? 'on' : '') + '" onclick="ALCANCE=\'mios\';pintarTablero()">Mis lotes</button>' +
+    '<button class="chip ' + (ALCANCE === 'todos' ? 'on' : '') + '" onclick="ALCANCE=\'todos\';pintarTablero()">Todos</button>';
+  $('cajaSup').classList.toggle('oculto', ALCANCE === 'mios');
+
+  var base = filtrarAgenda(false), c = { ventana: 0, vencidas: 0, proximas: 0, hechas: 0, omitidas: 0, renovar: 0 };
+  base.forEach(function (it) {
+    if (it.estado === 'EN_VENTANA') c.ventana++;
+    if (it.estado === 'VENCIDA') c.vencidas++;
+    if (it.estado === 'PROXIMA' && difDias(hoy, it.actual.ini) <= prox) c.proximas++;
+    if (it.estado === 'RENOVAR') c.renovar++;
+    it.visitas.forEach(function (v) { if (v.estado === 'HECHA') c.hechas++; if (v.estado === 'OMITIDA') c.omitidas++; });
+  });
+  function k(clave, cls, n, t) {
+    return '<button class="kpi ' + cls + (FILTRO_ESTADO === clave ? ' on' : '') + '" onclick="FILTRO_ESTADO=\'' + clave + '\';pintarTablero()"><b>' + n + '</b><span>' + t + '</span></button>';
+  }
+  $('tKpis').innerHTML = k('pendientes', 'ventana', c.ventana + c.vencidas, 'Por visitar hoy') +
+    k('ventana', 'ventana', c.ventana, 'En ventana') + k('vencidas', 'vencida', c.vencidas, 'Vencidas') +
+    k('proximas', 'proxima', c.proximas, 'Abren en ' + prox + ' días') + k('hechas', 'hecha', c.hechas, 'Visitas hechas') +
+    k('omitidas', 'gris', c.omitidas, 'Omitidas') + (c.renovar ? k('renovar', 'gris', c.renovar, 'Por sembrar') : '');
+
+  var lista = filtrarAgenda(true);
+  var peso = { VENCIDA: 0, EN_VENTANA: 1, PROXIMA: 2, HECHA: 3, TERMINADO: 4, RENOVAR: 5 };
+  lista.sort(function (a, b) {
+    if (peso[a.estado] !== peso[b.estado]) return peso[a.estado] - peso[b.estado];
+    var fa = a.actual ? (a.estado === 'PROXIMA' ? a.actual.ini : a.actual.fin) : 'z';
+    var fb = b.actual ? (b.estado === 'PROXIMA' ? b.actual.ini : b.actual.fin) : 'z';
+    if (fa !== fb) return fa < fb ? -1 : 1;
+    return a.finca === b.finca ? (a.lote < b.lote ? -1 : 1) : (a.finca < b.finca ? -1 : 1);
+  });
+
+  var bajado = LS.get('bajado', 0);
+  $('tBajada').textContent = (PROG && PROG.lotes ? PROG.lotes.length : 0) + ' lotes con programa en la zafra ' + (DATOS.zafra || '') +
+    (bajado ? ' · datos del ' + new Date(bajado).toLocaleString('es-GT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
+  if (!PROG || !PROG.lotes || !PROG.lotes.length) {
+    mostrar('tAviso', 'ojo', 'Todavía no hay fechas de corte ni de siembra cargadas para esta zafra.' +
+      (SES.rol === 'ADMIN' ? ' Cárguelas en <b>Admin</b>.' : ' Avísele al administrador.'));
+  } else mostrar('tAviso');
+
+  if (!lista.length) {
+    $('tLista').innerHTML = '<div class="vacio">' + (FILTRO_ESTADO === 'pendientes' ? '¡Nada pendiente para hoy con estos filtros!' : 'No hay lotes con estos filtros.') + '</div>';
+    return;
+  }
+  var MAX = 300;
+  $('tLista').innerHTML = lista.slice(0, MAX).map(tarjetaLote).join('') +
+    (lista.length > MAX ? '<div class="vacio">… y ' + (lista.length - MAX) + ' más. Use los filtros.</div>' : '');
+}
+
+var ROT_ESTADO = { EN_VENTANA: 'En ventana', VENCIDA: 'Vencida', PROXIMA: 'Próxima', HECHA: 'Hecha', OMITIDA: 'Omitida',
+                   TERMINADO: 'Sin visitas', RENOVAR: 'Por sembrar', LOCAL: 'Sin subir' };
+
+function tarjetaLote(it) {
+  var hoy = hoyISO(), a = it.actual, linea = '';
+  if (it.estado === 'RENOVAR') linea = 'Lote a renovar: las visitas empiezan cuando se cargue la fecha de siembra.';
+  else if (a) {
+    var cuando = a.estado === 'PROXIMA' ? 'abre en ' + difDias(hoy, a.ini) + ' día(s)'
+      : a.estado === 'EN_VENTANA' ? 'quedan ' + difDias(hoy, a.fin) + ' día(s)'
+      : a.estado === 'VENCIDA' ? 'venció hace ' + difDias(a.fin, hoy) + ' día(s)' : '';
+    linea = '<b>Visita ' + a.n + '</b> · ' + dm(a.ini) + ' al ' + dm(a.fin) + (cuando ? ' · ' + cuando : '');
+    if (a.estado === 'HECHA' && a.hecha) linea = '<b>Visita ' + a.n + ' hecha</b> el ' + dm(a.hecha[1]) + ' · cobertura ' + num(a.hecha[3], 1) + ' %';
+  }
+  var tira = it.visitas.map(function (v) { return '<i class="' + v.estado + '" title="V' + v.n + ' ' + ROT_ESTADO[v.estado] + '"></i>'; }).join('');
+  var local = a && a.local;
+  return '<div class="tarjeta ' + it.estado + '">' +
+    '<div class="cab"><div><b>' + h(it.lote) + '</b><small>' + h(it.finca) + ' · Z' + h(it.zona) + (it.desc ? ' · ' + h(it.desc) : '') + '</small></div>' +
+    '<span class="estado ' + (local ? 'LOCAL' : it.estado) + '">' + (local ? 'Sin subir' : ROT_ESTADO[it.estado] || it.estado) + '</span></div>' +
+    '<div class="dato">' + linea + '</div>' +
+    (it.dias != null ? '<div class="dato">' + h(it.cultivo === 'PLANTIA' ? 'Plantía' : 'Soca') + ' · ' + it.dias + (it.cultivo === 'PLANTIA' ? ' dds' : ' ddc') +
+      ' · ' + num(it.area, 2) + ' ha · ' + h(it.variedad || '') + '</div>' : '') +
+    (it.sup ? '<div class="dato" style="font-size:13px">Supervisor: ' + h(it.sup) + '</div>' : '') +
+    (tira ? '<div class="tira">' + tira + '</div>' : '') +
+    (SES.captura && it.estado !== 'RENOVAR' ? '<div class="acc"><button class="btn chico" onclick="abrirCaptura(\'' + h(it.lote) + '\')">Visitar</button>' +
+      '<button class="btn sec chico" onclick="verLoteEnMapa(\'' + h(it.zona) + '\',\'' + h(it.finca) + '\',\'' + h(it.lote) + '\')">Mapa</button></div>' : '') +
+    '</div>';
+}
+
+function exportarAgenda() {
+  var filas = [['ZONA', 'FINCA', 'LOTE', 'DESC', 'AREA', 'CULTIVO', 'FECHA_BASE', 'DIAS', 'SUPERVISOR', 'VISITA', 'VENTANA_INI', 'VENTANA_FIN', 'ESTADO']];
+  filtrarAgenda(true).forEach(function (it) {
+    (it.visitas.length ? it.visitas : [{}]).forEach(function (v) {
+      filas.push([it.zona, it.finca, it.lote, it.desc, it.area, it.cultivo, dmy(it.base), it.dias == null ? '' : it.dias, it.sup,
+                  v.n || '', dmy(v.ini), dmy(v.fin), ROT_ESTADO[v.estado || it.estado] || '']);
+    });
+  });
+  var csv = '﻿' + filas.map(function (f) { return f.map(function (c) { c = String(c == null ? '' : c); return /[;"\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';'); }).join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'programa_visitas_' + hoyISO() + '.csv'; a.click();
+}
+
+/* ==========================================================================
+ *  CAPTURA DE LA VISITA
+ * ========================================================================== */
+var CAP = null, GPS_W = null;
+
+function agendaDe(lote) {
+  var k = normLote(lote);
+  for (var i = 0; i < AGENDA.length; i++) if (normLote(AGENDA[i].lote) === k) return AGENDA[i];
+  return null;
+}
+
+function abrirCaptura(lote, n) {
+  if (!SES.captura) return toast('Su usuario sólo puede consultar.');
+  var info = LOTE_INFO[normLote(lote)];
+  if (!info) return toast('El lote ' + lote + ' no está en el catálogo.');
+  var ag = agendaDe(lote);
+  var nSug = n != null ? n : (ag && ag.actual && ag.actual.estado !== 'HECHA' ? ag.actual.n : 0);
+  var borr = LS.get('borrador', null);
+  if (borr && normLote(borr.lote) === normLote(lote) && Date.now() - borr.t < 3 * 86400000 &&
+      confirm('Hay una visita a medio llenar de este lote. ¿Seguir con ella?')) {
+    CAP = borr.cap;
+  } else {
+    CAP = { lote: info.lote, n: nSug, fecha: hoyISO(), control: null, malezas: [], obs: '', propuesta: '', propDet: '', fotos: [], gps: null };
+  }
+  CAP.info = info; CAP.ag = ag;
+  $('cTitulo').textContent = 'Lote ' + info.lote;
+  $('cSub').textContent = info.finca + ' · Zona ' + info.zona;
+  $('cFicha').innerHTML =
+    '<div><small>Descripción</small>' + h(info.desc || '—') + '</div><div><small>Variedad</small>' + h(info.variedad || '—') + '</div>' +
+    '<div><small>Área</small>' + num(info.area, 2) + ' ha</div>' +
+    (ag && ag.base ? '<div><small>' + (ag.cultivo === 'PLANTIA' ? 'Siembra' : 'Corte') + '</small>' + dmy(ag.base) + ' · ' + ag.dias + (ag.cultivo === 'PLANTIA' ? ' dds' : ' ddc') + '</div>' : '<div><small>Programa</small>Sin fecha base</div>');
+  $('cFecha').value = CAP.fecha; $('cFecha').max = hoyISO();
+  $('cFecha').onchange = function () { CAP.fecha = this.value; pintarVisitaChips(); guardarBorrador(); };
+  $('cObs').value = CAP.obs; $('cObs').oninput = function () { CAP.obs = this.value; guardarBorrador(); };
+  $('cPropDet').value = CAP.propDet; $('cPropDet').oninput = function () { CAP.propDet = this.value; guardarBorrador(); };
+  $('cRapidas').innerHTML = [100, 95, 90, 85, 80, 70, 60, 50].map(function (v) { return '<button onclick="ponerControl(' + v + ')">' + v + '</button>'; }).join('');
+  pintarVisitaChips(); pintarControl(); pintarMalezas(); pintarPropuestas(); pintarFotos();
+  mostrar('cAviso');
+  $('hoja').classList.remove('oculto'); $('hoja').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  iniciarGPS();
+}
+
+function cerrarCaptura(sinPreguntar) {
+  if (!sinPreguntar && CAP && (CAP.control != null || CAP.fotos.length || CAP.obs) &&
+      !confirm('¿Salir? Lo llenado queda como borrador en este teléfono.')) return;
+  $('hoja').classList.add('oculto'); document.body.style.overflow = '';
+  if (GPS_W != null && navigator.geolocation) { navigator.geolocation.clearWatch(GPS_W); GPS_W = null; }
+}
+
+function guardarBorrador() {
+  if (!CAP) return;
+  var c = {}; Object.keys(CAP).forEach(function (k) { if (k !== 'info' && k !== 'ag') c[k] = CAP[k]; });
+  if (!LS.set('borrador', { lote: CAP.lote, t: Date.now(), cap: c })) {
+    /* sin espacio para las fotos: se guarda lo demás */
+    c.fotos = []; LS.set('borrador', { lote: CAP.lote, t: Date.now(), cap: c });
+  }
+}
+
+function pintarVisitaChips() {
+  var ag = CAP.ag, h1 = '';
+  var lista = ag && ag.visitas.length ? ag.visitas : [];
+  lista.forEach(function (v) {
+    h1 += '<button class="chip ' + (CAP.n === v.n ? 'on' : '') + '" onclick="CAP.n=' + v.n + ';pintarVisitaChips();guardarBorrador()">V' + v.n +
+      ' <small style="font-weight:400">' + dm(v.ini) + '–' + dm(v.fin) + (v.estado === 'HECHA' ? ' ✓' : '') + '</small></button>';
+  });
+  h1 += '<button class="chip ' + (CAP.n === 0 ? 'on' : '') + '" onclick="CAP.n=0;pintarVisitaChips();guardarBorrador()">Extra</button>';
+  $('cVisita').innerHTML = h1;
+  var v = lista[CAP.n - 1], t = '';
+  if (CAP.n === 0) t = 'Visita fuera del programa.';
+  else if (v) {
+    if (v.estado === 'HECHA') t = '⚠ Esta visita ya está registrada' + (v.hecha && v.hecha[1] ? ' (' + dmy(v.hecha[1]) + ')' : '') + '. Si guarda, queda otra más.';
+    else if (CAP.fecha < v.ini) t = 'Anticipada: la ventana abre el ' + dmy(v.ini) + '.';
+    else if (CAP.fecha > v.fin) t = 'Tardía: la ventana cerró el ' + dmy(v.fin) + '.';
+    else t = '✓ Dentro de la ventana (' + dmy(v.ini) + ' al ' + dmy(v.fin) + ').';
+  }
+  $('cOport').textContent = t;
+}
+
+/* ---- control y cobertura ---- */
+function claseCob(c) {
+  var u = DATOS.umbrales || [5, 15, 30];
+  return c <= u[0] ? 'LIMPIO' : c <= u[1] ? 'BAJA' : c <= u[2] ? 'MEDIA' : 'ALTA';
+}
+var COLOR_CLASE = { LIMPIO: '#1E9E4A', BAJA: '#8CC63F', MEDIA: '#E8B21B', ALTA: '#D7301F' };
+var ROT_CLASE = { LIMPIO: 'Limpio', BAJA: 'Baja', MEDIA: 'Media', ALTA: 'Alta' };
+
+function ponerControl(v) { CAP.control = Math.max(0, Math.min(100, v)); pintarControl(); guardarBorrador(); }
+function pasoControl(d) { ponerControl((CAP.control == null ? 100 : CAP.control) + d); }
+function alMoverControl() { ponerControl(Number($('cControl').value)); }
+function pintarControl() {
+  var c = CAP.control;
+  $('cControl').value = c == null ? 100 : c;
+  $('cControlVal').textContent = c == null ? '—' : c + ' %';
+  $('cCtrlG').textContent = c == null ? '—' : c + ' %';
+  var cob = c == null ? null : 100 - c;
+  $('cCobG').textContent = cob == null ? '—' : cob + ' %';
+  var cl = cob == null ? null : claseCob(cob);
+  $('cCobCaja').style.background = cl ? COLOR_CLASE[cl] + '22' : '';
+  $('cCobG').style.color = cl ? COLOR_CLASE[cl] : '';
+  $('cBloqueMalezas').classList.toggle('oculto', cob === 0);
+  pintarSuma();
+}
+
+/* ---- malezas: reparto del 100 % de la cobertura ---- */
+function pintarMalezas() {
+  var ya = {}; CAP.malezas.forEach(function (m) { ya[norm(m.nombre)] = true; });
+  $('cCatalogo').innerHTML = (DATOS.malezas || []).map(function (m, i) {
+    return '<button class="' + (ya[norm(m.nombre)] ? 'ya' : '') + '" title="' + h(m.cientifico + ' · ' + m.tipo) + '" onclick="agregarMaleza(' + i + ')">' + h(m.nombre) + '</button>';
+  }).join('') + '<button onclick="$(\'cOtraCaja\').classList.toggle(\'oculto\');$(\'cOtra\').focus()">+ Otra…</button>';
+  var cob = CAP.control == null ? null : 100 - CAP.control;
+  $('cMalezas').innerHTML = CAP.malezas.map(function (m, i) {
+    return '<div class="maleza"><div class="cab"><b>' + h(m.nombre) + '</b><small>' + h(m.tipo || '') + '</small>' +
+      '<button class="x" onclick="quitarMaleza(' + i + ')" aria-label="Quitar">×</button></div>' +
+      '<div class="corredera"><button class="paso" onclick="pasoMaleza(' + i + ',-5)">−</button>' +
+      '<input type="range" min="0" max="100" step="1" value="' + m.pct + '" oninput="ponerMaleza(' + i + ',this.value)">' +
+      '<button class="paso" onclick="pasoMaleza(' + i + ',5)">+</button><span class="val" id="mv' + i + '">' + m.pct + ' %</span></div>' +
+      '<div class="lote-pct" id="ml' + i + '">' + (cob != null ? '≈ ' + r1(m.pct * cob / 100) + ' % del lote' : '') + '</div>' +
+      '<div class="chips" style="margin:6px 0 0">' + ['Vegetativa', 'Floración', 'Semilla'].map(function (e) {
+        return '<button class="chip chico ' + (m.etapa === e ? 'on' : '') + '" onclick="ponerEtapa(' + i + ',\'' + e + '\')">' + e + '</button>';
+      }).join('') + '</div></div>';
+  }).join('');
+  pintarSuma();
+}
+function sumaMalezas() { return CAP.malezas.reduce(function (a, m) { return a + Number(m.pct || 0); }, 0); }
+function pintarSuma() {
+  var e = $('cSuma'); if (!CAP.malezas.length) { e.classList.add('oculto'); return; }
+  var s = sumaMalezas(); e.classList.remove('oculto');
+  e.className = 'suma ' + (s === 100 ? 'ok' : 'mal');
+  e.textContent = s === 100 ? 'Suma 100 % ✓' : (s < 100 ? 'Faltan ' + (100 - s) + ' % por repartir' : 'Sobran ' + (s - 100) + ' %');
+}
+function agregarMaleza(i) {
+  var m = DATOS.malezas[i];
+  if (CAP.malezas.some(function (x) { return norm(x.nombre) === norm(m.nombre); })) return;
+  var resto = Math.max(0, 100 - sumaMalezas());
+  CAP.malezas.push({ nombre: m.nombre, tipo: m.tipo, pct: resto, etapa: '' });
+  pintarMalezas(); guardarBorrador();
+}
+function agregarOtra() {
+  var n = $('cOtra').value.trim(); if (!n) return;
+  if (CAP.malezas.some(function (x) { return norm(x.nombre) === norm(n); })) return;
+  CAP.malezas.push({ nombre: n, tipo: '', pct: Math.max(0, 100 - sumaMalezas()), etapa: '' });
+  $('cOtra').value = ''; $('cOtraCaja').classList.add('oculto');
+  pintarMalezas(); guardarBorrador();
+}
+function quitarMaleza(i) { CAP.malezas.splice(i, 1); pintarMalezas(); guardarBorrador(); }
+function ponerMaleza(i, v) {
+  CAP.malezas[i].pct = Math.max(0, Math.min(100, Math.round(Number(v))));
+  $('mv' + i).textContent = CAP.malezas[i].pct + ' %';
+  var cob = CAP.control == null ? null : 100 - CAP.control;
+  $('ml' + i).textContent = cob != null ? '≈ ' + r1(CAP.malezas[i].pct * cob / 100) + ' % del lote' : '';
+  pintarSuma(); guardarBorrador();
+}
+function pasoMaleza(i, d) { ponerMaleza(i, CAP.malezas[i].pct + d); pintarMalezas(); }
+function ponerEtapa(i, e) { CAP.malezas[i].etapa = CAP.malezas[i].etapa === e ? '' : e; pintarMalezas(); guardarBorrador(); }
+function repartirIgual() {
+  var n = CAP.malezas.length; if (!n) return;
+  var base = Math.floor(100 / n), sobra = 100 - base * n;
+  CAP.malezas.forEach(function (m, i) { m.pct = base + (i < sobra ? 1 : 0); });
+  pintarMalezas(); guardarBorrador();
+}
+function completarUltima() {
+  var n = CAP.malezas.length; if (!n) return;
+  var otras = sumaMalezas() - CAP.malezas[n - 1].pct;
+  CAP.malezas[n - 1].pct = Math.max(0, 100 - otras);
+  pintarMalezas(); guardarBorrador();
+}
+
+/* ---- propuesta ---- */
+function pintarPropuestas() {
+  $('cPropuesta').innerHTML = (DATOS.propuestas || []).map(function (p, i) {
+    return '<button class="chip chico ' + (CAP.propuesta === p ? 'on' : '') + '" onclick="ponerPropuesta(' + i + ')">' + h(p) + '</button>';
+  }).join('');
+}
+function ponerPropuesta(i) { var p = DATOS.propuestas[i]; CAP.propuesta = CAP.propuesta === p ? '' : p; pintarPropuestas(); guardarBorrador(); }
+
+/* ---- fotos: se achican en el teléfono antes de guardarlas ---- */
+function achicarFoto(archivo) {
+  return new Promise(function (ok, mal) {
+    var img = new Image(), url = URL.createObjectURL(archivo);
+    img.onload = function () {
+      var max = 1280, e = Math.min(1, max / Math.max(img.width, img.height));
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * e); cv.height = Math.round(img.height * e);
+      var ctx = cv.getContext('2d');
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      /* sello con lote y fecha, como en las fotos de campo */
+      var t = 'Lote ' + CAP.lote + ' · ' + dmy(CAP.fecha) + (CAP.gps ? ' · ' + CAP.gps.lat.toFixed(5) + ', ' + CAP.gps.lon.toFixed(5) : '');
+      var fs = Math.max(14, Math.round(cv.width / 45));
+      ctx.font = 'bold ' + fs + 'px Arial'; ctx.fillStyle = 'rgba(0,0,0,.55)';
+      ctx.fillRect(0, cv.height - fs * 1.8, cv.width, fs * 1.8);
+      ctx.fillStyle = '#fff'; ctx.fillText(t, fs * 0.6, cv.height - fs * 0.6);
+      URL.revokeObjectURL(url);
+      ok({ base64: cv.toDataURL('image/jpeg', 0.7).split(',')[1], mime: 'image/jpeg',
+           lat: CAP.gps ? CAP.gps.lat : '', lon: CAP.gps ? CAP.gps.lon : '' });
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); mal(new Error('No se pudo leer la foto.')); };
+    img.src = url;
+  });
+}
+function alElegirFoto(input) {
+  var files = Array.prototype.slice.call(input.files || []), max = DATOS.maxFotos || 6;
+  input.value = '';
+  var cabe = Math.max(0, max - CAP.fotos.length);
+  if (!cabe) return toast('Ya tiene ' + max + ' fotos, el máximo.');
+  Promise.all(files.slice(0, cabe).map(achicarFoto)).then(function (l) {
+    CAP.fotos = CAP.fotos.concat(l); pintarFotos(); guardarBorrador();
+  }).catch(function (e) { toast(e.message); });
+}
+function pintarFotos() {
+  $('cNFotos').textContent = CAP.fotos.length + ' de ' + (DATOS.maxFotos || 6);
+  $('cFotos').innerHTML = CAP.fotos.map(function (f, i) {
+    return '<div><img src="data:image/jpeg;base64,' + f.base64 + '"><button onclick="CAP.fotos.splice(' + i + ',1);pintarFotos();guardarBorrador()">×</button></div>';
+  }).join('');
+}
+
+/* ---- GPS: dónde está y si cae dentro del lote ---- */
+function iniciarGPS() {
+  var e = $('cGps');
+  if (!navigator.geolocation) { e.querySelector('span').textContent = 'Este teléfono no da GPS.'; return; }
+  e.className = 'gps'; e.querySelector('span').textContent = 'Buscando GPS…';
+  if (GPS_W != null) navigator.geolocation.clearWatch(GPS_W);
+  GPS_W = navigator.geolocation.watchPosition(function (p) {
+    if (!CAP) return;
+    if (CAP.gps && CAP.gps.precision < p.coords.accuracy && Date.now() - CAP.gps.t < 30000) return;
+    CAP.gps = { lat: p.coords.latitude, lon: p.coords.longitude, precision: p.coords.accuracy, t: Date.now() };
+    loteEnPunto(CAP.gps.lat, CAP.gps.lon, CAP.info.zona, CAP.info.finca).then(function (r) {
+      var t = 'GPS ±' + Math.round(CAP.gps.precision) + ' m';
+      if (r && normLote(r.lote) === normLote(CAP.lote)) { e.className = 'gps bien'; t += ' · está dentro del lote ✓'; }
+      else if (r) { e.className = 'gps lejos'; t += ' · está en el lote ' + r.lote + ', no en el ' + CAP.lote; }
+      else { e.className = 'gps'; t += r === null ? ' · fuera de los lotes de la finca' : ''; }
+      e.querySelector('span').textContent = t;
+    });
+  }, function () { e.querySelector('span').textContent = 'Sin GPS (permiso negado o sin señal de satélite). Se guarda sin ubicación.'; },
+  { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
+}
+
+/* ---- guardar: primero en el teléfono, después al servidor ---- */
+function guardarCaptura() {
+  var c = CAP;
+  if (c.control == null) return mostrar('cAviso', 'error', 'Ponga el porcentaje de control.');
+  var cob = 100 - c.control;
+  if (cob > 0 && !c.malezas.length && !confirm('Hay ' + cob + ' % de cobertura pero no anotó malezas. ¿Guardar así?')) return;
+  if (cob > 0 && c.malezas.length && sumaMalezas() !== 100) return mostrar('cAviso', 'error', 'Las malezas deben sumar 100 %; van ' + sumaMalezas() + ' %.');
+  if (!c.fecha) return mostrar('cAviso', 'error', 'Ponga la fecha de la visita.');
+  var id = uuid();
+  var payload = { token: TOKEN, uuid: id, lote: c.lote, nVisita: c.n, fechaVisita: c.fecha, control: c.control,
+    malezas: cob > 0 ? c.malezas.filter(function (m) { return m.pct > 0; }) : [],
+    observaciones: c.obs, propuesta: c.propuesta, propuestaDet: c.propDet,
+    lat: c.gps ? c.gps.lat : '', lon: c.gps ? c.gps.lon : '', precision: c.gps ? c.gps.precision : '', fotos: c.fotos };
+  $('cGuardar').disabled = true;
+  colaPoner({ uuid: id, payload: payload, cuando: new Date().toISOString(), intentos: 0, motivo: '',
+              rotulo: c.info.finca + ' · ' + c.lote + ' · V' + (c.n || 'extra') })
+    .then(function () {
+      LS.del('borrador');
+      $('cGuardar').disabled = false;
+      cerrarCaptura(true);
+      pintarTablero();
+      toast(navigator.onLine === false ? 'Guardada en el teléfono. Sube sola cuando haya señal.' : 'Guardada. Subiendo…');
+      sincronizar(false);
+    })
+    .catch(function (e) {
+      $('cGuardar').disabled = false;
+      mostrar('cAviso', 'error', 'No se pudo guardar en el teléfono: ' + h(e.message) + '. Intente con menos fotos.');
+    });
+}
+</script>
+<script>
+/* ==========================================================================
+ *  MOTOR GIS (tomado del módulo de mapas de aguilón)
+ * ========================================================================== */
+var WGS84 = { a: 6378137.0, f: 1 / 298.257223563 }, R_MERC = 6378137.0;
+
+function utmAGeo(x, y, zona, sur) {
+  var a = WGS84.a, f = WGS84.f, e2 = f * (2 - f), e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2)), k0 = 0.9996;
+  var xx = x - 500000.0, yy = sur ? y - 10000000.0 : y;
+  var mu = (yy / k0) / (a * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256));
+  var fp = mu + (3 * e1 / 2 - 27 * Math.pow(e1, 3) / 32) * Math.sin(2 * mu) + (21 * e1 * e1 / 16 - 55 * Math.pow(e1, 4) / 32) * Math.sin(4 * mu) +
+           (151 * Math.pow(e1, 3) / 96) * Math.sin(6 * mu) + (1097 * Math.pow(e1, 4) / 512) * Math.sin(8 * mu);
+  var ep2 = e2 / (1 - e2), C1 = ep2 * Math.pow(Math.cos(fp), 2), T1 = Math.pow(Math.tan(fp), 2);
+  var R1 = a * (1 - e2) / Math.pow(1 - e2 * Math.pow(Math.sin(fp), 2), 1.5), N1 = a / Math.sqrt(1 - e2 * Math.pow(Math.sin(fp), 2));
+  var D = xx / (N1 * k0);
+  var lat = fp - (N1 * Math.tan(fp) / R1) * (D * D / 2 - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * Math.pow(D, 4) / 24 +
+            (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 3 * C1 * C1 - 252 * ep2) * Math.pow(D, 6) / 720);
+  var lon = (D - (1 + 2 * T1 + C1) * Math.pow(D, 3) / 6 + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * Math.pow(D, 5) / 120) / Math.cos(fp);
+  return [((zona - 1) * 6 - 180 + 3) + lon * 180 / Math.PI, lat * 180 / Math.PI];
+}
+function geoAUtm(lon, lat, zona) {
+  var a = WGS84.a, f = WGS84.f, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+  var phi = lat * Math.PI / 180, lam = lon * Math.PI / 180, lam0 = ((zona - 1) * 6 - 180 + 3) * Math.PI / 180;
+  var sp = Math.sin(phi), cp = Math.cos(phi), tp = Math.tan(phi), N = a / Math.sqrt(1 - e2 * sp * sp);
+  var T = tp * tp, C = ep2 * cp * cp, A = cp * (lam - lam0);
+  var M = a * ((1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256) * phi - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * Math.pow(e2, 3) / 1024) * Math.sin(2 * phi) +
+          (15 * e2 * e2 / 256 + 45 * Math.pow(e2, 3) / 1024) * Math.sin(4 * phi) - (35 * Math.pow(e2, 3) / 3072) * Math.sin(6 * phi));
+  var x = k0 * N * (A + (1 - T + C) * Math.pow(A, 3) / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5) / 120) + 500000.0;
+  var y = k0 * (M + N * tp * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4) / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * Math.pow(A, 6) / 720));
+  if (lat < 0) y += 10000000.0;
+  return [x, y];
+}
+function geoAMercator(lon, lat) {
+  var s = Math.sin(lat * Math.PI / 180);
+  return [R_MERC * lon * Math.PI / 180, R_MERC / 2 * Math.log((1 + s) / (1 - s))];
+}
+function mercatorATile(mx, my, z) { var n = Math.pow(2, z), L = 2 * Math.PI * R_MERC; return [(mx + L / 2) / L * n, (L / 2 - my) / L * n]; }
+function zoomParaExtension(mx0, mx1, px) {
+  var L = 2 * Math.PI * R_MERC;
+  for (var z = 19; z >= 3; z--) if ((mx1 - mx0) / L * Math.pow(2, z) * 256 <= px) return z;
+  return 3;
+}
+function areaAnillo(a) { var s = 0; for (var i = 0, n = a.length; i < n; i += 2) { var j = (i + 2) % n; s += a[i] * a[j + 1] - a[j] * a[i + 1]; } return s / 2; }
+function areaPoligono(f) { var s = 0; for (var i = 0; i < f.anillos.length; i++) s += areaAnillo(f.anillos[i]); return Math.abs(s); }
+function centroide(forma) {
+  var a = forma.anillos[0], mejor = 0;
+  forma.anillos.forEach(function (r) { var x = Math.abs(areaAnillo(r)); if (x > mejor) { mejor = x; a = r; } });
+  var sx = 0, sy = 0, sa = 0;
+  for (var i = 0, n = a.length; i < n; i += 2) {
+    var j = (i + 2) % n, cr = a[i] * a[j + 1] - a[j] * a[i + 1];
+    sa += cr; sx += (a[i] + a[j]) * cr; sy += (a[i + 1] + a[j + 1]) * cr;
+  }
+  return Math.abs(sa) < 1e-12 ? [a[0], a[1]] : [sx / (3 * sa), sy / (3 * sa)];
+}
+function dentro(forma, x, y) {
+  if (x < forma.caja[0] || x > forma.caja[2] || y < forma.caja[1] || y > forma.caja[3]) return false;
+  var adentro = false;
+  for (var r = 0; r < forma.anillos.length; r++) {
+    var a = forma.anillos[r], cruza = false;
+    for (var i = 0, n = a.length, j = n - 2; i < n; j = i, i += 2) {
+      var yi = a[i + 1], yj = a[j + 1];
+      if ((yi > y) !== (yj > y) && x < (a[j] - a[i]) * (y - yi) / (yj - yi) + a[i]) cruza = !cruza;
+    }
+    if (cruza) adentro = !adentro;
+  }
+  return adentro;
+}
+function desempaquetar(p) {
+  var ox = p.o[0], oy = p.o[1];
+  return p.lotes.map(function (L) {
+    var anillos = [], caja = [Infinity, Infinity, -Infinity, -Infinity];
+    L.g.forEach(function (ent) {
+      var a = new Float64Array(ent.length);
+      for (var q = 0; q < ent.length; q += 2) {
+        var x = ox + ent[q] / 10, y = oy + ent[q + 1] / 10;
+        a[q] = x; a[q + 1] = y;
+        if (x < caja[0]) caja[0] = x; if (y < caja[1]) caja[1] = y; if (x > caja[2]) caja[2] = x; if (y > caja[3]) caja[3] = y;
+      }
+      anillos.push(a);
+    });
+    return { anillos: anillos, caja: caja, lote: L.l, desc: L.d, variedad: L.v, areaHa: L.a };
+  });
+}
+
+/* ---------------------------------------------- geometría por finca, en caché */
+var GEOM = {};   // 'zona|finca' -> {paquete, formas}
+
+function geometria(zona, finca, soloLocal) {
+  var clave = String(zona) + '|' + finca;
+  if (GEOM[clave]) return Promise.resolve(GEOM[clave]);
+  return bd('geom', 'readonly', function (a) { return a.get(clave); }).catch(function () { return null; }).then(function (g) {
+    if (g && g.paquete) {
+      GEOM[clave] = { paquete: g.paquete, formas: desempaquetar(g.paquete) };
+      return GEOM[clave];
+    }
+    if (soloLocal) return null;
+    return servidor('getGeometriaFinca', TOKEN, zona, finca).then(function (txt) {
+      var p = JSON.parse(txt);
+      GEOM[clave] = { paquete: p, formas: desempaquetar(p) };
+      bd('geom', 'readwrite', function (a) { return a.put({ clave: clave, paquete: p, cuando: Date.now() }); }).catch(function () {});
+      return GEOM[clave];
+    });
+  });
+}
+
+/** {lote} si el punto cae en un lote de la finca; null si fuera; undefined si no hay geometría. */
+function loteEnPunto(lat, lon, zona, finca) {
+  return geometria(zona, finca, navigator.onLine === false).then(function (g) {
+    if (!g) return undefined;
+    var u = geoAUtm(lon, lat, g.paquete.utm || 15);
+    for (var i = 0; i < g.formas.length; i++) if (dentro(g.formas[i], u[0], u[1])) return { lote: g.formas[i].lote };
+    return null;
+  }).catch(function () { return undefined; });
+}
+
+function guardarFincasSinSenal() {
+  var mias = {}, lista = [];
+  AGENDA.forEach(function (it) { if (ALCANCE !== 'mios' || esMio(it)) mias[it.zona + '|' + it.finca] = { zona: it.zona, finca: it.finca }; });
+  Object.keys(mias).forEach(function (k) { lista.push(mias[k]); });
+  if (!lista.length) return toast('No hay fincas con programa para guardar.');
+  mostrar('mAvisoMapa', 'info', 'Guardando ' + lista.length + ' finca(s) en el teléfono…');
+  var ok = 0, mal = 0;
+  (function sig(i) {
+    if (i >= lista.length) return mostrar('mAvisoMapa', ok ? 'ok' : 'error',
+      ok + ' finca(s) guardadas para usar sin señal.' + (mal ? ' ' + mal + ' sin geometría publicada.' : ''));
+    delete GEOM[lista[i].zona + '|' + lista[i].finca];
+    bd('geom', 'readwrite', function (a) { return a.delete(lista[i].zona + '|' + lista[i].finca); }).catch(function () {})
+      .then(function () { return geometria(lista[i].zona, lista[i].finca); })
+      .then(function () { ok++; }, function () { mal++; })
+      .then(function () { sig(i + 1); });
+  })(0);
+}
+
+/** Busca el lote del GPS en todas las fincas guardadas o con programa. */
+function dondeEstoy() {
+  if (!navigator.geolocation) return toast('Este teléfono no da GPS.');
+  toast('Buscando su ubicación…', 8000);
+  navigator.geolocation.getCurrentPosition(function (p) {
+    var lat = p.coords.latitude, lon = p.coords.longitude;
+    var fincas = {};
+    AGENDA.forEach(function (it) { fincas[it.zona + '|' + it.finca] = [it.zona, it.finca]; });
+    Object.keys(GEOM).forEach(function (k) { var x = k.split('|'); fincas[k] = [x[0], x[1]]; });
+    var claves = Object.keys(fincas);
+    (function sig(i) {
+      if (i >= claves.length) return toast('No cae en ningún lote de las fincas guardadas (±' + Math.round(p.coords.accuracy) + ' m).', 5000);
+      var f = fincas[claves[i]];
+      loteEnPunto(lat, lon, f[0], f[1]).then(function (r) {
+        if (!r) return sig(i + 1);
+        var info = LOTE_INFO[normLote(r.lote)];
+        $('toast').classList.add('oculto');
+        abrirModal('<h2>Está en el lote ' + h(r.lote) + '</h2><p class="sub">' + h(f[1]) + ' · Zona ' + h(f[0]) +
+          (info && info.desc ? ' · ' + h(info.desc) : '') + ' · GPS ±' + Math.round(p.coords.accuracy) + ' m</p>' +
+          (SES.captura ? '<button class="btn ancho" onclick="cerrarModal();abrirCaptura(\'' + h(r.lote) + '\')">Registrar visita de este lote</button>' : ''));
+      });
+    })(0);
+  }, function () { toast('No se pudo leer el GPS.'); }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 10000 });
+}
+
+/* ==========================================================================
+ *  MAPA (Leaflet)
+ * ========================================================================== */
+var LMAPA = null, LCAPA = null, LYO = null, LCAPAS = {}, MAPA_FOCO = null;
+var COLOR_EST = { EN_VENTANA: '#E8A317', VENCIDA: '#D32F2F', PROXIMA: '#4A90D9', HECHA: '#1E9E4A', OMITIDA: '#9E9E9E', TERMINADO: '#1E9E4A' };
+
+function cargarLeaflet() {
+  if (window.L && L.map) return Promise.resolve();
+  return new Promise(function (ok, mal) {
+    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    var s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.onload = function () { ok(); }; s.onerror = function () { mal(new Error('No se pudo cargar el visor de mapas (sin señal la primera vez).')); };
+    document.head.appendChild(s);
+  });
+}
+
+function mapaIniciar() {
+  cargarLeaflet().then(function () {
+    if (!LMAPA) {
+      LMAPA = L.map('mapaL', { zoomControl: true, attributionControl: true });
+      L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 19, maxNativeZoom: 18, attribution: 'Esri, Maxar' }).addTo(LMAPA);
+      LMAPA.setView([14.1, -91.2], 11);
+      if (!$('mFinca').value && $('mFinca').options.length) $('mFinca').selectedIndex = 0;
+      var primera = AGENDA.filter(function (it) { return (it.estado === 'EN_VENTANA' || it.estado === 'VENCIDA') && (ALCANCE !== 'mios' || esMio(it)); })[0];
+      if (primera && !MAPA_FOCO) $('mFinca').value = primera.zona + '|' + primera.finca;
+    }
+    setTimeout(function () { LMAPA.invalidateSize(); }, 50);
+    mapaCargarFinca();
+  }).catch(function (e) { mostrar('mAvisoMapa', 'error', h(e.message)); });
+}
+
+function verLoteEnMapa(zona, finca, lote) {
+  MAPA_FOCO = lote; verTab('mapa');
+  $('mFinca').value = zona + '|' + finca;
+}
+
+function mapaCargarFinca() {
+  if (!LMAPA) return;
+  var v = $('mFinca').value; if (!v) return;
+  var p = v.split('|');
+  mostrar('mAvisoMapa', 'info', 'Cargando ' + h(p[1]) + '…');
+  geometria(p[0], p[1]).then(function (g) {
+    mostrar('mAvisoMapa');
+    mapaDibujar(g, p[0], p[1]);
+  }).catch(function (e) { mostrar('mAvisoMapa', 'error', h(e.message)); });
+}
+function mapaRepintar() { if (LMAPA && $('mFinca').value) mapaCargarFinca(); }
+
+function mapaDibujar(g, zona, finca) {
+  if (LCAPA) LMAPA.removeLayer(LCAPA);
+  LCAPA = L.layerGroup().addTo(LMAPA); LCAPAS = {};
+  var utm = g.paquete.utm || 15, todos = [];
+  var ag = {};
+  AGENDA.forEach(function (it) { if (it.finca === finca) ag[normLote(it.lote)] = it; });
+  g.formas.forEach(function (f) {
+    var anillos = f.anillos.map(function (a) {
+      var o = []; for (var i = 0; i < a.length; i += 2) { var ll = utmAGeo(a[i], a[i + 1], utm); o.push([ll[1], ll[0]]); }
+      return o;
+    });
+    var it = ag[normLote(f.lote)], col = it ? COLOR_EST[it.estado] : null;
+    var capa = L.polygon(anillos, { color: col || '#FFFFFF', weight: col ? 2.5 : 1.2, fillColor: col || '#FFFFFF', fillOpacity: col ? 0.45 : 0.05 });
+    capa.bindTooltip(String(f.lote), { permanent: true, direction: 'center', className: 'etq-lote' });
+    capa.on('click', function () { popupLote(capa, f, it, zona, finca); });
+    capa.addTo(LCAPA); LCAPAS[normLote(f.lote)] = capa;
+    todos = todos.concat(anillos[0]);
+  });
+  if (todos.length) LMAPA.fitBounds(L.latLngBounds(todos), { padding: [20, 20] });
+  if (MAPA_FOCO && LCAPAS[normLote(MAPA_FOCO)]) {
+    var c = LCAPAS[normLote(MAPA_FOCO)];
+    LMAPA.fitBounds(c.getBounds(), { maxZoom: 16 });
+    var f0 = g.formas.filter(function (x) { return normLote(x.lote) === normLote(MAPA_FOCO); })[0];
+    popupLote(c, f0, ag[normLote(MAPA_FOCO)], zona, finca);
+    MAPA_FOCO = null;
+  }
+}
+
+function popupLote(capa, f, it, zona, finca) {
+  var info = LOTE_INFO[normLote(f.lote)] || {};
+  var t = '<b style="font-size:16px">Lote ' + h(f.lote) + '</b><br>' + h(info.desc || f.desc || '') + ' · ' + num(info.area || f.areaHa, 2) + ' ha';
+  if (it && it.visitas) {
+    t += '<br>' + (it.cultivo === 'PLANTIA' ? 'Plantía' : it.cultivo === 'SOCA' ? 'Soca' : 'Por sembrar') + (it.dias != null ? ' · ' + it.dias + ' días' : '');
+    it.visitas.forEach(function (v) {
+      t += '<br><span style="color:' + (COLOR_EST[v.estado] || '#666') + '">●</span> V' + v.n + ' ' + dm(v.ini) + '–' + dm(v.fin) + ' · ' + ROT_ESTADO[v.estado] +
+        (v.hecha ? ' (cob. ' + num(v.hecha[3], 1) + ' %)' : '');
+    });
+  } else t += '<br><i>Sin fecha de corte ni siembra</i>';
+  if (SES.captura) t += '<br><button class="btn chico" style="margin-top:8px" onclick="abrirCaptura(\'' + h(f.lote) + '\')">Registrar visita</button>';
+  capa.bindPopup(t).openPopup();
+}
+
+function mapaUbicarme() {
+  if (!navigator.geolocation || !LMAPA) return;
+  navigator.geolocation.getCurrentPosition(function (p) {
+    var ll = [p.coords.latitude, p.coords.longitude];
+    if (LYO) LMAPA.removeLayer(LYO);
+    LYO = L.layerGroup([L.circle(ll, { radius: p.coords.accuracy, color: '#1D70B9', weight: 1, fillOpacity: 0.12 }),
+                        L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#1D70B9', fillOpacity: 1 })]).addTo(LMAPA);
+    LMAPA.setView(ll, Math.max(LMAPA.getZoom(), 16));
+  }, function () { toast('No se pudo leer el GPS.'); }, { enableHighAccuracy: true, timeout: 30000 });
+}
+
+/* ==========================================================================
+ *  VISITAS HECHAS
+ * ========================================================================== */
+var VISITAS = [];
+
+function cargarVisitas() {
+  var caja = $('hLista');
+  var locales = COLA.map(function (r) {
+    var p = r.payload, info = LOTE_INFO[normLote(p.lote)] || {};
+    return '<tr class="clic" onclick="verPendiente(\'' + r.uuid + '\')"><td><span class="estado LOCAL">Sin subir</span></td><td>' + dmy(p.fechaVisita) + '</td><td>' + h(info.finca || '') +
+      '</td><td><b>' + h(p.lote) + '</b></td><td>' + (p.nVisita ? 'V' + p.nVisita : 'Extra') + '</td><td class="num">' + p.control + ' %</td><td class="num">' + (100 - p.control) + ' %</td><td>' +
+      h(r.motivo ? 'Último intento: ' + r.motivo : 'Esperando señal') + '</td></tr>';
+  }).join('');
+  caja.innerHTML = '<div class="cargando">Buscando…</div>';
+  var f = { desde: $('hDesde').value, hasta: $('hHasta').value, finca: $('hFinca').value };
+  json(servidor('getVisitas', TOKEN, f)).then(function (r) {
+    VISITAS = r.visitas || [];
+    caja.innerHTML = tablaVisitas(locales, VISITAS);
+  }).catch(function (e) {
+    caja.innerHTML = (locales ? tablaVisitas(locales, []) : '') + '<div class="aviso ' + (e.sinRed ? 'ojo' : 'error') + '">' +
+      (e.sinRed ? 'Sin señal: sólo se ven las visitas guardadas en este teléfono.' : h(e.message)) + '</div>';
+  });
+}
+
+function tablaVisitas(locales, lista) {
+  if (!locales && !lista.length) return '<div class="vacio">No hay visitas en ese rango.</div>';
+  return '<div class="tabla-env"><table class="tabla"><tr><th></th><th>Fecha</th><th>Finca</th><th>Lote</th><th>Visita</th><th class="num">Control</th><th class="num">Cobertura</th><th>Malezas</th></tr>' +
+    locales + lista.map(function (v) {
+      var cl = claseCob(v.cobertura);
+      return '<tr class="clic" onclick="verVisita(\'' + h(v.id) + '\')"><td>' + (v.nFotos ? '📷' + v.nFotos : '') + '</td><td>' + dmy(v.fecha) + '</td><td>' + h(v.finca) + '</td><td><b>' + h(v.lote) + '</b></td>' +
+        '<td>' + (v.n ? 'V' + v.n : 'Extra') + '</td><td class="num">' + num(v.control, 1) + ' %</td>' +
+        '<td class="num"><span class="pastilla" style="background:' + COLOR_CLASE[cl] + '">' + num(v.cobertura, 1) + ' %</span></td><td>' + h(v.malezas) + '</td></tr>';
+    }).join('') + '</table></div>';
+}
+
+function verPendiente(id) {
+  var r = COLA.filter(function (x) { return x.uuid === id; })[0]; if (!r) return;
+  var p = r.payload;
+  abrirModal('<h2>Lote ' + h(p.lote) + ' · sin subir</h2><p class="sub">' + dmy(p.fechaVisita) + ' · control ' + p.control + ' % · ' + p.fotos.length + ' foto(s)</p>' +
+    '<p>' + p.malezas.map(function (m) { return h(m.nombre) + ' ' + m.pct + ' %'; }).join(' · ') + '</p>' +
+    (r.motivo ? '<div class="aviso error">' + h(r.motivo) + '</div>' : '') +
+    '<div class="fila"><button class="btn" onclick="cerrarModal();sincronizar(true)">Reintentar ahora</button>' +
+    '<button class="btn peligro" onclick="if(confirm(\'¿Borrar esta visita del teléfono? No se puede deshacer.\')){colaQuitar(\'' + id + '\').then(function(){cerrarModal();cargarVisitas();pintarTablero();})}">Borrar</button></div>');
+}
+
+function verVisita(id) {
+  abrirModal('<div class="cargando">Abriendo la visita…</div>');
+  json(servidor('getVisita', TOKEN, id)).then(function (v) {
+    var cl = claseCob(v.cobertura);
+    abrirModal('<h2>' + h(v.finca) + ' · Lote ' + h(v.lote) + '</h2>' +
+      '<p class="sub">' + (v.n ? 'Visita ' + v.n : 'Visita extra') + ' del ' + dmy(v.fecha) + (v.oportunidad ? ' (' + h(v.oportunidad.toLowerCase()) + ')' : '') +
+      ' · ' + h(v.supervisor) + (v.dias !== '' ? ' · ' + v.dias + (v.estadoCultivo === 'PLANTIA' ? ' dds' : ' ddc') : '') + '</p>' +
+      '<div class="grande"><div><small>Control</small><b>' + num(v.control, 1) + ' %</b></div><div style="background:' + COLOR_CLASE[cl] + '22"><small>Cobertura · ' + ROT_CLASE[cl] + '</small><b style="color:' + COLOR_CLASE[cl] + '">' + num(v.cobertura, 1) + ' %</b></div></div>' +
+      (v.especies.length ? '<table class="tabla" style="margin-top:10px"><tr><th>Maleza</th><th class="num">% de la maleza</th><th class="num">% del lote</th><th>Etapa</th></tr>' +
+        v.especies.map(function (e) { return '<tr><td>' + h(e.nombre) + '</td><td class="num">' + num(e.pct, 1) + '</td><td class="num">' + num(e.pctLote, 1) + '</td><td>' + h(e.etapa) + '</td></tr>'; }).join('') + '</table>' : '') +
+      (v.observaciones ? '<p><b>Observaciones:</b> ' + h(v.observaciones) + '</p>' : '') +
+      (v.propuesta || v.propuestaDet ? '<p><b>Propuesta:</b> ' + h(v.propuesta) + (v.propuestaDet ? ' — ' + h(v.propuestaDet) : '') + '</p>' : '') +
+      (v.nFotos ? '<div class="galeria" id="galeria"><div class="cargando">Bajando ' + v.nFotos + ' foto(s)…</div></div>' : '') +
+      (SES.rol === 'ADMIN' ? '<p style="margin-top:14px"><button class="btn peligro chico" onclick="anular(\'' + h(v.id) + '\')">Anular esta visita</button></p>' : ''));
+    if (v.nFotos) json(servidor('getFotosVisita', TOKEN, v.id)).then(function (l) {
+      var g = $('galeria'); if (!g) return;
+      g.innerHTML = l.map(function (f) { return f.dato ? '<a href="' + h(f.url) + '" target="_blank"><img src="' + f.dato + '"></a>' : ''; }).join('');
+    }).catch(function () { var g = $('galeria'); if (g) g.innerHTML = '<p class="sub">No se pudieron bajar las fotos.</p>'; });
+  }).catch(function (e) { abrirModal('<div class="aviso error">' + h(e.message) + '</div>'); });
+}
+
+function anular(id) {
+  var m = prompt('¿Por qué se anula esta visita?'); if (m === null) return;
+  servidor('anularVisita', TOKEN, id, m).then(function () { cerrarModal(); toast('Visita anulada.'); cargarVisitas(); sincronizar(false); })
+    .catch(function (e) { toast(e.message); });
+}
+
+/* ==========================================================================
+ *  REPORTES
+ * ========================================================================== */
+var REP = { visitas: [] };
+
+function reporteIniciar() {
+  json(servidor('getReportes', TOKEN)).then(function (l) {
+    $('rAnteriores').innerHTML = l.length ? '<div class="tabla-env"><table class="tabla"><tr><th>Fecha</th><th>Zona</th><th>Fincas</th><th class="num">Visitas</th><th>Enviado</th><th></th></tr>' +
+      l.map(function (r) {
+        return '<tr><td>' + h(r.fecha) + '</td><td>' + h(r.zona) + '</td><td>' + h(r.fincas) + '</td><td class="num">' + r.visitas + '</td><td>' + (r.enviado ? 'Sí' : 'No') +
+          '</td><td><a href="' + h(r.url) + '" target="_blank">Abrir PDF</a></td></tr>';
+      }).join('') + '</table></div>' : '<p class="sub">Todavía no hay reportes.</p>';
+  }).catch(function (e) { $('rAnteriores').innerHTML = '<p class="sub">' + h(e.sinRed ? 'Sin señal.' : e.message) + '</p>'; });
+  $('rArmar').classList.toggle('oculto', !SES.captura);
+}
+
+function reporteBuscar() {
+  var f = { desde: $('rDesde').value, hasta: $('rHasta').value, zona: $('rZona').value, finca: $('rFinca').value };
+  $('rLista').innerHTML = '<div class="cargando">Buscando…</div>';
+  json(servidor('getVisitas', TOKEN, f)).then(function (r) {
+    REP.visitas = r.visitas || [];
+    if (!REP.visitas.length) return ($('rLista').innerHTML = '<div class="vacio">No hay visitas con esos filtros.</div>');
+    var zonas = {}; REP.visitas.forEach(function (v) { zonas[v.zona] = 1; });
+    $('rLista').innerHTML = (Object.keys(zonas).length > 1 ? '<div class="aviso ojo">Hay visitas de varias zonas. Para enviar, conviene un reporte por zona.</div>' : '') +
+      '<div class="chips"><button class="chip chico" onclick="reporteMarcar(true)">Marcar todas</button><button class="chip chico" onclick="reporteMarcar(false)">Ninguna</button></div>' +
+      '<div class="tabla-env"><table class="tabla"><tr><th></th><th>Fecha</th><th>Zona</th><th>Finca</th><th>Lote</th><th>Visita</th><th class="num">Cobertura</th><th>Malezas</th><th>Supervisor</th></tr>' +
+      REP.visitas.map(function (v, i) {
+        var cl = claseCob(v.cobertura);
+        return '<tr><td><input type="checkbox" class="rSel" data-i="' + i + '" checked></td><td>' + dmy(v.fecha) + '</td><td>' + h(v.zona) + '</td><td>' + h(v.finca) +
+          '</td><td><b>' + h(v.lote) + '</b></td><td>' + (v.n ? 'V' + v.n : 'Extra') + '</td><td class="num"><span class="pastilla" style="background:' + COLOR_CLASE[cl] + '">' +
+          num(v.cobertura, 1) + ' %</span></td><td>' + h(v.malezas) + '</td><td>' + h(v.supervisor) + '</td></tr>';
+      }).join('') + '</table></div>';
+  }).catch(function (e) { $('rLista').innerHTML = '<div class="aviso error">' + h(e.message) + '</div>'; });
+}
+function reporteMarcar(si) { Array.prototype.forEach.call(document.querySelectorAll('.rSel'), function (c) { c.checked = si; }); }
+function reporteElegidas() {
+  return Array.prototype.filter.call(document.querySelectorAll('.rSel'), function (c) { return c.checked; })
+    .map(function (c) { return REP.visitas[Number(c.dataset.i)]; });
+}
+
+function reporteOpciones(conMapa) {
+  var sel = reporteElegidas();
+  if (!sel.length) return Promise.reject(new Error('Escoja al menos una visita.'));
+  var op = { ids: sel.map(function (v) { return v.id; }), propuesta: $('rPropuesta').value.trim(), destinatarios: $('rCorreos').value.trim() };
+  if (!conMapa) return Promise.resolve(op);
+  mostrar('rAviso', 'info', 'Dibujando el mapa de los lotes visitados…');
+  return dibujarMapaReporte(sel).then(function (url) { op.mapa = url; return op; })
+    .catch(function (e) { mostrar('rAviso', 'ojo', 'El mapa no se pudo dibujar (' + h(e.message) + '). El reporte sale sin mapa.'); return op; });
+}
+
+function reporteVista() {
+  reporteOpciones($('rConMapa').classList.contains('on')).then(function (op) {
+    mostrar('rAviso', 'info', 'Armando la vista previa…');
+    return servidor('previsualizarReporte', TOKEN, op);
+  }).then(function (html) {
+    mostrar('rAviso');
+    abrirModal('<h2>Vista previa</h2><p class="sub">Así le llega a la zona. Para imprimir, use el botón.</p>' +
+      '<iframe class="previa" id="previa"></iframe><div class="fila" style="margin-top:10px"><button class="btn sec" onclick="$(\'previa\').contentWindow.print()">Imprimir</button></div>');
+    $('modal').style.width = 'min(1000px,96vw)';
+    $('previa').srcdoc = html;
+  }).catch(function (e) { mostrar('rAviso', 'error', h(e.message)); });
+}
+
+function reporteGenerar(enviar) {
+  if (enviar && !confirm('Se va a guardar el PDF y enviar por correo. ¿Seguir?')) return;
+  reporteOpciones($('rConMapa').classList.contains('on')).then(function (op) {
+    op.enviar = !!enviar;
+    mostrar('rAviso', 'info', 'Generando el PDF' + (enviar ? ' y enviando' : '') + '… puede tardar un minuto.');
+    return servidor('generarReporte', TOKEN, op);
+  }).then(function (r) {
+    mostrar('rAviso', 'ok', 'Listo: <a href="' + h(r.url) + '" target="_blank">' + h(r.nombre) + '</a>' +
+      (r.enviado ? '<br>Enviado a ' + h(r.destinatarios.join(', ')) + '.' : ''));
+    reporteIniciar();
+  }).catch(function (e) { mostrar('rAviso', 'error', h(e.message)); });
+}
+
+/* --------------------------------------------- mapa del reporte en un lienzo */
+var TILES_ESRI = 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+var MODO_TILES = 'auto';
+
+function cargarTile(url) {
+  return new Promise(function (ok) { var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = url; });
+}
+function tilesDelServidor(lista) {
+  return json(servidor('getTiles', TOKEN, lista)).then(function (r) {
+    return Promise.all((r.tiles || []).map(function (d) {
+      if (!d) return null;
+      return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = d; });
+    })).then(function (ims) { return { imagenes: ims, uniforme: !!r.uniforme }; });
+  }).catch(function () { return { imagenes: lista.map(function () { return null; }), uniforme: false }; });
+}
+function dibujarFondo(ctx, caja, W, H) {
+  var L = 2 * Math.PI * R_MERC, kx = W / (caja[2] - caja[0]), ky = H / (caja[3] - caja[1]);
+  function listaDe(z) {
+    var t0 = mercatorATile(caja[0], caja[3], z), t1 = mercatorATile(caja[2], caja[1], z), out = [];
+    var x0 = Math.floor(t0[0]), x1 = Math.floor(t1[0]), y0 = Math.floor(t0[1]), y1 = Math.floor(t1[1]);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > 80) return null;
+    for (var x = x0; x <= x1; x++) for (var y = y0; y <= y1; y++) out.push({ z: z, x: x, y: y });
+    return out;
+  }
+  function pintar(lista, ims) {
+    var z = lista[0].z, paso = L / Math.pow(2, z), alguno = false;
+    ims.forEach(function (im, i) {
+      if (!im) return; alguno = true;
+      var t = lista[i], mx = t.x / Math.pow(2, z) * L - L / 2, my = L / 2 - t.y / Math.pow(2, z) * L;
+      ctx.drawImage(im, (mx - caja[0]) * kx, (caja[3] - my) * ky, paso * kx + 1, paso * ky + 1);
+    });
+    return alguno;
+  }
+  function intentar(z, quedan) {
+    var lista = listaDe(z);
+    if (!lista) return z > 3 && quedan > 0 ? intentar(z - 1, quedan - 1) : Promise.resolve(false);
+    function srv() { return tilesDelServidor(lista).then(function (r) { return r.uniforme && quedan > 0 ? intentar(z - 1, quedan - 1) : pintar(lista, r.imagenes); }); }
+    if (MODO_TILES === 'servidor') return srv();
+    return Promise.all(lista.map(function (t) { return cargarTile(TILES_ESRI.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y)); }))
+      .then(function (ims) { if (!ims.filter(Boolean).length) { MODO_TILES = 'servidor'; return srv(); } return pintar(lista, ims); });
+  }
+  return intentar(Math.min(zoomParaExtension(caja[0], caja[2], Math.max(W, H) * 1.6), 18), 4);
+}
+
+function dibujarMapaReporte(visitas) {
+  var fincas = {}, porLote = {};
+  visitas.forEach(function (v) {
+    fincas[v.zona + '|' + v.finca] = [v.zona, v.finca];
+    var k = normLote(v.lote);
+    if (!porLote[k] || porLote[k].fecha < v.fecha) porLote[k] = v;   // la más reciente manda el color
+  });
+  return Promise.all(Object.keys(fincas).map(function (k) {
+    return geometria(fincas[k][0], fincas[k][1]).catch(function () { return null; });
+  })).then(function (gs) {
+    gs = gs.filter(Boolean);
+    if (!gs.length) throw new Error('no hay geometría publicada de esas fincas');
+    var formas = [], caja = [Infinity, Infinity, -Infinity, -Infinity];
+    gs.forEach(function (g) {
+      var utm = g.paquete.utm || 15;
+      g.formas.forEach(function (f) {
+        var merc = f.anillos.map(function (a) {
+          var o = new Float64Array(a.length);
+          for (var i = 0; i < a.length; i += 2) { var ll = utmAGeo(a[i], a[i + 1], utm), m = geoAMercator(ll[0], ll[1]); o[i] = m[0]; o[i + 1] = m[1]; }
+          return o;
+        });
+        var v = porLote[normLote(f.lote)];
+        var F = { anillos: merc, lote: f.lote, v: v };
+        F.caja = [Infinity, Infinity, -Infinity, -Infinity];
+        merc.forEach(function (a) { for (var i = 0; i < a.length; i += 2) {
+          if (a[i] < F.caja[0]) F.caja[0] = a[i]; if (a[i + 1] < F.caja[1]) F.caja[1] = a[i + 1];
+          if (a[i] > F.caja[2]) F.caja[2] = a[i]; if (a[i + 1] > F.caja[3]) F.caja[3] = a[i + 1]; } });
+        if (v) { caja[0] = Math.min(caja[0], F.caja[0]); caja[1] = Math.min(caja[1], F.caja[1]); caja[2] = Math.max(caja[2], F.caja[2]); caja[3] = Math.max(caja[3], F.caja[3]); }
+        formas.push(F);
+      });
+    });
+    if (!isFinite(caja[0])) throw new Error('los lotes visitados no están en el maestro');
+    var W = 1600, H = 1000, cabeza = 70;
+    var mw = caja[2] - caja[0], mh = caja[3] - caja[1], pad = Math.max(mw, mh) * 0.12 + 150;
+    caja = [caja[0] - pad, caja[1] - pad, caja[2] + pad, caja[3] + pad];
+    mw = caja[2] - caja[0]; mh = caja[3] - caja[1];
+    var asp = W / (H - cabeza);
+    if (mw / mh > asp) { var dh = mw / asp - mh; caja[1] -= dh / 2; caja[3] += dh / 2; } else { var dw = mh * asp - mw; caja[0] -= dw / 2; caja[2] += dw / 2; }
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d'), Hm = H - cabeza;
+    ctx.fillStyle = '#E4E9DF'; ctx.fillRect(0, 0, W, H);
+    var kx = W / (caja[2] - caja[0]), ky = Hm / (caja[3] - caja[1]);
+    function X(x) { return (x - caja[0]) * kx; } function Y(y) { return cabeza + (caja[3] - y) * ky; }
+    ctx.save(); ctx.translate(0, cabeza);
+    var fondo = $('rConMapa').classList.contains('on') ? dibujarFondo(ctx, caja, W, Hm) : Promise.resolve(false);
+    return fondo.then(function () {
+      ctx.restore();
+      function trazo(F) {
+        ctx.beginPath();
+        F.anillos.forEach(function (a) { for (var i = 0; i < a.length; i += 2) { if (!i) ctx.moveTo(X(a[i]), Y(a[i + 1])); else ctx.lineTo(X(a[i]), Y(a[i + 1])); } ctx.closePath(); });
+      }
+      formas.forEach(function (F) { if (F.v) return; trazo(F); ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fill('evenodd'); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke(); });
+      formas.forEach(function (F) {
+        if (!F.v) return;
+        var col = COLOR_CLASE[claseCob(F.v.cobertura)];
+        trazo(F); ctx.globalAlpha = 0.55; ctx.fillStyle = col; ctx.fill('evenodd'); ctx.globalAlpha = 1;
+        ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.stroke();
+      });
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      formas.forEach(function (F) {
+        var c = centroide(F), x = X(c[0]), y = Y(c[1]);
+        if (x < 0 || x > W || y < cabeza || y > H) return;
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.fillStyle = '#fff';
+        if (F.v) {
+          ctx.font = 'bold 19px Arial'; ctx.strokeText(F.lote, x, y - 11); ctx.fillText(F.lote, x, y - 11);
+          ctx.font = 'bold 17px Arial'; var t = num(F.v.cobertura, 1) + ' %'; ctx.strokeText(t, x, y + 11); ctx.fillText(t, x, y + 11);
+        } else if ((F.caja[2] - F.caja[0]) * kx > 50) {
+          ctx.font = '13px Arial'; ctx.fillStyle = '#F4F4F4'; ctx.strokeText(F.lote, x, y); ctx.fillText(F.lote, x, y);
+        }
+      });
+      /* encabezado */
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, cabeza);
+      ctx.fillStyle = '#00963F'; ctx.fillRect(0, cabeza - 5, W, 5);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#2F3A33'; ctx.font = 'bold 28px Arial';
+      ctx.fillText('Lotes visitados · cobertura de maleza', 24, 30);
+      ctx.font = '17px Arial'; ctx.fillStyle = '#5A665E';
+      ctx.fillText(Object.keys(fincas).map(function (k) { return fincas[k][1]; }).join(', ') + ' · ' + visitas.length + ' visita(s)', 24, 54);
+      /* leyenda */
+      var u = DATOS.umbrales || [5, 15, 30];
+      var ley = [['LIMPIO', '≤ ' + u[0] + ' %'], ['BAJA', u[0] + '–' + u[1] + ' %'], ['MEDIA', u[1] + '–' + u[2] + ' %'], ['ALTA', '> ' + u[2] + ' %']];
+      var lx = W - 250, ly = H - 160;
+      ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(lx - 14, ly - 34, 250, 160);
+      ctx.fillStyle = '#2F3A33'; ctx.font = 'bold 16px Arial'; ctx.fillText('Cobertura de maleza', lx, ly - 14);
+      ley.forEach(function (l, i) {
+        ctx.fillStyle = COLOR_CLASE[l[0]]; ctx.fillRect(lx, ly + i * 30, 26, 20);
+        ctx.fillStyle = '#2F3A33'; ctx.font = '15px Arial'; ctx.fillText(ROT_CLASE[l[0]] + '  ' + l[1], lx + 36, ly + i * 30 + 11);
+      });
+      /* norte y escala */
+      ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.beginPath(); ctx.arc(52, cabeza + 52, 30, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = '#2F3A33'; ctx.beginPath(); ctx.moveTo(52, cabeza + 28); ctx.lineTo(64, cabeza + 66); ctx.lineTo(52, cabeza + 58); ctx.lineTo(40, cabeza + 66); ctx.fill();
+      ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center'; ctx.fillText('N', 52, cabeza + 76);
+      var cy = (caja[1] + caja[3]) / 2, latC = (2 * Math.atan(Math.exp(cy / R_MERC)) - Math.PI / 2) * 180 / Math.PI;
+      var mPorPx = 1 / kx * Math.cos(latC * Math.PI / 180), objetivo = 220 * mPorPx;
+      var paso = [50, 100, 200, 250, 500, 1000, 2000, 5000].filter(function (p) { return p <= objetivo; }).pop() || 50;
+      var px = paso / mPorPx, sx = 24, sy = H - 30;
+      ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(sx - 10, sy - 30, px + 80, 46);
+      ctx.fillStyle = '#2F3A33'; ctx.fillRect(sx, sy - 6, px, 8); ctx.fillStyle = '#fff'; ctx.fillRect(sx + px / 2, sy - 4, px / 2 - 2, 4);
+      ctx.fillStyle = '#2F3A33'; ctx.font = '14px Arial'; ctx.textAlign = 'left';
+      ctx.fillText(paso >= 1000 ? (paso / 1000) + ' km' : paso + ' m', sx + px + 8, sy);
+      ctx.font = '11px Arial'; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText('Imagen: Esri, Maxar', W - 10, H - 8);
+      try { return cv.toDataURL('image/jpeg', 0.85); }
+      catch (e) { MODO_TILES = 'servidor'; throw new Error('la imagen satelital bloqueó el lienzo; intente otra vez'); }
+    });
+  });
+}
+
+/* ==========================================================================
+ *  ADMINISTRACIÓN
+ * ========================================================================== */
+
+function adminIniciar() {
+  prepararSoltar();
+  json(servidor('adminEstadoCorreo', TOKEN)).then(correoPintar).catch(function (e) { $('coEstado').innerHTML = '<div class="aviso error">' + h(e.message) + '</div>'; });
+  servidor('getResumenEventos', TOKEN).then(function (r) {
+    $('eResumen').innerHTML = '<div class="kpi"><b>' + r.CORTE + '</b><span>fechas de corte</span></div>' +
+      '<div class="kpi"><b>' + r.SIEMBRA + '</b><span>fechas de siembra</span></div><div class="kpi"><b>' + r.RENOVAR + '</b><span>lotes a renovar</span></div>' +
+      '<div class="kpi"><b>' + r.estados.SOCA + ' / ' + r.estados.PLANTIA + '</b><span>soca / plantía con programa</span></div>' +
+      (r.ultimo ? '<div class="kpi"><b style="font-size:16px">' + h(r.ultimo) + '</b><span>última carga</span></div>' : '');
+  }).catch(function () {});
+  servidor('getEstadoMaestro', TOKEN).then(function (e) {
+    $('gEstado').innerHTML = e.publicado
+      ? '<div class="kpi hecha"><b>' + e.fincas + '</b><span>fincas publicadas</span></div><div class="kpi"><b>' + (e.lotes || '—') + '</b><span>lotes</span></div>' +
+        '<div class="kpi"><b>' + e.kb + ' KB</b><span>en total</span></div>' + (e.fecha ? '<div class="kpi"><b style="font-size:16px">' + h(e.fecha) + '</b><span>' + h(e.usuario) + '</span></div>' : '')
+      : '<div class="kpi vencida"><b>Sin publicar</b><span>el mapa no puede dibujar todavía</span></div>';
+  }).catch(function (e) { $('gEstado').innerHTML = '<div class="aviso error">' + h(e.message) + '</div>'; });
+}
+
+var ROT_TIPO = { CORTE: 'Lotes cosechados (corte)', SIEMBRA: 'Siembra (plantía)', RENOVAR: 'Lotes a renovar' };
+var ROT_FECHA = { CORTE: 'fecha final de corte', SIEMBRA: 'fecha de siembra' };
+
+function textoResultado(r) {
+  return '<b>' + r.nuevos + '</b> nuevas, <b>' + r.actualizados + '</b> con fecha cambiada, ' + (r.sinCambio || 0) + ' ya estaban igual.' +
+    (r.nDesconocidos ? '<br>' + r.nDesconocidos + ' lotes no están en el catálogo: ' + h(r.desconocidos.join(', ')) : '') +
+    (r.nSinFecha ? '<br>' + r.nSinFecha + ' sin fecha: ' + h(r.sinFecha.join(', ')) : '') +
+    (r.nFuturas ? '<br>' + r.nFuturas + ' con fecha futura, no se cargaron: ' + h(r.futuras.join(', ')) : '');
+}
+
+/* ==========================================================================
+ *  CARGA DE ARCHIVOS
+ *  El archivo va al servidor, que lo abre y decide qué es y qué columnas usar
+ *  (lo mismo que hace con los que llegan al correo). Aquí sólo se enseña la
+ *  vista previa y, si hace falta, se corrige.
+ * ========================================================================== */
+var EXS = [];   // [{nombre, base64, an}]
+
+function archivoABase64(f) {
+  return new Promise(function (ok, mal) {
+    var r = new FileReader();
+    r.onload = function () { ok(String(r.result).split(',')[1] || ''); };
+    r.onerror = function () { mal(new Error('No se pudo leer ' + f.name)); };
+    r.readAsDataURL(f);
+  });
+}
+
+function excelElegidos(lista) {
+  var files = Array.prototype.slice.call(lista || []);
+  if (!files.length) return;
+  mostrar('eAviso');
+  (function sig(i) {
+    if (i >= files.length) return pintarExcels();
+    var f = files[i];
+    if (/\.xls$/i.test(f.name)) { mostrar('eAviso', 'error', h(f.name) + ' es un .xls del Excel viejo: guárdelo como .xlsx.'); return sig(i + 1); }
+    $('eExcel').innerHTML = '<div class="cargando">Leyendo ' + h(f.name) + '…</div>';
+    archivoABase64(f).then(function (b64) {
+      return json(servidor('adminLeerExcel', TOKEN, { nombre: f.name, base64: b64 }, {})).then(function (an) {
+        EXS = EXS.filter(function (x) { return x.nombre !== f.name; });
+        EXS.push({ nombre: f.name, base64: b64, an: an });
+      });
+    }).catch(function (e) { mostrar('eAviso', 'error', h(e.message)); })
+      .then(function () { sig(i + 1); });
+  })(0);
+}
+
+/** cambio: {tipo} o {hoja} o {colLote} o {colFecha} */
+function excelCorregir(i, cambio) {
+  var x = EXS[i], a = x.an, opc;
+  if (cambio.tipo) opc = { tipo: cambio.tipo };
+  else if (cambio.hoja != null) opc = { tipo: a.tipo, hoja: cambio.hoja };
+  else opc = { tipo: a.tipo, hoja: a.hoja, colLote: cambio.colLote != null ? cambio.colLote : a.colLote,
+               colFecha: cambio.colFecha != null ? cambio.colFecha : a.colFecha };
+  json(servidor('adminLeerExcel', TOKEN, { nombre: x.nombre, base64: x.base64 }, opc))
+    .then(function (an) { x.an = an; pintarExcels(); })
+    .catch(function (e) { mostrar('eAviso', 'error', h(e.message)); });
+}
+
+function pintarExcels() {
+  if (!EXS.length) return ($('eExcel').innerHTML = '');
+  var total = 0;
+  var html = EXS.map(function (x, i) {
+    var a = x.an, desc = a.filas.length - a.conocidos;
+    total += a.filas.length;
+    function sel(valor, campo, conNada) {
+      return '<select onchange="excelCorregir(' + i + ',{' + campo + ':+this.value})">' + (conNada ? '<option value="-1">(ninguna)</option>' : '') +
+        a.encabezados.map(function (t, c) { return '<option value="' + c + '"' + (c === valor ? ' selected' : '') + '>' + h(t) + '</option>'; }).join('') + '</select>';
+    }
+    var notas = [];
+    if (a.enCorte.length) notas.push(a.enCorte.length + ' aún en corte (sin fecha final), entran cuando el archivo la traiga: ' + h(a.enCorte.slice(0, 12).join(', ')) + (a.enCorte.length > 12 ? '…' : ''));
+    if (desc) notas.push(desc + ' no están en el catálogo del módulo: ' + h(a.desconocidos.slice(0, 12).join(', ')) + (desc > 12 ? '…' : ''));
+    if (a.sinFecha.length) notas.push(a.sinFecha.length + ' sin fecha: ' + h(a.sinFecha.slice(0, 12).join(', ')));
+    if (a.futuras.length) notas.push(a.futuras.length + ' con fecha futura (se omiten): ' + h(a.futuras.slice(0, 12).join(', ')));
+    if (a.otrasZafras) notas.push(a.otrasZafras + ' filas de otras zafras (se omiten)');
+    if (a.noRenovar) notas.push(a.noRenovar + ' filas que no dicen SI en renovación');
+    if (a.repetidos) notas.push(a.repetidos + ' lotes repetidos: queda la fecha más reciente');
+    return '<div class="panel" style="background:#FBFCFA;margin:10px 0">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h2 style="font-size:16px;word-break:break-all">' + h(x.nombre) + '</h2>' +
+      '<button class="btn sec chico" style="flex:none" onclick="EXS.splice(' + i + ',1);pintarExcels()">Quitar</button></div>' +
+      '<div class="fila">' +
+      '<div><label>Es un archivo de</label><select onchange="excelCorregir(' + i + ',{tipo:this.value})">' +
+        ['CORTE', 'SIEMBRA', 'RENOVAR'].map(function (t) { return '<option value="' + t + '"' + (t === a.tipo ? ' selected' : '') + '>' + ROT_TIPO[t] + '</option>'; }).join('') + '</select></div>' +
+      (a.hojas.length > 1 ? '<div><label>Hoja</label><select onchange="excelCorregir(' + i + ',{hoja:+this.value})">' +
+        a.hojas.map(function (n, k) { return '<option value="' + k + '"' + (k === a.hoja ? ' selected' : '') + '>' + h(n) + '</option>'; }).join('') + '</select></div>' : '') +
+      '<div><label>Lote</label>' + sel(a.colLote, 'colLote') + '</div>' +
+      (a.tipo !== 'RENOVAR' ? '<div><label>' + ROT_FECHA[a.tipo] + '</label>' + sel(a.colFecha, 'colFecha', true) + '</div>' : '') +
+      '</div>' +
+      '<p class="sub" style="margin:8px 0 4px">Hoja "' + h(a.hojas[a.hoja]) + '", encabezado en la fila ' + (a.enc + 1) + '.</p>' +
+      '<div class="kpis" style="margin:8px 0">' +
+        '<div class="kpi hecha"><b>' + a.filas.length + '</b><span>lotes a cargar</span></div>' +
+        '<div class="kpi' + (desc ? ' vencida' : '') + '"><b>' + a.conocidos + '</b><span>en el catálogo' + (desc ? ' · ' + desc + ' no' : '') + '</span></div>' +
+        (a.desde ? '<div class="kpi"><b style="font-size:17px">' + dm(a.desde) + (a.hasta !== a.desde ? ' al ' + dm(a.hasta) : '') + '</b><span>' + ROT_FECHA[a.tipo] + '</span></div>' : '') +
+      '</div>' +
+      (notas.length ? '<div class="aviso ojo" style="font-size:14px">' + notas.join('<br>') + '</div>' : '') +
+      (a.muestra.length ? '<div class="tabla-env"><table class="tabla"><tr><th>Lote</th><th>Finca</th><th>Zona</th>' + (a.tipo !== 'RENOVAR' ? '<th>Fecha</th>' : '') + '</tr>' +
+        a.muestra.map(function (m) {
+          return '<tr><td><b>' + h(m[0]) + '</b></td><td>' + (m[1] ? h(m[1]) : '<span style="color:var(--rojo)">no está en el catálogo</span>') + '</td><td>' + h(m[2]) + '</td>' +
+            (a.tipo !== 'RENOVAR' ? '<td>' + dmy(m[3]) + '</td>' : '') + '</tr>';
+        }).join('') + (a.filas.length > a.muestra.length ? '<tr><td colspan="4" class="sub">… y ' + (a.filas.length - a.muestra.length) + ' más</td></tr>' : '') + '</table></div>' : '') +
+      '</div>';
+  }).join('');
+  html += '<button class="btn ancho" id="eCargar" ' + (total ? '' : 'disabled') + ' onclick="excelCargarTodo()">Cargar ' +
+    (EXS.length > 1 ? EXS.length + ' archivos (' + total + ' lotes)' : total + ' lotes') + '</button>';
+  $('eExcel').innerHTML = html;
+}
+
+function excelCargarTodo() {
+  $('eCargar').disabled = true;
+  var salida = [];
+  (function sig(i) {
+    if (i >= EXS.length) {
+      var malos = salida.filter(function (x) { return x.error; });
+      mostrar('eAviso', malos.length ? 'error' : 'ok', salida.map(function (x) {
+        return '<b>' + h(x.nombre) + '</b>: ' + (x.error ? h(x.error) : textoResultado(x.r));
+      }).join('<br><br>'));
+      EXS = EXS.filter(function (x, k) { return salida[k] && salida[k].error; });
+      pintarExcels(); adminIniciar(); sincronizar(false);
+      return;
+    }
+    var x = EXS[i];
+    if (!x.an.filas.length) { salida.push({ nombre: x.nombre, error: 'no trae lotes para cargar' }); return sig(i + 1); }
+    mostrar('eAviso', 'info', 'Cargando ' + h(x.nombre) + '…');
+    servidor('adminCargarEventos', TOKEN, x.an.tipo, x.an.filas, x.nombre)
+      .then(function (r) { salida.push({ nombre: x.nombre, r: r }); }, function (e) { salida.push({ nombre: x.nombre, error: e.message }); })
+      .then(function () { sig(i + 1); });
+  })(0);
+}
+
+function prepararSoltar() {
+  var z = $('eSoltar'); if (!z || z.dataset.listo) return;
+  z.dataset.listo = '1';
+  ['dragenter', 'dragover'].forEach(function (ev) { z.addEventListener(ev, function (e) { e.preventDefault(); z.classList.add('encima'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { z.addEventListener(ev, function (e) { e.preventDefault(); z.classList.remove('encima'); }); });
+  z.addEventListener('drop', function (e) { excelElegidos(e.dataTransfer.files); });
+}
+
+/* ---------------------------------------------------------- desde el correo */
+var TIPOS_CORREO = ['CORTE', 'SIEMBRA', 'RENOVAR'];
+
+function correoPintar(e) {
+  TIPOS_CORREO.forEach(function (t) { $('co' + t + 'a').value = e.conf[t].asunto; $('co' + t + 'd').value = e.conf[t].de; });
+  $('coAuto').classList.toggle('on', !!e.automatico);
+  $('coEstado').innerHTML = '<div class="aviso ' + (e.error ? 'error' : e.automatico ? 'ok' : 'info') + '">' +
+    (e.automatico ? '✓ Revisión automática activa, cada ' + e.horas + ' horas' : 'La revisión automática está apagada') +
+    (e.cuenta ? ' · buzón de <b>' + h(e.cuenta) + '</b>' : '') +
+    (e.ultima ? ' · última revisión ' + h(e.ultima) : '') + (e.error ? '<br>' + h(e.error) : '') + '</div>';
+  $('coCargas').innerHTML = e.cargas.length ? '<div class="tabla-env"><table class="tabla"><tr><th>Fecha</th><th>Origen</th><th>Archivo</th><th>Tipo</th>' +
+    '<th class="num">Nuevas</th><th class="num">Cambiadas</th><th class="num">Iguales</th><th>Avisos</th></tr>' +
+    e.cargas.map(function (c) {
+      return '<tr><td>' + h(c.fecha) + '</td><td>' + h(c.origen) + '</td><td style="word-break:break-all">' + h(c.archivo) + '</td><td>' + h(c.tipo) + '</td>' +
+        '<td class="num">' + c.nuevos + '</td><td class="num">' + c.cambiados + '</td><td class="num">' + c.sinCambio + '</td><td>' + h(c.avisos) + '</td></tr>';
+    }).join('') + '</table></div>' : '<p class="sub">Todavía no hay cargas registradas.</p>';
+}
+
+function correoConf() {
+  var c = { automatico: $('coAuto').classList.contains('on') };
+  TIPOS_CORREO.forEach(function (t) { c[t] = { asunto: $('co' + t + 'a').value.trim(), de: $('co' + t + 'd').value.trim() }; });
+  return c;
+}
+
+function correoGuardar() {
+  mostrar('coAviso', 'info', 'Guardando…');
+  json(servidor('adminGuardarCorreo', TOKEN, correoConf())).then(function (e) { mostrar('coAviso', 'ok', 'Guardado.'); correoPintar(e); })
+    .catch(function (e) { mostrar('coAviso', 'error', h(e.message)); });
+}
+
+function correoRevisar() {
+  mostrar('coAviso', 'info', 'Guardando y revisando el correo… puede tardar un minuto.');
+  json(servidor('adminGuardarCorreo', TOKEN, correoConf()))
+    .then(function () { return json(servidor('adminRevisarCorreo', TOKEN)); })
+    .then(function (r) {
+      if (!r.ok) return mostrar('coAviso', 'error', h(r.mensaje));
+      mostrar('coAviso', 'ok', r.archivos.length ? r.archivos.map(function (x) {
+        return '<b>' + h(x.archivo) + '</b> (' + h(x.fecha) + '): ' + (x.error ? '<span style="color:var(--rojo)">' + h(x.error) + '</span>' : textoResultado(x.res));
+      }).join('<br><br>') : 'No hay correos nuevos con archivo que cargar.');
+      adminIniciar(); sincronizar(false);
+    })
+    .catch(function (e) { mostrar('coAviso', 'error', h(e.message)); });
+}
+
+/* ------------------------------------- maestro: lectura y empaquetado por finca */
+function leerSHP(buffer) {
+  var v = new DataView(buffer);
+  if (v.getInt32(0, false) !== 9994) throw new Error('El archivo .shp no es válido.');
+  var tipo = v.getInt32(32, true);
+  if (tipo !== 5 && tipo !== 15 && tipo !== 25) throw new Error('El .shp debe ser de polígonos; trae el tipo ' + tipo + '.');
+  var fin = v.getInt32(24, false) * 2, pos = 100, formas = [];
+  while (pos + 8 <= fin) {
+    var largo = v.getInt32(pos + 4, false) * 2, ini = pos + 8, tf = v.getInt32(ini, true);
+    if (tf === 0) { formas.push(null); pos = ini + largo; continue; }
+    var caja = [v.getFloat64(ini + 4, true), v.getFloat64(ini + 12, true), v.getFloat64(ini + 20, true), v.getFloat64(ini + 28, true)];
+    var nP = v.getInt32(ini + 36, true), nPt = v.getInt32(ini + 40, true), partes = [];
+    for (var i = 0; i < nP; i++) partes.push(v.getInt32(ini + 44 + i * 4, true));
+    var base = ini + 44 + nP * 4, anillos = [];
+    for (var p = 0; p < nP; p++) {
+      var d = partes[p], hasta = p + 1 < nP ? partes[p + 1] : nPt, a = new Float64Array((hasta - d) * 2);
+      for (var k = d, j = 0; k < hasta; k++) { a[j++] = v.getFloat64(base + k * 16, true); a[j++] = v.getFloat64(base + k * 16 + 8, true); }
+      anillos.push(a);
+    }
+    formas.push({ anillos: anillos, caja: caja });
+    pos = ini + largo;
+  }
+  return formas;
+}
+function leerDBF(buffer) {
+  var v = new DataView(buffer), b = new Uint8Array(buffer);
+  var n = v.getInt32(4, true), lc = v.getInt16(8, true), lr = v.getInt16(10, true), campos = [], pos = 32;
+  while (b[pos] !== 0x0d && pos < lc) {
+    var nom = ''; for (var i = 0; i < 11 && b[pos + i] !== 0; i++) nom += String.fromCharCode(b[pos + i]);
+    campos.push({ nombre: nom.trim(), tipo: String.fromCharCode(b[pos + 11]), largo: b[pos + 16] }); pos += 32;
+  }
+  var dec = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', { fatal: true }) : null;
+  function texto(d, l) {
+    var f = d + l; while (f > d && (b[f - 1] === 0 || b[f - 1] === 32)) f--;
+    if (f === d) return '';
+    if (dec) { try { return dec.decode(b.subarray(d, f)).trim(); } catch (e) {} }
+    var s = ''; for (var i = d; i < f; i++) s += String.fromCharCode(b[i]); return s.trim();
+  }
+  var filas = [];
+  for (var r = 0; r < n; r++) {
+    var ini = lc + r * lr;
+    if (b[ini] === 0x2a) { filas.push(null); continue; }
+    var o = ini + 1, fila = {};
+    campos.forEach(function (c) {
+      var cr = texto(o, c.largo);
+      fila[c.nombre] = (c.tipo === 'N' || c.tipo === 'F') ? (isNaN(parseFloat(cr)) ? null : parseFloat(cr)) : cr;
+      o += c.largo;
+    });
+    filas.push(fila);
+  }
+  return { campos: campos, filas: filas };
+}
+function leerGeoJSON(texto) {
+  var raiz = JSON.parse(texto), rasgos = raiz.type === 'FeatureCollection' ? raiz.features : raiz.type === 'Feature' ? [raiz] : [];
+  var formas = [], atributos = [], llaves = {}, geo = true;
+  rasgos.forEach(function (f) {
+    var g = f && f.geometry; if (!g) return;
+    var partes = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : null;
+    if (!partes) return;
+    var anillos = [], caja = [Infinity, Infinity, -Infinity, -Infinity];
+    partes.forEach(function (pol) { pol.forEach(function (an) {
+      var a = new Float64Array(an.length * 2);
+      an.forEach(function (pt, i) { a[i * 2] = +pt[0]; a[i * 2 + 1] = +pt[1];
+        caja[0] = Math.min(caja[0], pt[0]); caja[1] = Math.min(caja[1], pt[1]); caja[2] = Math.max(caja[2], pt[0]); caja[3] = Math.max(caja[3], pt[1]); });
+      anillos.push(a);
+    }); });
+    if (Math.abs(caja[2]) > 180) geo = false;
+    formas.push({ anillos: anillos, caja: caja });
+    var pr = f.properties || {}; atributos.push(pr); Object.keys(pr).forEach(function (k) { llaves[k] = 1; });
+  });
+  if (geo) formas.forEach(function (f) {
+    var caja = [Infinity, Infinity, -Infinity, -Infinity];
+    f.anillos = f.anillos.map(function (a) {
+      var o = new Float64Array(a.length);
+      for (var i = 0; i < a.length; i += 2) { var u = geoAUtm(a[i], a[i + 1], 15); o[i] = u[0]; o[i + 1] = u[1];
+        caja[0] = Math.min(caja[0], u[0]); caja[1] = Math.min(caja[1], u[1]); caja[2] = Math.max(caja[2], u[0]); caja[3] = Math.max(caja[3], u[1]); }
+      return o;
+    });
+    f.caja = caja;
+  });
+  return { formas: formas, atributos: atributos, campos: Object.keys(llaves).map(function (k) { return { nombre: k, tipo: 'C' }; }) };
+}
+function leerZip(buffer, conRuta) {
+  var v = new DataView(buffer), n = buffer.byteLength, eocd = -1;
+  for (var p = n - 22; p >= Math.max(0, n - 65557); p--) if (v.getUint32(p, true) === 0x06054b50) { eocd = p; break; }
+  if (eocd < 0) return Promise.reject(new Error('No parece un .zip válido.'));
+  var nE = v.getUint16(eocd + 10, true), pos = v.getUint32(eocd + 16, true), tareas = [];
+  for (var i = 0; i < nE; i++) {
+    if (v.getUint32(pos, true) !== 0x02014b50) break;
+    var met = v.getUint16(pos + 10, true), cs = v.getUint32(pos + 20, true), ln = v.getUint16(pos + 28, true),
+        le = v.getUint16(pos + 30, true), lco = v.getUint16(pos + 32, true), off = v.getUint32(pos + 42, true), nom = '';
+    for (var c = 0; c < ln; c++) nom += String.fromCharCode(v.getUint8(pos + 46 + c));
+    pos += 46 + ln + le + lco;
+    var base = nom.split('/').pop(); if (!base || base.charAt(0) === '.' || nom.indexOf('__MACOSX') > -1) continue;
+    var datos = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), trozo = buffer.slice(datos, datos + cs);
+    if (conRuta) base = nom;
+    (function (base, met, trozo) {
+      if (met === 0) tareas.push(Promise.resolve([base, trozo]));
+      else if (met === 8 && typeof DecompressionStream === 'function')
+        tareas.push(new Response(new Blob([trozo]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(function (b) { return [base, b]; }));
+    })(base, met, trozo);
+  }
+  return Promise.all(tareas).then(function (l) { var o = {}; l.forEach(function (x) { o[x[0].toLowerCase()] = x[1]; }); return o; });
+}
+
+var CANDIDATOS = {
+  lote: ['NOLOTE', 'LOTE', 'NUMLOTE', 'CODLOTE', 'NROLOTE', 'IDLOTE'],
+  finca: ['DESCFINCA', 'FINCA', 'NOMFINCA', 'NOMBREFINCA', 'HACIENDA'],
+  zona: ['ZONA', 'NOZONA', 'NUMZONA'],
+  desc: ['DESCLOTE', 'DESCRIPCION', 'NOMBRELOTE', 'NOMLOTE'],
+  variedad: ['VARIEDAD', 'VAR'],
+  area: ['AREA2425', 'AREAHA', 'AREA', 'HECTAREAS', 'HA']
+};
+function normCampo(s) { return norm(s).replace(/[^A-Z0-9]/g, ''); }
+function detectarCampos(campos) {
+  var porNorm = {}; campos.forEach(function (c) { porNorm[normCampo(c.nombre)] = c.nombre; });
+  var e = {};
+  Object.keys(CANDIDATOS).forEach(function (k) {
+    for (var i = 0; i < CANDIDATOS[k].length; i++) if (porNorm[CANDIDATOS[k][i]]) { e[k] = porNorm[CANDIDATOS[k][i]]; return; }
+    for (var j = 0; j < CANDIDATOS[k].length; j++) for (var n in porNorm) if (n.indexOf(CANDIDATOS[k][j]) > -1) { e[k] = porNorm[n]; return; }
+  });
+  return e;
+}
+
+function distSeg(px, py, ax, ay, bx, by) {
+  var dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+  if (!L) return Math.hypot(px - ax, py - ay);
+  var t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L));
+  return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+}
+function simplificar(an, tol) {
+  var n = an.length / 2; if (n < 4) return an;
+  var g = new Uint8Array(n); g[0] = g[n - 1] = 1; var pila = [[0, n - 1]];
+  while (pila.length) {
+    var p = pila.pop(), i0 = p[0], i1 = p[1]; if (i1 - i0 < 2) continue;
+    var peor = -1, idx = -1;
+    for (var i = i0 + 1; i < i1; i++) { var d = distSeg(an[i * 2], an[i * 2 + 1], an[i0 * 2], an[i0 * 2 + 1], an[i1 * 2], an[i1 * 2 + 1]); if (d > peor) { peor = d; idx = i; } }
+    if (peor > tol) { g[idx] = 1; pila.push([i0, idx], [idx, i1]); }
+  }
+  var o = []; for (var k = 0; k < n; k++) if (g[k]) o.push(an[k * 2], an[k * 2 + 1]);
+  return Float64Array.from(o);
+}
+
+/** Une piezas del mismo lote y parte por finca. Igual formato que el módulo de aguilón. */
+function empaquetarFincas(formas, atributos, c) {
+  var grupos = {}, orden = [];
+  formas.forEach(function (f, i) {
+    if (!f) return;
+    var at = atributos[i] || {}, finca = String(at[c.finca] || '').trim(), lote = String(at[c.lote] || '').trim();
+    if (!finca || !lote) return;
+    var k = finca + '\u0000' + lote;
+    if (!grupos[k]) { grupos[k] = { finca: finca, at: at, anillos: [], caja: [Infinity, Infinity, -Infinity, -Infinity] }; orden.push(k); }
+    var G = grupos[k];
+    f.anillos.forEach(function (a) { G.anillos.push(a); });
+    G.caja = [Math.min(G.caja[0], f.caja[0]), Math.min(G.caja[1], f.caja[1]), Math.max(G.caja[2], f.caja[2]), Math.max(G.caja[3], f.caja[3])];
+  });
+  var porFinca = {};
+  orden.forEach(function (k) { var G = grupos[k]; (porFinca[G.finca] || (porFinca[G.finca] = [])).push(G); });
+  var salida = {};
+  Object.keys(porFinca).forEach(function (finca) {
+    var L = porFinca[finca], ox = Infinity, oy = Infinity;
+    L.forEach(function (G) { ox = Math.min(ox, G.caja[0]); oy = Math.min(oy, G.caja[1]); });
+    ox = Math.floor(ox); oy = Math.floor(oy);
+    var lotes = L.map(function (G) {
+      var area = Math.abs(G.anillos.reduce(function (s, a) { return s + areaAnillo(a); }, 0));
+      var tol = Math.max(0.3, Math.min(1.5, Math.sqrt(area) / 300));
+      var an = G.anillos.filter(function (a) { return Math.abs(areaAnillo(a)) >= 50; })
+        .map(function (a) { return area < 2500 ? a : simplificar(a, tol); }).filter(function (a) { return a.length >= 8; });
+      if (!an.length) return null;
+      return { l: String(G.at[c.lote]).trim(), d: c.desc ? String(G.at[c.desc] || '').trim() : '', v: c.variedad ? String(G.at[c.variedad] || '').trim() : '',
+               a: Math.round(area / 10000 * 10000) / 10000,
+               g: an.map(function (a) { var e = new Array(a.length); for (var q = 0; q < a.length; q += 2) { e[q] = Math.round((a[q] - ox) * 10); e[q + 1] = Math.round((a[q + 1] - oy) * 10); } return e; }) };
+    }).filter(Boolean);
+    if (!lotes.length) return;
+    salida[finca] = { finca: finca, zona: c.zona ? String(L[0].at[c.zona] || '').trim() : '', o: [ox, oy], utm: 15, lotes: lotes };
+  });
+  return salida;
+}
+
+var MAESTRO = null, DEL_CAT = '__catalogo';
+
+function maestroArchivos() {
+  var files = Array.prototype.slice.call($('gArchivos').files || []);
+  MAESTRO = null; $('gBoton').disabled = true; $('gMapeo').classList.add('oculto');
+  if (!files.length) return;
+  mostrar('gAviso', 'info', 'Leyendo el archivo…');
+  function porExt(e) { return files.filter(function (f) { return f.name.toLowerCase().slice(-e.length) === e; })[0]; }
+  function buf(f) { return f.arrayBuffer(); }
+  var p;
+  var gj = porExt('.geojson') || porExt('.json'), zip = porExt('.zip'), shp = porExt('.shp'), dbf = porExt('.dbf');
+  if (gj) p = gj.text().then(leerGeoJSON);
+  else if (zip) p = buf(zip).then(leerZip).then(function (o) {
+    var s = Object.keys(o).filter(function (k) { return /\.shp$/.test(k); })[0];
+    if (!s) throw new Error('El .zip no trae .shp');
+    var d = s.replace(/\.shp$/, '.dbf'); if (!o[d]) throw new Error('El .zip no trae el .dbf de ' + s);
+    return { s: o[s], d: o[d] };
+  }).then(function (x) { return armarShp(x.s, x.d); });
+  else if (shp && dbf) p = Promise.all([buf(shp), buf(dbf)]).then(function (b) { return armarShp(b[0], b[1]); });
+  else return mostrar('gAviso', 'error', 'Escoja el .shp y el .dbf a la vez, un .zip con ellos, o un GeoJSON.');
+  p.then(function (M) {
+    MAESTRO = M; MAESTRO.nombre = files[0].name;
+    MAESTRO.eleccion = detectarCampos(M.campos);
+    if (!MAESTRO.eleccion.finca) MAESTRO.eleccion.finca = DEL_CAT;
+    if (!MAESTRO.eleccion.zona) MAESTRO.eleccion.zona = DEL_CAT;
+    pintarMapeo(); mostrar('gAviso');
+  }).catch(function (e) { mostrar('gAviso', 'error', 'No se pudo leer el maestro: ' + h(e.message)); });
+}
+function armarShp(bs, bd_) {
+  var f = leerSHP(bs), t = leerDBF(bd_);
+  if (f.length !== t.filas.length) throw new Error('El .shp trae ' + f.length + ' geometrías y el .dbf ' + t.filas.length + ' registros.');
+  var esGeo = f.some(function (x) { return x && Math.abs(x.caja[0]) <= 180 && Math.abs(x.caja[2]) <= 180; });
+  if (esGeo) f.forEach(function (x) {
+    if (!x) return; var caja = [Infinity, Infinity, -Infinity, -Infinity];
+    x.anillos = x.anillos.map(function (a) { var o = new Float64Array(a.length);
+      for (var i = 0; i < a.length; i += 2) { var u = geoAUtm(a[i], a[i + 1], 15); o[i] = u[0]; o[i + 1] = u[1];
+        caja[0] = Math.min(caja[0], u[0]); caja[1] = Math.min(caja[1], u[1]); caja[2] = Math.max(caja[2], u[0]); caja[3] = Math.max(caja[3], u[1]); }
+      return o; });
+    x.caja = caja;
+  });
+  return { formas: f, atributos: t.filas, campos: t.campos };
+}
+function pintarMapeo() {
+  var rot = { lote: 'Número de lote *', finca: 'Finca *', zona: 'Zona', desc: 'Descripción', variedad: 'Variedad' };
+  var nombres = MAESTRO.campos.map(function (c) { return c.nombre; });
+  $('gTabla').innerHTML = '<tr><th>Dato</th><th>Columna del archivo</th><th>Muestra</th></tr>' + Object.keys(rot).map(function (k) {
+    var cat = (k === 'finca' || k === 'zona') ? '<option value="' + DEL_CAT + '"' + (MAESTRO.eleccion[k] === DEL_CAT ? ' selected' : '') + '>(del catálogo, por el lote)</option>' : '';
+    return '<tr><td>' + rot[k] + '</td><td><select onchange="MAESTRO.eleccion.' + k + '=this.value;pintarMapeo()"><option value="">(ninguna)</option>' + cat +
+      nombres.map(function (n) { return '<option' + (MAESTRO.eleccion[k] === n ? ' selected' : '') + '>' + h(n) + '</option>'; }).join('') + '</select></td><td>' + muestraCol(MAESTRO.eleccion[k]) + '</td></tr>';
+  }).join('');
+  $('gMapeo').classList.remove('oculto');
+  var e = MAESTRO.eleccion, ok = !!e.lote && !!e.finca;
+  var hall = 0, tot = 0;
+  if (e.lote) MAESTRO.atributos.forEach(function (a) { if (!a) return; tot++; if (LOTE_INFO[normLote(a[e.lote])]) hall++; });
+  $('gBoton').disabled = !ok;
+  mostrar('gAviso', ok ? (tot && hall / tot < 0.8 ? 'ojo' : 'ok') : 'error', ok
+    ? MAESTRO.formas.length + ' registros · ' + Math.round(tot ? hall / tot * 100 : 0) + '% de los lotes están en el catálogo del módulo.'
+    : 'Escoja la columna del número de lote y la de la finca.');
+}
+function muestraCol(col) {
+  if (!col) return '';
+  if (col === DEL_CAT) return '<i>se busca en Catalogo con el número de lote</i>';
+  var v = {}, o = [];
+  MAESTRO.atributos.slice(0, 300).forEach(function (a) { var x = a ? String(a[col] == null ? '' : a[col]).trim() : ''; if (x && !v[x] && o.length < 3) { v[x] = 1; o.push(x); } });
+  return h(o.join(' · '));
+}
+function maestroPublicar() {
+  if (!MAESTRO) return;
+  var c = {}; Object.keys(MAESTRO.eleccion).forEach(function (k) { c[k] = MAESTRO.eleccion[k]; });
+  /* La geometría se busca después con la finca y la zona del CATÁLOGO, así
+     que cuando el lote está en el catálogo mandan esos nombres. La columna
+     del archivo sólo sirve para los lotes que el catálogo no conoce. */
+  MAESTRO.atributos.forEach(function (a) {
+    if (!a) return; var d = LOTE_INFO[normLote(a[c.lote])];
+    a.__finca = d ? d.finca : (c.finca && c.finca !== DEL_CAT ? String(a[c.finca] || '').trim() : '');
+    a.__zona = d ? d.zona : (c.zona && c.zona !== DEL_CAT ? String(a[c.zona] || '').trim() : '');
+  });
+  c.finca = '__finca'; c.zona = '__zona';
+  $('gBoton').disabled = true;
+  mostrar('gAviso', 'info', 'Partiendo por finca…');
+  setTimeout(function () {
+    var paq = empaquetarFincas(MAESTRO.formas, MAESTRO.atributos, c), fincas = Object.keys(paq).sort();
+    if (!fincas.length) { $('gBoton').disabled = false; return mostrar('gAviso', 'error', 'No salió ninguna finca con esas columnas.'); }
+    var nL = 0; fincas.forEach(function (f) { nL += paq[f].lotes.length; });
+    var ok = 0, kb = 0, fallos = [];
+    (function sig(i) {
+      if (i >= fincas.length) {
+        servidor('adminSellarMaestro', TOKEN, { fincas: ok, lotes: nL, registros: MAESTRO.formas.length, archivo: MAESTRO.nombre }).catch(function () {}).then(adminIniciar);
+        GEOM = {}; bd('geom', 'readwrite', function (a) { return a.clear(); }).catch(function () {});
+        $('gBoton').disabled = false;
+        return mostrar('gAviso', fallos.length ? 'ojo' : 'ok', 'Listo: ' + ok + ' fincas, ' + nL + ' lotes, ' + Math.round(kb) + ' KB.' + (fallos.length ? ' Fallaron: ' + h(fallos.join(', ')) : ''));
+      }
+      var p = paq[fincas[i]];
+      mostrar('gAviso', 'info', 'Subiendo ' + (i + 1) + ' de ' + fincas.length + ': ' + h(fincas[i]));
+      servidor('adminGuardarGeometria', TOKEN, p.zona, fincas[i], JSON.stringify(p))
+        .then(function (r) { ok++; kb += r.kb || 0; }, function () { fallos.push(fincas[i]); })
+        .then(function () { sig(i + 1); });
+    })(0);
+  }, 60);
+}
+
+/* --------------------------------------------------------------- arranque */
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else setTimeout(arrancar, 0);
+</script>
+</body>
+</html>

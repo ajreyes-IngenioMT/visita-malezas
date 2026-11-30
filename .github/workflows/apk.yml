@@ -1,0 +1,65 @@
+name: App Android (APK)
+
+# Compila la envoltura de Android y la publica en Releases. Corre cuando cambia
+# algo en android/ o a mano (Actions → App Android (APK) → Run workflow).
+# La app web no necesita esto: con publicar index.html basta, el APK la carga.
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Está la llave de firma?
+        id: llave
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::Faltan los secrets de la firma (KEYSTORE_B64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Vea el README. No se publica APK."
+            echo "hay=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/firma.jks"
+            echo "hay=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.llave.outputs.hay == 'si'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.llave.outputs.hay == 'si'
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Compilar
+        if: steps.llave.outputs.hay == 'si'
+        working-directory: android
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/firma.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.${{ github.run_number }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Publicar en Releases
+        if: steps.llave.outputs.hay == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk visitas-malezas.apk
+          gh release create "v1.${{ github.run_number }}" visitas-malezas.apk \
+            --title "Visitas de Malezas 1.${{ github.run_number }}" \
+            --notes "App de Android del módulo de Visitas de Malezas. Descargue visitas-malezas.apk e instálelo (permita instalar desde esta fuente). Se actualiza encima de la versión anterior."
