@@ -622,7 +622,7 @@
 
 /* Versión visible. En prueba: "Beta 0.x". Al quedar oficial: 1.0, 1.1, 1.2…
    (suba también VERSION en sw.js para que los teléfonos la tomen) */
-var VERSION_WEB = 'Beta 0.8';
+var VERSION_WEB = 'Beta 0.9';
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -631,9 +631,10 @@ var API_URL = (typeof window !== 'undefined' && window.API_URL_CONFIG) || '';
 /* La aplicación de Android (APK) se publica en los releases del repositorio. */
 var REPO_APP = 'ajreyes-IngenioMT/visita-malezas';
 var BAJAR_APK = 'https://github.com/' + REPO_APP + '/releases/latest/download/visitas-malezas.apk';
-var EN_APK = /VisitasMalezas\//.test(navigator.userAgent);
-var VERSION_APK = (navigator.userAgent.match(/VisitasMalezas\/([^\s]+)/) || [])[1] || '';
-var EN_ANDROID = /Android/i.test(navigator.userAgent);
+var UA = String(navigator.userAgent || '');
+var EN_APK = /VisitasMalezas\//.test(UA);
+var VERSION_APK = (UA.match(/VisitasMalezas\/([^\s]+)/) || [])[1] || '';
+var EN_ANDROID = /Android/i.test(UA);
 
 var EN_APPS_SCRIPT = (typeof google !== 'undefined' && google.script && typeof google.script.run !== 'undefined');
 var ESPERA_SERVIDOR = 120000;
@@ -1137,7 +1138,7 @@ function calcularAgenda() {
   var srv = (PROG && PROG.hechas) || {}, loc = hechasLocales();
   ((PROG && PROG.lotes) || []).forEach(function (r) {
     var it = { zona: String(r[0]), finca: r[1], lote: r[2], desc: r[3], variedad: r[4], area: r[5],
-               cultivo: r[6], base: r[7], sup: r[8], visitas: [], actual: null };
+               cultivo: r[6], base: r[7], sup: r[8], renovarProg: r[9] || '', visitas: [], actual: null };
     var k = normLote(it.lote);
     if (it.cultivo === 'RENOVAR' || !it.base) { it.estado = 'RENOVAR'; out.push(it); return; }
     it.dias = difDias(it.base, hoy);
@@ -1303,7 +1304,7 @@ function quienHizo(hecha, asignado) {
 
 function tarjetaLote(it) {
   var hoy = hoyISO(), a = it.actual, linea = '';
-  if (it.estado === 'RENOVAR') linea = 'Lote a renovar: las visitas empiezan cuando se cargue la fecha de siembra.';
+  if (it.estado === 'RENOVAR') linea = 'Lote a renovar' + (it.renovarProg ? ' (programado ' + dmy(it.renovarProg) + ')' : '') + ': las visitas empiezan cuando se cargue la fecha de siembra.';
   else if (a) {
     var cuando = a.estado === 'PROXIMA' ? 'abre en ' + difDias(hoy, a.ini) + ' día(s)'
       : a.estado === 'EN_VENTANA' ? 'quedan ' + difDias(hoy, a.fin) + ' día(s)'
@@ -1323,7 +1324,7 @@ function tarjetaLote(it) {
     '<span class="estado ' + (local ? 'LOCAL' : it.estado) + '">' + (local ? 'Sin subir' : ROT_ESTADO[it.estado] || it.estado) + '</span></div>' +
     '<div class="dato">' + linea + '</div>' +
     (it.dias != null ? '<div class="dato">' + h(it.cultivo === 'PLANTIA' ? 'Plantía' : 'Soca') + ' · ' + it.dias + (it.cultivo === 'PLANTIA' ? ' dds' : ' ddc') +
-      ' · ' + num(it.area, 2) + ' ha · ' + h(it.variedad || '') + '</div>' : '') +
+      ' · ' + num(it.area, 2) + ' ha · ' + h(it.variedad || '') + (it.renovarProg ? ' · <b>renovación ' + dmy(it.renovarProg) + '</b>' : '') + '</div>' : '') +
     (it.sup ? '<div class="dato" style="font-size:13px">Supervisor: ' + h(it.sup) + '</div>' : '') +
     (tira ? '<div class="tira">' + tira + '</div>' : '') +
     (SES.captura && it.estado !== 'RENOVAR' ? '<div class="acc"><button class="btn chico" onclick="abrirCaptura(\'' + h(it.lote) + '\')">Visitar</button>' +
@@ -2447,7 +2448,7 @@ function adminIniciar() {
 }
 
 var ROT_TIPO = { CORTE: 'Lotes cosechados (corte)', SIEMBRA: 'Siembra (plantía)', RENOVAR: 'Lotes a renovar' };
-var ROT_FECHA = { CORTE: 'fecha final de corte', SIEMBRA: 'fecha de siembra' };
+var ROT_FECHA = { CORTE: 'fecha final de corte', SIEMBRA: 'fecha de siembra', RENOVAR: 'fecha programada (opcional)' };
 
 function textoResultado(r) {
   return '<b>' + r.nuevos + '</b> nuevas, <b>' + r.actualizados + '</b> con fecha cambiada, ' + (r.sinCambio || 0) + ' ya estaban igual.' +
@@ -2531,7 +2532,7 @@ function pintarExcels() {
       (a.hojas.length > 1 ? '<div><label>Hoja</label><select onchange="excelCorregir(' + i + ',{hoja:+this.value})">' +
         a.hojas.map(function (n, k) { return '<option value="' + k + '"' + (k === a.hoja ? ' selected' : '') + '>' + h(n) + '</option>'; }).join('') + '</select></div>' : '') +
       '<div><label>Lote</label>' + sel(a.colLote, 'colLote') + '</div>' +
-      (a.tipo !== 'RENOVAR' ? '<div><label>' + ROT_FECHA[a.tipo] + '</label>' + sel(a.colFecha, 'colFecha', true) + '</div>' : '') +
+      '<div><label>' + ROT_FECHA[a.tipo] + '</label>' + sel(a.colFecha, 'colFecha', true) + '</div>' +
       '</div>' +
       '<p class="sub" style="margin:8px 0 4px">Hoja "' + h(a.hojas[a.hoja]) + '", encabezado en la fila ' + (a.enc + 1) + '.</p>' +
       '<div class="kpis" style="margin:8px 0">' +
@@ -2540,10 +2541,10 @@ function pintarExcels() {
         (a.desde ? '<div class="kpi"><b style="font-size:17px">' + dm(a.desde) + (a.hasta !== a.desde ? ' al ' + dm(a.hasta) : '') + '</b><span>' + ROT_FECHA[a.tipo] + '</span></div>' : '') +
       '</div>' +
       (notas.length ? '<div class="aviso ojo" style="font-size:14px">' + notas.join('<br>') + '</div>' : '') +
-      (a.muestra.length ? '<div class="tabla-env"><table class="tabla"><tr><th>Lote</th><th>Finca</th><th>Zona</th>' + (a.tipo !== 'RENOVAR' ? '<th>Fecha</th>' : '') + '</tr>' +
+      (a.muestra.length ? '<div class="tabla-env"><table class="tabla"><tr><th>Lote</th><th>Finca</th><th>Zona</th>' + '<th>' + (a.tipo === 'RENOVAR' ? 'Programado' : 'Fecha') + '</th>' + '</tr>' +
         a.muestra.map(function (m) {
           return '<tr><td><b>' + h(m[0]) + '</b></td><td>' + (m[1] ? h(m[1]) : '<span style="color:var(--rojo)">no está en el catálogo</span>') + '</td><td>' + h(m[2]) + '</td>' +
-            (a.tipo !== 'RENOVAR' ? '<td>' + dmy(m[3]) + '</td>' : '') + '</tr>';
+            '<td>' + (m[3] ? dmy(m[3]) : '—') + '</td>' + '</tr>';
         }).join('') + (a.filas.length > a.muestra.length ? '<tr><td colspan="4" class="sub">… y ' + (a.filas.length - a.muestra.length) + ' más</td></tr>' : '') + '</table></div>' : '') +
       '</div>';
   }).join('');
