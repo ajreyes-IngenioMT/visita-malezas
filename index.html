@@ -316,6 +316,17 @@
   .m-btn.on{color:#1A73E8}
   .m-btn.rumbo{background:#1A73E8;color:#fff}
   #mAguja{transition:transform .15s linear}
+  .capas-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+  .capas-barra .seg{display:flex;background:var(--linea2);border-radius:10px;padding:3px;gap:3px}
+  .capas-barra .seg button{border:0;background:none;border-radius:8px;padding:7px 14px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--texto2)}
+  .capas-barra .seg button.on{background:#fff;color:var(--verde-osc);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .capas-barra select{width:auto;flex:0 1 230px;min-width:150px;padding:8px 10px;font-size:14px;font-weight:700}
+  .capas-barra select.on{border-color:var(--verde);color:var(--verde-osc);background-color:var(--verde-tenue)}
+  .capas-barra .chip-t{border:1.5px solid var(--linea);background:#fff;border-radius:18px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--texto2)}
+  .capas-barra .chip-t.on{border-color:#7B1FA2;color:#7B1FA2;background:#F5ECFA}
+  .capas-barra .tri{display:inline-block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #7B1FA2;margin-right:6px}
+  .capas-barra .nota{flex-basis:100%;font-size:12px;color:var(--tenue)}
+  @media (max-width:760px){ .capas-barra select{flex:1 1 150px} .capas-barra .nota{display:none} }
   .m-capas{position:absolute;top:10px;right:66px;z-index:950;width:300px;max-width:calc(100% - 80px);max-height:calc(100% - 20px);overflow:auto;
     background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:14px}
   .m-capas h4{margin:0 0 6px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--tenue)}
@@ -517,15 +528,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:18px;height:18px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
           <span class="solo-ancho">Guardar sin señal</span></button>
       </div>
+      <div class="capas-barra" id="mCapasBarra"></div>
       <div id="mAvisoMapa"></div>
       <div class="mapa-caja">
         <div id="mapaL"></div>
         <div class="m-donde oculto" id="mDonde"></div>
-        <div class="m-pila arriba">
-          <button class="m-btn" id="mBtnCapas" onclick="alternarCapas()" title="Capas y leyenda">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".5"/></svg></button>
-        </div>
-        <div class="m-capas oculto" id="mCapas"></div>
         <div class="m-pila abajo">
           <button class="m-btn oculto" id="mBrujula" onclick="norteArriba()" title="Norte arriba">
             <svg viewBox="0 0 24 24" id="mAguja"><path d="M12 2l4 10h-8z" fill="#D32F2F"/><path d="M12 22l-4-10h8z" fill="#9AA3A0"/></svg></button>
@@ -747,7 +754,7 @@
 
 /* Versión visible. En prueba: "Beta 0.x". Al quedar oficial: 1.0, 1.1, 1.2…
    (suba también VERSION en sw.js para que los teléfonos la tomen) */
-var VERSION_WEB = 'Beta 0.14';
+var VERSION_WEB = 'Beta 0.14.1';
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -2791,12 +2798,13 @@ function mapaIniciar() {
         { maxZoom: 19, maxNativeZoom: 18, attribution: 'Esri, Maxar' }).addTo(LMAPA);
       LMAPA.setView([14.1, -91.2], 11);
       LMAPA.on('zoomend', function () { $('mapaL').classList.toggle('sin-etq', LMAPA.getZoom() < 14); });
-      LMAPA.createPane('indice'); LMAPA.getPane('indice').style.zIndex = 350;
+      /* con el mapa que gira, las capas van dentro de rotatePane; si no, la imagen del índice queda tapada por el satelital */
+      LMAPA.createPane('indice', LMAPA._rotatePane || undefined); LMAPA.getPane('indice').style.zIndex = 350;
       LMAPA.on('moveend', function () { indicesEnMapa(false); });
       if (!MAPA_FOCO) $('mFinca').value = '*';
     }
     setTimeout(function () { LMAPA.invalidateSize(); }, 50);
-    pintarCapturasAbiertas();
+    pintarCapturasAbiertas(); pintarCapas();
     yoIniciar();
     mapaCargarFinca();
   }).catch(function (e) { mostrar('mAvisoMapa', 'error', h(e.message)); });
@@ -2902,11 +2910,24 @@ function pintarLeyendaMapa() {
   $('mLeyenda').innerHTML = INDICE_MODO !== 'no' ? leyendaIndice() :
     '<div class="fila-l">' + claves.map(function (k) { return '<span><i style="background:' + k[0] + '"></i>' + h(k[1]) + '</span>'; }).join('') +
     '<span><i style="background:#FFD400"></i>Elegido</span></div>';
-  if (!$('mCapas').classList.contains('oculto')) pintarCapas();
+  pintarCapas();
 }
-function alternarCapas() { $('mCapas').classList.toggle('oculto'); pintarCapas(); }
+function alternarCapas() { pintarCapas(); }
+/* barra de capas sobre el mapa: colorear por, índice (desplegable) y puntos a revisar */
 function pintarCapas() {
-  var e = $('mCapas'); if (e.classList.contains('oculto')) return;
+  var e = $('mCapasBarra'); if (!e) return;
+  var opc = [['no', 'Índice: apagado'], ['auto', 'Según la visita'], ['DIF', 'Diferencia con el lote'], ['NDVI', 'NDVI · vigor'], ['MSAVI', 'MSAVI · poca cobertura'],
+             ['NDRE', 'NDRE · borde rojo'], ['LCI', 'LCI · clorofila'], ['NDWI', 'NDWI · humedad']];
+  var esc = escenaVisible();
+  e.innerHTML = '<div class="seg">' +
+      '<button class="' + (MAPA_COLOR === 'programa' ? 'on' : '') + '" onclick="MAPA_COLOR=\'programa\';mapaRepintar(true);pintarCapas()">Programa</button>' +
+      '<button class="' + (MAPA_COLOR === 'control' ? 'on' : '') + '" onclick="MAPA_COLOR=\'control\';mapaRepintar(true);pintarCapas()">Control</button></div>' +
+    '<select class="' + (INDICE_MODO !== 'no' ? 'on' : '') + '" onchange="ponerIndice(this.value)" title="Índice satelital (Sentinel-2)">' +
+      opc.map(function (o) { return '<option value="' + o[0] + '"' + (INDICE_MODO === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+    (INDICE_MODO !== 'no' ? '<button class="chip-t ' + (IDX_VER_PUNTOS ? 'on' : '') + '" onclick="ponerVerPuntos(' + !IDX_VER_PUNTOS + ')">' +
+      '<span class="tri"></span>Puntos a revisar</button>' : '') +
+    (INDICE_MODO !== 'no' ? '<span class="nota">' + h(INFO_INDICE[INDICE_MODO] || '') + (esc ? ' Imagen al ' + dmy(esc) + '.' : '') + '</span>' : '');
+  return;
   var opc = [['no', 'Apagado'], ['auto', 'Según la visita (recomendado)'], ['DIF', 'Diferencia con el lote'], ['NDVI', 'NDVI · vigor'], ['MSAVI', 'MSAVI · poca cobertura'],
              ['NDRE', 'NDRE · borde rojo'], ['LCI', 'LCI · clorofila'], ['NDWI', 'NDWI · humedad']];
   var esc = escenaVisible();
