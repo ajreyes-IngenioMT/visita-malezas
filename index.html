@@ -754,7 +754,7 @@
 
 /* Versión visible. En prueba: "Beta 0.x". Al quedar oficial: 1.0, 1.1, 1.2…
    (suba también VERSION en sw.js para que los teléfonos la tomen) */
-var VERSION_WEB = 'Beta 0.14.1';
+var VERSION_WEB = 'Beta 0.14.2';
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -1233,6 +1233,43 @@ function indicesActualizar(forzar) {
   }).catch(function (e) { mostrar('iAviso', 'error', h(e.message)); });
 }
 
+/* ------------------------------------------------ botón Atrás (teléfono y navegador)
+   En vez de salir de la app, Atrás cierra lo que esté abierto (ventana,
+   captura, menú, globo del mapa) o vuelve a la pantalla anterior. En el
+   tablero, pide un segundo Atrás para salir. Se usa una entrada "guardia"
+   en el historial: cada Atrás la consume y se vuelve a poner. */
+var HIST_TABS = [], GUARDIA = false, SALIR_AVISADO = 0;
+function ponerGuardia() {
+  if (EN_APPS_SCRIPT || GUARDIA || !window.history || !history.pushState) return;
+  try { history.pushState({ vm: Date.now() }, ''); GUARDIA = true; } catch (e) {}
+}
+function manejarAtras() {
+  if (!$('modal').classList.contains('oculto')) { cerrarModal(); return true; }
+  if (!$('hoja').classList.contains('oculto')) {
+    if (typeof CAP !== 'undefined' && CAP) {
+      var hay = CAP.control != null || CAP.fotos.length || CAP.obs || (CAP.puntos || []).some(function (p) { return p.control != null; });
+      if (hay && !confirm('¿Salir de la captura? Lo llenado queda guardado como borrador de este lote.')) return true;
+      guardarBorrador();
+    }
+    cerrarCaptura(true); return true;
+  }
+  if ($('lateral').classList.contains('abierta')) { cerrarLateral(); return true; }
+  if (LMAPA && LMAPA._popup && LMAPA.hasLayer(LMAPA._popup)) { LMAPA.closePopup(); return true; }
+  if ($('vApp').classList.contains('oculto')) return false;          // pantalla de ingreso: sale
+  if (HIST_TABS.length) { verTab(HIST_TABS.pop(), true); return true; }
+  if (TAB !== 'tablero') { verTab('tablero', true); return true; }
+  if (Date.now() - SALIR_AVISADO < 2500) return false;                // segundo Atrás: sale
+  SALIR_AVISADO = Date.now(); toast('Presione Atrás otra vez para salir');
+  return true;
+}
+window.addEventListener('popstate', function () {
+  GUARDIA = false;
+  if (manejarAtras()) ponerGuardia();
+  else setTimeout(ponerGuardia, 2600);   // si no se fue, vuelve a quedar protegido
+});
+document.addEventListener('DOMContentLoaded', ponerGuardia);
+if (document.readyState !== 'loading') ponerGuardia();
+
 /* ------------------------------------------------ ojito para ver la clave */
 var OJO_ABIERTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var OJO_CERRADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19C5 19 1 12 1 12a18.6 18.6 0 0 1 5.1-5.9M9.9 5.2A9.6 9.6 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>';
@@ -1435,7 +1472,7 @@ function sesionVencida() {
 
 function abrirApp() {
   SES = DATOS.sesion;
-  $('vLogin').classList.add('oculto'); $('vApp').classList.remove('oculto');
+  $('vLogin').classList.add('oculto'); $('vApp').classList.remove('oculto'); setTimeout(ponerGuardia, 0);
   $('hTitulo').textContent = DATOS.titulo || 'Visitas de Malezas';
   $('hZafra').textContent = 'Zafra ' + (DATOS.zafra || '');
   $('hAvatar').textContent = iniciales(SES.nombre); $('mAvatar').textContent = iniciales(SES.nombre);
@@ -1490,7 +1527,8 @@ function guardarClave() {
 
 /* ---------------------------------------------------------- pestañas */
 var TAB = 'tablero';
-function verTab(t) {
+function verTab(t, desdeAtras) {
+  if (!desdeAtras && TAB && TAB !== t) { HIST_TABS.push(TAB); if (HIST_TABS.length > 30) HIST_TABS.shift(); }
   TAB = t; LS.set('tab', t);
   ['tablero', 'plan', 'mapa', 'visitas', 'reportes', 'admin'].forEach(function (x) { $('tab-' + x).classList.toggle('oculto', x !== t); });
   Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('on', b.dataset.tab === t); });
