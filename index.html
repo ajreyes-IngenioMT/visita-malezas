@@ -619,7 +619,7 @@
       </div>
       <div class="panel">
         <h2>2. Desde el correo, sin descargar nada</h2>
-        <p class="sub">El servidor revisa su Gmail cada 3 horas, encuentra el correo con el Excel adjunto y carga las fechas solo.
+        <p class="sub">El servidor revisa su Gmail los lunes y martes a las 17 h, encuentra el correo con el Excel adjunto y carga las fechas solo.
           Basta con un texto que venga en el asunto <b>o</b> en el nombre del archivo; el remitente es opcional.</p>
         <div id="coEstado"></div>
         <div class="tabla-env" style="margin:10px 0"><table class="tabla mapeo">
@@ -628,7 +628,7 @@
           <tr><td><b>Siembra</b></td><td><input type="text" id="coSIEMBRAa" placeholder="(no se revisa)"></td><td><input type="text" id="coSIEMBRAd"></td></tr>
           <tr><td><b>Renovar</b></td><td><input type="text" id="coRENOVARa" placeholder="(no se revisa)"></td><td><input type="text" id="coRENOVARd"></td></tr>
         </table></div>
-        <div class="chips"><button class="chip" id="coAuto" onclick="this.classList.toggle('on')">Revisar automáticamente cada 3 horas</button></div>
+        <div class="chips"><button class="chip" id="coAuto" onclick="this.classList.toggle('on')">Revisar automáticamente lunes y martes, 17 h</button></div>
         <div id="coAviso"></div>
         <div class="fila"><button class="btn sec" onclick="correoGuardar()">Guardar</button><button class="btn" onclick="correoRevisar()">Revisar el correo ahora</button></div>
         <h2 style="margin-top:18px;font-size:16px">Últimas cargas</h2>
@@ -754,7 +754,7 @@
 
 /* Versión visible. En prueba: "Beta 0.x". Al quedar oficial: 1.0, 1.1, 1.2…
    (suba también VERSION en sw.js para que los teléfonos la tomen) */
-var VERSION_WEB = 'Beta 0.14.2';
+var VERSION_WEB = 'Beta 0.14.3';
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -3693,7 +3693,7 @@ function correoPintar(e) {
   TIPOS_CORREO.forEach(function (t) { $('co' + t + 'a').value = e.conf[t].asunto; $('co' + t + 'd').value = e.conf[t].de; });
   $('coAuto').classList.toggle('on', !!e.automatico);
   $('coEstado').innerHTML = '<div class="aviso ' + (e.error ? 'error' : e.automatico ? 'ok' : 'info') + '">' +
-    (e.automatico ? '✓ Revisión automática activa, cada ' + e.horas + ' horas' : 'La revisión automática está apagada') +
+    (e.automatico ? '✓ Revisión automática activa: ' + (isNaN(e.horas) ? e.horas : 'cada ' + e.horas + ' horas') : 'La revisión automática está apagada') +
     (e.cuenta ? ' · buzón de <b>' + h(e.cuenta) + '</b>' : '') +
     (e.ultima ? ' · última revisión ' + h(e.ultima) : '') + (e.error ? '<br>' + h(e.error) : '') + '</div>';
   $('coCargas').innerHTML = e.cargas.length ? '<div class="tabla-env"><table class="tabla"><tr><th>Fecha</th><th>Origen</th><th>Archivo</th><th>Tipo</th>' +
