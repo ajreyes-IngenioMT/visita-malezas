@@ -550,7 +550,7 @@
       <div class="filtros-ind" id="iFiltros"></div>
       <div class="kpis ind" id="iKpis"></div>
       <div class="graf-grid">
-        <div class="panel graf"><div class="graf-cab"><h3>Avance por supervisor</h3><span class="sub">visitas que ya debían hacerse</span></div><div class="leyenda-g" id="lgAvance1"></div><div id="gSup"></div></div>
+        <div class="panel graf"><div class="graf-cab"><h3>Avance por supervisor</h3><span class="sub">visitas que ya debían hacerse y previas</span></div><div class="leyenda-g" id="lgAvance1"></div><div id="gSup"></div></div>
         <div class="panel graf"><div class="graf-cab"><h3>Avance por finca</h3><span class="sub">las más atrasadas primero</span></div><div class="leyenda-g" id="lgAvance2"></div><div id="gFinca"></div></div>
         <div class="panel graf ancho"><div class="graf-cab"><h3>Avance en el tiempo</h3>
           <div class="seg chico" id="iPeriodo"></div></div><div class="leyenda-g" id="lgAvance3"></div><div id="gPeriodo"></div></div>
@@ -1371,7 +1371,8 @@ var IND = { zona: '', finca: '', mes: '', cat: '', periodo: 'cat', todo: {} };
 var IND_MAX = 12;   // filas visibles antes de "Ver todas"
 var CAL_MAPA = null;
 var EST_AV = [['aTiempo', 'Hecha a tiempo', '#1E9E4A'], ['tarde', 'Hecha fuera de ventana', '#8CC63F'],
-              ['ventana', 'En ventana', '#E8A317'], ['vencida', 'Vencida', '#D32F2F'], ['omitida', 'Omitida', '#9AA3A0']];
+              ['ventana', 'En ventana', '#E8A317'], ['vencida', 'Vencida', '#D32F2F'], ['omitida', 'Omitida', '#9AA3A0'],
+              ['extra', 'Previa / extra', '#3B7DD8']];   // hechas antes de su ventana: se muestran, no cuentan en el %
 var MESES_N = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
 function calDe(iso) {
@@ -1442,6 +1443,7 @@ function pintarIndicadores() {
   var aTiempo = deb.filter(function (r) { return r.est === 'aTiempo'; }).length;
   var vencidas = deb.filter(function (r) { return r.est === 'vencida'; }).length, enVentana = deb.filter(function (r) { return r.est === 'ventana'; }).length;
   var omitidas = deb.filter(function (r) { return r.est === 'omitida'; }).length;
+  var previas = R.length - deb.length;
   /* control: última visita de cada lote dentro del filtro */
   var ult = {};
   R.forEach(function (r) { if (r.control == null || isNaN(r.control)) return; var k = normLote(r.lote); if (!ult[k] || r.fecha > ult[k].fecha) ult[k] = r; });
@@ -1456,10 +1458,11 @@ function pintarIndicadores() {
     '. Fuera de rango = control menor de ' + limite + ' % (regular o bajo).';
   var kpi = function (cls, v, t, sub, tip) { return '<div class="kpi ' + cls + '" title="' + h(tip || '') + '"><b>' + v + '</b><span>' + t + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; };
   $('iKpis').innerHTML =
-    kpi('hecha', pct(hechas.length, deb.length) + ' %', 'Cumplimiento', hechas.length + ' de ' + deb.length + ' visitas debidas', 'Visitas hechas entre las que ya debían hacerse (ventana abierta o pasada).') +
-    kpi('', pct(aTiempo, hechas.length) + ' %', 'Hechas a tiempo', aTiempo + ' dentro de su ventana', 'De las visitas hechas, cuántas se hicieron dentro de su ventana.') +
+    kpi(deb.length ? 'hecha' : '', deb.length ? pct(hechas.length, deb.length) + ' %' : '—', 'Cumplimiento', deb.length ? hechas.length + ' de ' + deb.length + ' visitas debidas' : 'aún no abre ninguna ventana', 'Visitas hechas entre las que ya debían hacerse (ventana abierta o pasada).') +
+    kpi('', hechas.length ? pct(aTiempo, hechas.length) + ' %' : '—', 'Hechas a tiempo', aTiempo + ' dentro de su ventana', 'De las visitas hechas, cuántas se hicieron dentro de su ventana.') +
     kpi(vencidas ? 'vencida' : '', vencidas + enVentana, 'Pendientes', vencidas + ' vencidas · ' + enVentana + ' en ventana', 'Visitas que todavía se deben hacer.') +
     kpi(omitidas ? 'gris' : '', omitidas, 'Omitidas', 'ya no se alcanzaron', 'Visitas cuya oportunidad ya pasó sin hacerse.') +
+    kpi('', previas, 'Previas / extras', 'hechas antes de su ventana', 'Visitas hechas antes de que abriera la ventana programada. Se muestran en azul y no cuentan en el cumplimiento.') +
     kpi('', ctrlProm == null ? '—' : num(ctrlProm, 1) + ' %', 'Control promedio', lotesC.length + ' lotes · ' + num(haVis, 0) + ' ha', 'Promedio ponderado por área, de la última visita de cada lote.') +
     kpi(fuera.length ? 'malo' : 'hecha', fuera.length, 'Lotes fuera de rango', num(haFuera, 0) + ' ha · ' + pct(fuera.length, lotesC.length) + ' % de los visitados', 'Lotes cuya última visita tuvo control regular o bajo.');
 
@@ -1467,11 +1470,11 @@ function pintarIndicadores() {
   ['lgAvance1', 'lgAvance2', 'lgAvance3'].forEach(function (id) { $(id).innerHTML = leyAv; });
   var agrupar = function (f) {
     var g = {};
-    deb.forEach(function (r) { var k = f(r); var x = g[k] || (g[k] = { nombre: k, aTiempo: 0, tarde: 0, ventana: 0, vencida: 0, omitida: 0, total: 0, orden: r.ref }); x[r.est]++; x.total++; if (r.ref < x.orden) x.orden = r.ref; });
-    return Object.keys(g).map(function (k) { var x = g[k]; x.hechas = x.aTiempo + x.tarde; x.pct = x.total ? x.hechas / x.total : 0; return x; });
+    R.forEach(function (r) { var k = f(r); var x = g[k] || (g[k] = { nombre: k, aTiempo: 0, tarde: 0, ventana: 0, vencida: 0, omitida: 0, extra: 0, total: 0, orden: r.ref }); x[r.est]++; if (r.est !== 'extra') x.total++; if (r.ref < x.orden) x.orden = r.ref; });
+    return Object.keys(g).map(function (k) { var x = g[k]; x.hechas = x.aTiempo + x.tarde; x.pct = x.total ? x.hechas / x.total : 0; x.barra = x.total + x.extra; return x; });
   };
-  barrasAvance($('gSup'), agrupar(function (r) { return r.sup; }).sort(function (a, b) { return b.pct - a.pct || b.total - a.total; }));
-  barrasAvance($('gFinca'), agrupar(function (r) { return r.finca; }).sort(function (a, b) { return a.pct - b.pct || b.total - a.total; }));
+  barrasAvance($('gSup'), agrupar(function (r) { return r.sup; }).sort(function (a, b) { return (!b.total - !a.total) || b.pct - a.pct || b.barra - a.barra; }));
+  barrasAvance($('gFinca'), agrupar(function (r) { return r.finca; }).sort(function (a, b) { return (!a.total - !b.total) || a.pct - b.pct || b.barra - a.barra; }));
 
   /* en el tiempo */
   var per = IND.periodo, rotPer = { cat: 'Catorcena', semana: 'Semana', mes: 'Mes' };
@@ -1525,6 +1528,14 @@ function pintarIndicadores() {
 }
 var IND_FUERA = [];
 
+function etiquetaAvance(f, corta) {
+  if (!f.total) return f.extra + (corta ? '' : (f.extra === 1 ? ' previa' : ' previas'));
+  return Math.round(f.pct * 100) + (corta ? '%' : ' %');
+}
+function tipAvance(f, e, v) {
+  return '<b>' + h(f.nombre) + '</b><br>' + e[1] + ': ' + v + (e[0] === 'extra' ? '<br><span style="opacity:.8">hechas antes de su ventana; no cuentan en el %</span>' :
+    ' de ' + f.total + ' (' + Math.round(v / f.total * 100) + ' %)');
+}
 /* ---------- gráficos (SVG, sin librerías: funcionan sin señal) ---------- */
 /** Ancho real del gráfico, para que el texto quede a su tamaño en teléfono y escritorio. */
 function anchoG(el) { return Math.max(300, Math.round(el.clientWidth || (el.parentNode && el.parentNode.clientWidth) || 640)); }
@@ -1541,7 +1552,7 @@ function barrasAvance(el, todas) {
   if (!todas.length) { el.innerHTML = '<div class="sin-datos">Sin visitas debidas con estos filtros.</div>'; return; }
   var filas = recortar(el, todas);
   var W = anchoG(el), eti = W < 480 ? 104 : 150, der = 92, alto = 22, sep = 12, top = 4, H = top + filas.length * (alto + sep), corte = W < 480 ? 14 : 22;
-  var max = Math.max.apply(null, filas.map(function (f) { return f.total; }));
+  var max = Math.max.apply(null, filas.map(function (f) { return f.barra; })) || 1;
   var esc = (W - eti - der) / max, o = '';
   filas.forEach(function (f, i) {
     var y = top + i * (alto + sep), x = eti;
@@ -1549,12 +1560,11 @@ function barrasAvance(el, todas) {
     EST_AV.forEach(function (e, k) {
       var v = f[e[0]]; if (!v) return;
       var w = v * esc;
-      o += '<rect x="' + (x + (k ? 1 : 0)) + '" y="' + y + '" width="' + Math.max(1, w - (k ? 2 : 1)) + '" height="' + alto + '" rx="3" fill="' + e[2] + '" data-tip="' +
-        h('<b>' + h(f.nombre) + '</b><br>' + e[1] + ': ' + v + ' de ' + f.total + ' (' + Math.round(v / f.total * 100) + ' %)') + '"/>';
+      o += '<rect x="' + (x + (x > eti ? 1 : 0)) + '" y="' + y + '" width="' + Math.max(1, w - (x > eti ? 2 : 1)) + '" height="' + alto + '" rx="3" fill="' + e[2] + '" data-tip="' + h(tipAvance(f, e, v)) + '"/>';
       x += w;
     });
-    o += svgTexto(x + 8, y + alto / 2 + 4, Math.round(f.pct * 100) + ' %', 'class="val" font-size="13"') +
-         svgTexto(x + 46, y + alto / 2 + 4, f.hechas + '/' + f.total, 'font-size="11.5"');
+    o += svgTexto(x + 8, y + alto / 2 + 4, etiquetaAvance(f), 'class="val" font-size="13"') +
+         (f.total ? svgTexto(x + 46, y + alto / 2 + 4, f.hechas + '/' + f.total, 'font-size="11.5"') : '');
   });
   el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Avance">' + o + '</svg>' + botonVerTodo(el, todas.length);
 }
@@ -1563,19 +1573,19 @@ function barrasAvance(el, todas) {
 function columnasAvance(el, filas) {
   if (!filas.length) { el.innerHTML = '<div class="sin-datos">Sin visitas debidas con estos filtros.</div>'; return; }
   var W = anchoG(el), H = 230, abajo = 26, arriba = 22, izq = 34, n = filas.length;
-  var max = Math.max.apply(null, filas.map(function (f) { return f.total; }));
+  var max = Math.max.apply(null, filas.map(function (f) { return f.barra; })) || 1;
   var paso = (W - izq) / n, ancho = Math.min(46, paso * 0.62), esc = (H - abajo - arriba) / max, o = '';
-  [0, 0.5, 1].forEach(function (t) { var y = H - abajo - t * max * esc; o += '<line class="eje" x1="' + izq + '" x2="' + W + '" y1="' + y + '" y2="' + y + '"/>' + svgTexto(izq - 6, y + 4, Math.round(t * max), 'text-anchor="end" font-size="11"'); });
+  [0, Math.round(max / 2), max].filter(function (v, i, A) { return A.indexOf(v) === i; }).forEach(function (v) { var y = H - abajo - v * esc; o += '<line class="eje" x1="' + izq + '" x2="' + W + '" y1="' + y + '" y2="' + y + '"/>' + svgTexto(izq - 6, y + 4, v, 'text-anchor="end" font-size="11"'); });
   filas.forEach(function (f, i) {
     var x = izq + i * paso + (paso - ancho) / 2, y = H - abajo;
     EST_AV.forEach(function (e, k) {
       var v = f[e[0]]; if (!v) return;
       var hh = v * esc;
-      o += '<rect x="' + x + '" y="' + (y - hh + (k ? 1 : 0)) + '" width="' + ancho + '" height="' + Math.max(1, hh - (k ? 2 : 0)) + '" rx="3" fill="' + e[2] + '" data-tip="' +
-        h('<b>' + h(f.nombre) + '</b><br>' + e[1] + ': ' + v + ' de ' + f.total) + '"/>';
+      var ab = y < H - abajo;
+      o += '<rect x="' + x + '" y="' + (y - hh + (ab ? 1 : 0)) + '" width="' + ancho + '" height="' + Math.max(1, hh - (ab ? 2 : 0)) + '" rx="3" fill="' + e[2] + '" data-tip="' + h(tipAvance(f, e, v)) + '"/>';
       y -= hh;
     });
-    if (paso >= 34) o += svgTexto(x + ancho / 2, y - 6, Math.round(f.pct * 100) + '%', 'text-anchor="middle" class="val" font-size="11.5"');
+    if (paso >= 34) o += svgTexto(x + ancho / 2, y - 6, etiquetaAvance(f, true), 'text-anchor="middle" class="val" font-size="11.5"');
     if (paso >= 30 || i % Math.ceil(30 / paso) === 0) o += svgTexto(x + ancho / 2, H - 8, f.nombre, 'text-anchor="middle" font-size="11"');
   });
   el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Avance por período">' + o + '</svg>';
