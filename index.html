@@ -3951,7 +3951,9 @@ function textoResultado(r) {
   return '<b>' + r.nuevos + '</b> nuevas, <b>' + r.actualizados + '</b> con fecha cambiada, ' + (r.sinCambio || 0) + ' ya estaban igual.' +
     (r.nDesconocidos ? '<br>' + r.nDesconocidos + ' lotes no están en el catálogo: ' + h(r.desconocidos.join(', ')) : '') +
     (r.nSinFecha ? '<br>' + r.nSinFecha + ' sin fecha: ' + h(r.sinFecha.join(', ')) : '') +
-    (r.nFuturas ? '<br>' + r.nFuturas + ' con fecha futura, no se cargaron: ' + h(r.futuras.join(', ')) : '');
+    (r.nFuturas ? '<br>' + r.nFuturas + ' con fecha futura, no se cargaron: ' + h(r.futuras.join(', ')) : '') +
+    (r.quitados ? '<br><b>' + r.quitados + '</b> lotes quitados de renovación porque ya no vienen en el archivo' +
+      (r.listaQuitados && r.listaQuitados.length ? ': ' + h(r.listaQuitados.join(', ')) + (r.quitados > r.listaQuitados.length ? '…' : '') : '') + '.' : '');
 }
 
 /* ==========================================================================
@@ -4038,6 +4040,7 @@ function pintarExcels() {
         '<div class="kpi' + (desc ? ' vencida' : '') + '"><b>' + a.conocidos + '</b><span>en el catálogo' + (desc ? ' · ' + desc + ' no' : '') + '</span></div>' +
         (a.desde ? '<div class="kpi"><b style="font-size:17px">' + dm(a.desde) + (a.hasta !== a.desde ? ' al ' + dm(a.hasta) : '') + '</b><span>' + ROT_FECHA[a.tipo] + '</span></div>' : '') +
       '</div>' +
+      (a.tipo === 'RENOVAR' ? '<div class="aviso" style="font-size:14px"><b>Este archivo reemplaza la lista de lotes a renovar.</b> Los lotes que estaban cargados y no vienen aquí se quitan de renovación.</div>' : '') +
       (notas.length ? '<div class="aviso ojo" style="font-size:14px">' + notas.join('<br>') + '</div>' : '') +
       (a.muestra.length ? '<div class="tabla-env"><table class="tabla"><tr><th>Lote</th><th>Finca</th><th>Zona</th>' + (a.tipo !== 'RENOVAR' ? '<th>Fecha</th>' : '') + '</tr>' +
         a.muestra.map(function (m) {
