@@ -941,6 +941,7 @@ function abrirModal(html) { $('modalCuerpo').innerHTML = html; ponerOjos($('moda
 var INDICE_MODO = 'no';      // no | auto | NDVI | MSAVI | NDRE | LCI | NDWI | DIF ; se lee del teléfono al arrancar
 var IDX_LISTA = [];           // lo que el servidor tiene
 var IDX_VER_PUNTOS = true;    // mostrar los puntos a revisar
+var VER_PUNTOS_VISITA = false;   // puntos de muestreo de visitas anteriores en el mapa: apagados por omisión
 var IDX_MEM = {};             // clave -> {meta, ancho, alto, pxA, pxB}
 var IDX_ANOM = {};            // lote -> {indice, escena, puntos:[...]}
 var IDX_CAPA = null, IDX_PINTADAS = {}, MAPA_FINCAS = [], CAP_REVISAR = null, IDX_AVISO_ZOOM = false;
@@ -1272,6 +1273,7 @@ function ponerIndice(m) {
   if (INDICE_MODO !== 'no' && !IDX_LISTA.length) indicesLista().then(function () { mapaRepintar(true); });
   else mapaRepintar(true);
 }
+function ponerPuntosVisita(v) { VER_PUNTOS_VISITA = !!v; LS.set('ptsVisita', VER_PUNTOS_VISITA); mapaRepintar(true); pintarCapas(); }
 function ponerVerPuntos(v) { IDX_VER_PUNTOS = !!v; LS.set('idxPuntos', IDX_VER_PUNTOS); indicesEnMapa(true); pintarLeyendaMapa(); }
 
 /** Con "Guardar fincas sin señal": baja también la imagen de índices de esas fincas. */
@@ -1762,7 +1764,7 @@ var LS = {
   set: function (k, v) { try { localStorage.setItem('vm_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   del: function (k) { try { localStorage.removeItem('vm_' + k); } catch (e) {} }
 };
-INDICE_MODO = migrarModoIndice(LS.get('indiceModo', 'no')); IDX_LISTA = LS.get('idxLista', []); IDX_VER_PUNTOS = LS.get('idxPuntos', true) !== false;
+INDICE_MODO = migrarModoIndice(LS.get('indiceModo', 'no')); IDX_LISTA = LS.get('idxLista', []); IDX_VER_PUNTOS = LS.get('idxPuntos', true) !== false; VER_PUNTOS_VISITA = LS.get('ptsVisita', false) === true;
 
 /* ==========================================================================
  *  LA PUERTA AL SERVIDOR (la misma de los módulos de mapas y ensayos)
@@ -3521,6 +3523,7 @@ function pintarCapas() {
   e.innerHTML = '<div class="seg">' +
       '<button class="' + (MAPA_COLOR === 'programa' ? 'on' : '') + '" onclick="MAPA_COLOR=\'programa\';mapaRepintar(true);pintarCapas()">Programa</button>' +
       '<button class="' + (MAPA_COLOR === 'control' ? 'on' : '') + '" onclick="MAPA_COLOR=\'control\';mapaRepintar(true);pintarCapas()">Control</button></div>' +
+    '<button class="chip-t ' + (VER_PUNTOS_VISITA ? 'on' : '') + '" onclick="ponerPuntosVisita(' + !VER_PUNTOS_VISITA + ')" title="Puntos de muestreo de la última visita de cada lote">● Puntos de visitas</button>' +
     '<select class="' + (INDICE_MODO !== 'no' ? 'on' : '') + '" onchange="ponerIndice(this.value)" title="Índice satelital (Sentinel-2)">' +
       opc.map(function (o) { return '<option value="' + o[0] + '"' + (INDICE_MODO === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
     (INDICE_MODO !== 'no' ? '<button class="chip-t ' + (IDX_VER_PUNTOS ? 'on' : '') + '" onclick="ponerVerPuntos(' + !IDX_VER_PUNTOS + ')">' +
@@ -3576,7 +3579,7 @@ function mapaDibujarVarias(lista, mismaVista) {
     capa.on('click', function () { popupLote(capa, f, it, zona, finca); });
     capa.addTo(LCAPA); LCAPAS[normLote(f.lote)] = capa;
     /* puntos de muestreo de la última visita, con el color de su control */
-    var uv = ultimaVisita(f.lote);
+    var uv = VER_PUNTOS_VISITA ? ultimaVisita(f.lote) : null;
     ((uv && uv[6]) || []).forEach(function (pt, i) {
       if (!pt || !pt[0] || !pt[1]) return;
       var cp = COLOR_CLASE[claseCob(100 - Number(pt[2]))];
