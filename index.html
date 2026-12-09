@@ -213,7 +213,7 @@
   .interruptor .txt b{display:block;font-size:15px}.interruptor .txt small{font-size:12.5px;color:var(--tenue)}
   .interruptor.on .txt b{color:var(--verde-osc)}
   .filtros-ind{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px;position:sticky;top:60px;z-index:20;background:var(--fondo);padding:6px 0}
-  .filtros-ind > div{flex:1 1 150px;min-width:130px}
+  .filtros-ind > div{flex:1 1 140px;min-width:120px}
   .filtros-ind label{font-size:11px}
   .filtros-ind .btn{flex:0 0 auto;min-width:0}
   .kpis.ind{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
@@ -550,7 +550,7 @@
       <div class="filtros-ind" id="iFiltros"></div>
       <div class="kpis ind" id="iKpis"></div>
       <div class="graf-grid">
-        <div class="panel graf"><div class="graf-cab"><h3>Avance por supervisor</h3><span class="sub">visitas que ya debían hacerse y previas</span></div><div class="leyenda-g" id="lgAvance1"></div><div id="gSup"></div></div>
+        <div class="panel graf"><div class="graf-cab"><h3>Avance por supervisor</h3><span class="sub">hechas: quien visitó · pendientes: el asignado</span></div><div class="leyenda-g" id="lgAvance1"></div><div id="gSup"></div></div>
         <div class="panel graf"><div class="graf-cab"><h3>Avance por finca</h3><span class="sub">las más atrasadas primero</span></div><div class="leyenda-g" id="lgAvance2"></div><div id="gFinca"></div></div>
         <div class="panel graf ancho"><div class="graf-cab"><h3>Avance en el tiempo</h3>
           <div class="seg chico" id="iPeriodo"></div></div><div class="leyenda-g" id="lgAvance3"></div><div id="gPeriodo"></div></div>
@@ -1367,7 +1367,7 @@ if (document.readyState !== 'loading') ponerOjos();
  *  vencida, omitida o hecha); las próximas no cuentan. El período de una
  *  visita es su fecha si se hizo, o el inicio de su ventana si no.
  * ========================================================================== */
-var IND = { zona: '', finca: '', mes: '', cat: '', periodo: 'cat', todo: {} };
+var IND = { zona: '', finca: '', sup: '', mes: '', cat: '', periodo: 'cat', todo: {} };
 var IND_MAX = 12;   // filas visibles antes de "Ver todas"
 var CAL_MAPA = null;
 var EST_AV = [['aTiempo', 'Hecha a tiempo', '#1E9E4A'], ['tarde', 'Hecha fuera de ventana', '#8CC63F'],
@@ -1405,13 +1405,31 @@ function registrosIndicadores() {
       var c = calDe(r.fecha || r.desde); r.mes = c.mes; r.cat = c.cat; r.semana = c.semana; r.ref = r.fecha || r.desde;
       out.push(r);
     });
-    if (it.extra) {
-      var e = Object.assign({ n: 0, est: 'extra', fecha: it.extra[1], control: Number(it.extra[2]), dom: it.extra[4] || '', quien: it.extra[5] || '', prop: it.extra[7] || '' }, base);
-      var ce = calDe(e.fecha); e.mes = ce.mes; e.cat = ce.cat; e.semana = ce.semana; e.ref = e.fecha;
-      out.push(e);
-    }
+    if (it.extra && !(PROG && PROG.extras)) agregarExtra(out, base, it.extra);   // servidor viejo: sólo la última
   });
+  /* todas las visitas extra o previas: las del servidor y las que esperan en el teléfono */
+  if (PROG && PROG.extras) {
+    var porLote = {};
+    AGENDA.forEach(function (it) { porLote[normLote(it.lote)] = it; });
+    PROG.extras.forEach(function (x) {
+      var it = porLote[x[0]]; if (!it || it.estado === 'RENOVAR') return;
+      agregarExtra(out, { zona: String(it.zona), finca: it.finca, lote: it.lote, area: Number(it.area) || 0, sup: it.sup || 'Sin asignar' }, x.slice(1, 7).concat([null, x[7]]));
+    });
+    COLA.forEach(function (r) {
+      var p = r.payload; if (String(p.nVisita) !== '0') return;
+      var it = porLote[normLote(p.lote)]; if (!it || it.estado === 'RENOVAR') return;
+      agregarExtra(out, { zona: String(it.zona), finca: it.finca, lote: it.lote, area: Number(it.area) || 0, sup: it.sup || 'Sin asignar' },
+        ['LOCAL', p.fechaVisita, p.control, 0, (p.malezas[0] || {}).nombre || '', SES ? SES.nombre : '', null, p.propuesta || '']);
+    });
+  }
+  /* quién responde: la visita hecha, quien la hizo; la pendiente, el supervisor asignado */
+  out.forEach(function (r) { r.resp = (r.fecha && r.quien) ? r.quien : r.sup; });
   return out;
+}
+function agregarExtra(out, base, x) {
+  var e = Object.assign({ n: 0, est: 'extra', fecha: x[1], control: Number(x[2]), dom: x[4] || '', quien: x[5] || '', prop: x[7] || '' }, base);
+  var ce = calDe(e.fecha); e.mes = ce.mes; e.cat = ce.cat; e.semana = ce.semana; e.ref = e.fecha;
+  out.push(e);
 }
 
 function fueraDeRango(control) { var c = claseCob(100 - control); return c === 'MEDIA' || c === 'ALTA'; }
@@ -1425,6 +1443,8 @@ function pintarIndicadores() {
   var zonas = Object.keys(uniq(function (r) { return r.zona; }, todos)).sort(function (a, b) { return a - b; });
   var fincas = Object.keys(uniq(function (r) { return r.finca; }, todos.filter(function (r) { return !IND.zona || r.zona === IND.zona; }))).sort();
   if (IND.finca && fincas.indexOf(IND.finca) < 0) IND.finca = '';
+  var yo = SES ? SES.nombre : '';
+  var sups = Object.keys(uniq(function (r) { return r.resp; }, todos)).sort(function (a, b) { return (b === yo) - (a === yo) || (a < b ? -1 : 1); });
   var mesesO = uniq(function (r) { return r.mes; }, todos), meses = Object.keys(mesesO).sort(function (a, b) { return mesesO[a] < mesesO[b] ? -1 : 1; });
   var cats = Object.keys(uniq(function (r) { return r.cat; }, todos.filter(function (r) { return !IND.mes || r.mes === IND.mes; }))).sort(function (a, b) { return a - b; });
   if (IND.cat && cats.indexOf(String(IND.cat)) < 0) IND.cat = '';
@@ -1433,10 +1453,11 @@ function pintarIndicadores() {
       '<option value="">Todas</option>' + ops.map(function (o) { return '<option value="' + h(o) + '"' + (String(val) === String(o) ? ' selected' : '') + '>' + h(rot ? rot(o) : o) + '</option>'; }).join('') + '</select></div>';
   };
   $('iFiltros').innerHTML = sel('i_zona', 'Zona', IND.zona, zonas, function (z) { return 'Zona ' + z; }) + sel('i_finca', 'Finca', IND.finca, fincas) +
+    sel('i_sup', 'Supervisor', IND.sup, sups, function (n) { return n === yo ? n + ' (yo)' : n; }).replace('>Todas<', '>Todos<') +
     sel('i_mes', 'Mes', IND.mes, meses) + sel('i_cat', 'Catorcena', IND.cat, cats, function (c) { return 'Catorcena ' + c; }) +
-    ((IND.zona || IND.finca || IND.mes || IND.cat) ? '<button class="btn chico sec" onclick="IND.zona=IND.finca=IND.mes=IND.cat=\'\';pintarIndicadores()">Quitar filtros</button>' : '');
+    ((IND.zona || IND.finca || IND.sup || IND.mes || IND.cat) ? '<button class="btn chico sec" onclick="IND.zona=IND.finca=IND.sup=IND.mes=IND.cat=\'\';pintarIndicadores()">Quitar filtros</button>' : '');
   var R = todos.filter(function (r) {
-    return (!IND.zona || r.zona === IND.zona) && (!IND.finca || r.finca === IND.finca) && (!IND.mes || r.mes === IND.mes) && (!IND.cat || String(r.cat) === String(IND.cat));
+    return (!IND.zona || r.zona === IND.zona) && (!IND.finca || r.finca === IND.finca) && (!IND.sup || r.resp === IND.sup) && (!IND.mes || r.mes === IND.mes) && (!IND.cat || String(r.cat) === String(IND.cat));
   });
   var deb = R.filter(function (r) { return r.est !== 'extra'; });
   var hechas = deb.filter(function (r) { return r.est === 'aTiempo' || r.est === 'tarde'; });
@@ -1454,7 +1475,7 @@ function pintarIndicadores() {
   var haFuera = fuera.reduce(function (a, r) { return a + r.area; }, 0), haVis = lotesC.reduce(function (a, r) { return a + r.area; }, 0);
   var pct = function (a, b) { return b ? Math.round(a / b * 100) : 0; };
   var limite = 100 - ((DATOS.umbrales || [5, 15, 30])[1]);   // por debajo: regular o bajo
-  $('iBajada').innerHTML = 'Avance de las visitas y control logrado' + (IND.zona || IND.finca || IND.mes || IND.cat ? ' · <b>con filtros</b>' : '') +
+  $('iBajada').innerHTML = 'Avance de las visitas y control logrado' + (IND.zona || IND.finca || IND.sup || IND.mes || IND.cat ? ' · <b>con filtros</b>' : '') +
     '. Fuera de rango = control menor de ' + limite + ' % (regular o bajo).';
   var kpi = function (cls, v, t, sub, tip) { return '<div class="kpi ' + cls + '" title="' + h(tip || '') + '"><b>' + v + '</b><span>' + t + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; };
   $('iKpis').innerHTML =
@@ -1473,7 +1494,7 @@ function pintarIndicadores() {
     R.forEach(function (r) { var k = f(r); var x = g[k] || (g[k] = { nombre: k, aTiempo: 0, tarde: 0, ventana: 0, vencida: 0, omitida: 0, extra: 0, total: 0, orden: r.ref }); x[r.est]++; if (r.est !== 'extra') x.total++; if (r.ref < x.orden) x.orden = r.ref; });
     return Object.keys(g).map(function (k) { var x = g[k]; x.hechas = x.aTiempo + x.tarde; x.pct = x.total ? x.hechas / x.total : 0; x.barra = x.total + x.extra; return x; });
   };
-  barrasAvance($('gSup'), agrupar(function (r) { return r.sup; }).sort(function (a, b) { return (!b.total - !a.total) || b.pct - a.pct || b.barra - a.barra; }));
+  barrasAvance($('gSup'), agrupar(function (r) { return r.resp; }).sort(function (a, b) { return (!b.total - !a.total) || b.pct - a.pct || b.barra - a.barra; }));
   barrasAvance($('gFinca'), agrupar(function (r) { return r.finca; }).sort(function (a, b) { return (!a.total - !b.total) || a.pct - b.pct || b.barra - a.barra; }));
 
   /* en el tiempo */
