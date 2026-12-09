@@ -1333,7 +1333,9 @@ function indicesEstado() {
       (ult ? '<div class="kpi"><b style="font-size:18px">' + dmy(ult) + '</b><span>escena más reciente</span></div>' : '') +
       '<div class="kpi"><b style="font-size:18px">' + (r.automatico ? 'Sí, 3 a. m.' : 'No') + '</b><span>actualización diaria</span></div></div>' +
       (r.fincas.filter(function (f) { return f.estado !== 'OK'; }).length ? '<p class="sub">Sin imagen: ' + r.fincas.filter(function (f) { return f.estado !== 'OK'; })
-        .map(function (f) { return h(f.finca) + ' (' + h(ESTADO_IDX[f.estado.split(':')[0]] || f.estado) + ')'; }).join(', ') + '</p>' : '');
+        .map(function (f) { return h(f.finca) + ' (' + h(ESTADO_IDX[f.estado.split(':')[0]] || f.estado) + ')'; }).join(', ') + '</p>' : '') +
+      (r.fincas.filter(function (f) { return f.estado === 'OK' && f.recorte; }).length ? '<p class="sub">Imagen recortada a los lotes que importan: ' +
+        r.fincas.filter(function (f) { return f.estado === 'OK' && f.recorte; }).map(function (f) { return h(f.finca) + ' (' + h(f.recorte.toLowerCase()) + ')'; }).join(', ') + '</p>' : '');
   }).catch(function (e) { $('iEstado').innerHTML = '<div class="aviso error">' + h(e.message) + '</div>'; });
 }
 function indicesActualizar(forzar) {
