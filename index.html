@@ -620,10 +620,11 @@
       <div class="panel">
         <h2>2. Desde el correo, sin descargar nada</h2>
         <p class="sub">El servidor revisa su Gmail los lunes y martes a las 17 h, encuentra el correo con el Excel adjunto y carga las fechas solo.
-          Basta con un texto que venga en el asunto <b>o</b> en el nombre del archivo; el remitente es opcional.</p>
+          De cada tipo toma <b>sólo el correo más reciente</b> (últimos 10 días) cuyo <b>asunto</b> traiga el texto; basta una parte
+          ("Fechas de siembra" encuentra "Fechas de siembra - 07/12/2026"). Los adjuntos de otro tipo se ignoran.</p>
         <div id="coEstado"></div>
         <div class="tabla-env" style="margin:10px 0"><table class="tabla mapeo">
-          <tr><th>Archivo</th><th>Asunto o nombre del archivo contiene</th><th>Remitente (opcional)</th></tr>
+          <tr><th>Archivo</th><th>El asunto contiene</th><th>Remitente (opcional)</th></tr>
           <tr><td><b>Cosecha</b></td><td><input type="text" id="coCORTEa" placeholder="Lotes Cosechados"></td><td><input type="text" id="coCORTEd" placeholder="alguien@ingenio.com"></td></tr>
           <tr><td><b>Siembra</b></td><td><input type="text" id="coSIEMBRAa" placeholder="(no se revisa)"></td><td><input type="text" id="coSIEMBRAd"></td></tr>
           <tr><td><b>Renovar</b></td><td><input type="text" id="coRENOVARa" placeholder="(no se revisa)"></td><td><input type="text" id="coRENOVARd"></td></tr>
@@ -754,7 +755,7 @@
 
 /* Versión visible. En prueba: "Beta 0.x". Al quedar oficial: 1.0, 1.1, 1.2…
    (suba también VERSION en sw.js para que los teléfonos la tomen) */
-var VERSION_WEB = 'Beta 0.14.3';
+var VERSION_WEB = 'Beta 0.14.4';
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
