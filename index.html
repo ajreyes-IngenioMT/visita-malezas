@@ -245,6 +245,25 @@
   .tabla-fuera td{padding:7px 8px;border-bottom:1px solid var(--linea2);vertical-align:top}
   .tabla-fuera .ctrl{font-weight:800;border-radius:6px;padding:1px 7px;color:#fff;display:inline-block}
   .sin-datos{color:var(--tenue);font-size:13.5px;padding:18px 0;text-align:center}
+  .foco-ov{position:fixed;inset:0;z-index:1300;background:var(--fondo);display:flex;flex-direction:column}
+  .foco-ov.oculto{display:none}
+  .foco-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#fff;border-bottom:1px solid var(--linea)}
+  .foco-cab .btn{flex:0 0 auto;min-width:0}
+  .foco-mapa{position:relative;flex:1 1 55%;min-height:240px}
+  #focoMapaL{position:absolute;inset:0}
+  .foco-ayuda{position:absolute;left:58px;right:10px;top:10px;z-index:500;background:rgba(36,48,42,.85);color:#fff;border-radius:9px;padding:7px 10px;font-size:13px;pointer-events:none}
+  .foco-yo{position:absolute;right:10px;bottom:14px;z-index:500;border:0;border-radius:22px;padding:9px 14px;background:#fff;font:inherit;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+  .foco-form{flex:0 0 auto;max-height:45%;overflow-y:auto;padding:4px 14px 16px;background:#fff}
+  .foco-form label{margin-top:8px}
+  .pin-foco{background:none;border:0}
+  .pin-foco b{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+    background:#E8590C;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+  .pin-foco b span{transform:rotate(45deg);color:#fff;font:800 12px/1 sans-serif}
+  .pin-foco.nuevo b{background:#7B2CBF}
+  .lista-focos{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+  .lista-focos button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--linea);background:#fff;border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
+  .lista-focos i{flex:0 0 26px;height:26px;border-radius:50%;background:#E8590C;color:#fff;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .lista-focos small{display:block;color:var(--tenue)}
   .optima{display:inline-block;background:var(--verde-tenue);color:var(--verde-osc);border-radius:8px;padding:3px 8px;font-weight:800;margin-top:4px}
   @media (max-width:760px){ .ayuda{top:4px;right:4px;width:19px;height:19px;font-size:11px;line-height:16px} }
   .kpi.ventana{border-left-color:var(--ambar)}.kpi.ventana b{color:var(--ambar)}
@@ -728,6 +747,20 @@
 </section>
 
 <!-- ===================== HOJA DE CAPTURA ===================== -->
+<div class="foco-ov oculto" id="focoOv">
+  <div class="foco-cab"><button class="btn chico sec" onclick="cerrarFoco()">Cancelar</button><b id="focoTit">Marcar foco</b>
+    <button class="btn chico" id="focoListo" onclick="guardarFoco()">Guardar</button></div>
+  <div class="foco-mapa"><div id="focoMapaL"></div>
+    <div class="foco-ayuda" id="focoAyuda">Toque el mapa donde está el foco. Puede arrastrar el pin para afinarlo.</div>
+    <button class="foco-yo" onclick="focoAqui()" title="Mi ubicación">📍 Aquí estoy</button></div>
+  <div class="foco-form">
+    <label>Tipo</label><div class="chips" id="focoTipo" style="margin-top:0"></div>
+    <div id="focoMalCaja"><label for="focoMal">Maleza</label><select id="focoMal"></select></div>
+    <label>Tamaño aproximado</label><div class="chips" id="focoTam" style="margin-top:0"></div>
+    <label for="focoNota">Nota</label><input type="text" id="focoNota" placeholder="Qué vio, por dónde entrar…">
+    <div class="fila" style="margin-top:10px"><button class="btn peligro chico oculto" id="focoQuitar" onclick="quitarFoco()">Quitar este foco</button></div>
+  </div>
+</div>
 <div class="hoja oculto" id="hoja">
   <div class="barra">
     <button onclick="cerrarCaptura()" aria-label="Cerrar">×</button>
@@ -780,6 +813,14 @@
     <div class="bloque oculto" id="cRevisar"></div>
 
     <div class="bloque resultado-lote" id="cResultado"></div>
+
+    <div class="bloque" id="cFocosB">
+      <h3>Focos y anomalías <small style="font-weight:700;color:var(--tenue)" id="cNFocos"></small></h3>
+      <p class="sub" style="margin:0 0 8px">Aparte del muestreo: marque en el mapa lo que valga la pena revisar, para que la finca sepa a dónde ir.</p>
+      <div id="cFocos"></div>
+      <div class="fila"><button class="btn sec" onclick="abrirFoco(-1)">+ Marcar en el mapa</button>
+        <button class="btn sec oculto" id="cFocosWa" onclick="compartirFocos()">Enviar por WhatsApp</button></div>
+    </div>
 
     <div class="bloque">
       <h3>Observaciones</h3>
@@ -1314,10 +1355,11 @@ function ponerGuardia() {
   try { history.pushState({ vm: Date.now() }, ''); GUARDIA = true; } catch (e) {}
 }
 function manejarAtras() {
+  if (!$('focoOv').classList.contains('oculto')) { cerrarFoco(); return true; }
   if (!$('modal').classList.contains('oculto')) { cerrarModal(); return true; }
   if (!$('hoja').classList.contains('oculto')) {
     if (typeof CAP !== 'undefined' && CAP) {
-      var hay = CAP.control != null || CAP.fotos.length || CAP.obs || (CAP.puntos || []).some(function (p) { return p.control != null; });
+      var hay = CAP.control != null || CAP.fotos.length || CAP.obs || (CAP.focos || []).length || (CAP.puntos || []).some(function (p) { return p.control != null; });
       if (hay && !confirm('¿Salir de la captura? Lo llenado queda guardado como borrador de este lote.')) return true;
       guardarBorrador();
     }
@@ -2571,7 +2613,7 @@ function abrirCaptura(lote, n) {
   var borr = borradores()[normLote(lote)], retomado = false;
   if (borr && Date.now() - borr.t < 3 * 86400000) { CAP = borr.cap; retomado = borr.t; }
   else {
-    CAP = { lote: info.lote, n: nSug, fecha: hoyISO(), control: null, malezas: [], obs: '', propuesta: '', propDet: '', fotos: [], gps: null };
+    CAP = { lote: info.lote, n: nSug, fecha: hoyISO(), control: null, malezas: [], obs: '', propuesta: '', propDet: '', fotos: [], gps: null, focos: [] };
   }
   CAP_OCULTA = false;
   /* puntos de muestreo: 2 por omisión; CAP.control / CAP.malezas son los del punto activo */
@@ -2597,7 +2639,8 @@ function abrirCaptura(lote, n) {
   $('cApoyo').innerHTML = info.sup && norm(info.sup) !== norm(SES.nombre)
     ? '<div class="aviso info" style="margin-top:0">Este lote es de <b>' + h(info.sup) + '</b>. Su visita queda registrada como <b>apoyo</b>: ' +
       'cuenta para el programa del lote y sale con su nombre.</div>' : '';
-  pintarVisitaChips(); pintarPuntos(); pintarControl(); pintarMalezas(); pintarPropuestas(); pintarFotos();
+  if (!CAP.focos) CAP.focos = [];
+  pintarVisitaChips(); pintarPuntos(); pintarControl(); pintarMalezas(); pintarPropuestas(); pintarFotos(); pintarFocos();
   mostrar('cAviso');
   if (retomado) mostrar('cAviso', 'info', 'Siguió con lo que llevaba de este lote (' + new Date(retomado).toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' }) + '). ' +
     '<button class="btn chico sec" style="margin-left:6px" onclick="descartarBorrador()">Empezar de nuevo</button>');
@@ -2637,7 +2680,7 @@ function guardarBorrador() {
   if (!CAP) return;
   if (CAP.puntos) guardarPunto();
   var c = {}; Object.keys(CAP).forEach(function (k) { if (k !== 'info' && k !== 'ag') c[k] = CAP[k]; });
-  var lleno = c.control != null || c.obs || (c.fotos || []).length || (c.puntos || []).some(function (p) { return p.control != null; });
+  var lleno = c.control != null || c.obs || (c.fotos || []).length || (c.focos || []).length || (c.puntos || []).some(function (p) { return p.control != null; });
   var b = borradores(), k = normLote(CAP.lote);
   if (!lleno) { delete b[k]; LS.set('borradores', b); return; }
   b[k] = { lote: CAP.lote, t: Date.now(), cap: c };
@@ -2988,6 +3031,128 @@ function iniciarGPS() {
 }
 
 /* ---- guardar: primero en el teléfono, después al servidor ---- */
+/* ==========================================================================
+ *  FOCOS Y ANOMALÍAS: pines en el mapa, aparte del muestreo
+ * ========================================================================== */
+var TIPOS_FOCO = ['Foco de maleza', 'Maleza que escapó al control', 'Daño por herbicida', 'Despoblación o falla', 'Encharcamiento', 'Plaga o enfermedad', 'Otro'];
+var TAMANOS_FOCO = ['Pequeño (<10 m²)', 'Mediano (10–100 m²)', 'Grande (>100 m²)'];
+var LFOCO = null, FOCO = null;   // FOCO: { i, lat, lon, tipo, maleza, tamano, nota }
+
+function enlaceMaps(lat, lon) { return 'https://www.google.com/maps/search/?api=1&query=' + Number(lat).toFixed(6) + ',' + Number(lon).toFixed(6); }
+function iconoFoco(n, nuevo) { return L.divIcon({ className: 'pin-foco' + (nuevo ? ' nuevo' : ''), html: '<b><span>' + n + '</span></b>', iconSize: [28, 28], iconAnchor: [4, 30] }); }
+
+function pintarFocos() {
+  if (!CAP) return;
+  var l = CAP.focos || [];
+  $('cNFocos').textContent = l.length ? '· ' + l.length : '';
+  $('cFocos').innerHTML = l.length ? '<div class="lista-focos">' + l.map(function (f, i) {
+    return '<button onclick="abrirFoco(' + i + ')"><i>' + (i + 1) + '</i><span><b>' + h(f.tipo) + (f.maleza ? ' · ' + h(f.maleza) : '') + '</b>' +
+      '<small>' + (f.tamano ? h(f.tamano) + ' · ' : '') + (f.nota ? h(f.nota) : f.lat.toFixed(5) + ', ' + f.lon.toFixed(5)) + '</small></span></button>';
+  }).join('') + '</div>' : '';
+  $('cFocosWa').classList.toggle('oculto', !l.length);
+}
+
+function abrirFoco(i) {
+  if (!CAP) return;
+  var f = i >= 0 ? CAP.focos[i] : null;
+  FOCO = f ? Object.assign({ i: i }, f) : { i: -1, lat: null, lon: null, tipo: 'Foco de maleza', maleza: '', tamano: '', nota: '' };
+  $('focoTit').textContent = (f ? 'Foco ' + (i + 1) : 'Nuevo foco') + ' · ' + CAP.lote;
+  $('focoQuitar').classList.toggle('oculto', !f);
+  $('focoNota').value = FOCO.nota;
+  $('focoMal').innerHTML = '<option value="">—</option>' + (DATOS.malezas || []).map(function (m) {
+    return '<option' + (m.nombre === FOCO.maleza ? ' selected' : '') + '>' + h(m.nombre) + '</option>'; }).join('');
+  pintarFocoForm();
+  $('focoOv').classList.remove('oculto');
+  cargarLeaflet().then(function () {
+    if (!LFOCO) {
+      LFOCO = L.map('focoMapaL', { zoomControl: true, attributionControl: false, rotate: false, rotateControl: false });
+      L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 18 }).addTo(LFOCO);
+      LFOCO.on('click', function (e) { ponerPinFoco(e.latlng.lat, e.latlng.lng); });
+    }
+    LFOCO.capas && LFOCO.removeLayer(LFOCO.capas);
+    LFOCO.capas = L.layerGroup().addTo(LFOCO); LFOCO.pin = null;
+    setTimeout(function () { LFOCO.invalidateSize(); }, 60);
+    var info = CAP.info;
+    /* los otros focos de la visita, en naranja; el que se edita, en morado */
+    (CAP.focos || []).forEach(function (o, k) { if (k !== FOCO.i) L.marker([o.lat, o.lon], { icon: iconoFoco(k + 1), interactive: false }).addTo(LFOCO.capas); });
+    if (FOCO.lat != null) ponerPinFoco(FOCO.lat, FOCO.lon, true);
+    return geometria(info.zona, info.finca, navigator.onLine === false).then(function (g) {
+      if (!g || !FOCO) return null;
+      var utm = g.paquete.utm || 15, sel = null;
+      g.formas.forEach(function (fm) {
+        var anillos = fm.anillos.map(function (a) { var o = []; for (var k = 0; k < a.length; k += 2) { var ll = utmAGeo(a[k], a[k + 1], utm); o.push([ll[1], ll[0]]); } return o; });
+        var esta = normLote(fm.lote) === normLote(CAP.lote);
+        var c = L.polygon(anillos, esta ? { color: '#FFD60A', weight: 3, fillOpacity: 0.08, interactive: false } : { color: '#fff', weight: 1, opacity: .7, fillOpacity: 0, interactive: false }).addTo(LFOCO.capas);
+        if (esta) sel = c;
+      });
+      return sel;
+    }).catch(function () { return null; }).then(function (sel) {
+      if (!FOCO) return;
+      if (FOCO.lat != null) LFOCO.setView([FOCO.lat, FOCO.lon], Math.max(LFOCO.getZoom() || 17, 17));
+      else if (sel) LFOCO.fitBounds(sel.getBounds(), { padding: [20, 20], maxZoom: 18 });
+      else if (CAP.gps) LFOCO.setView([CAP.gps.lat, CAP.gps.lon], 17);
+      else LFOCO.setView([14.1, -91.2], 12);
+    });
+  }).catch(function (e) { toast('No se pudo abrir el mapa: ' + e.message); });
+}
+
+function ponerPinFoco(lat, lon, sinMover) {
+  if (!FOCO) return;
+  FOCO.lat = lat; FOCO.lon = lon;
+  if (LFOCO.pin) LFOCO.pin.setLatLng([lat, lon]);
+  else {
+    LFOCO.pin = L.marker([lat, lon], { icon: iconoFoco(FOCO.i >= 0 ? FOCO.i + 1 : (CAP.focos.length + 1), true), draggable: true }).addTo(LFOCO.capas);
+    LFOCO.pin.on('dragend', function () { var p = LFOCO.pin.getLatLng(); FOCO.lat = p.lat; FOCO.lon = p.lng; avisoFocoFuera(); });
+  }
+  if (!sinMover) avisoFocoFuera();
+  $('focoAyuda').textContent = 'Pin puesto. Arrástrelo para afinarlo o toque otro lugar.';
+}
+function avisoFocoFuera() {
+  if (!FOCO || FOCO.lat == null) return;
+  loteEnPunto(FOCO.lat, FOCO.lon, CAP.info.zona, CAP.info.finca).then(function (r) {
+    if (!FOCO) return;
+    $('focoAyuda').textContent = r && normLote(r.lote) !== normLote(CAP.lote) ? '⚠ El pin cae en el lote ' + r.lote + ', no en el ' + CAP.lote + '.' :
+      r === null ? '⚠ El pin cae fuera de los lotes de la finca.' : 'Pin puesto. Arrástrelo para afinarlo o toque otro lugar.';
+  });
+}
+function focoAqui() {
+  var g = CAP && CAP.gps;
+  if (!g) return toast('Todavía no hay GPS.');
+  ponerPinFoco(g.lat, g.lon); LFOCO.setView([g.lat, g.lon], Math.max(LFOCO.getZoom(), 18));
+}
+function pintarFocoForm() {
+  $('focoTipo').innerHTML = TIPOS_FOCO.map(function (t) {
+    return '<button class="chip chico' + (FOCO.tipo === t ? ' on' : '') + '" onclick="FOCO.tipo=\'' + t + '\';pintarFocoForm()">' + h(t) + '</button>'; }).join('');
+  $('focoTam').innerHTML = TAMANOS_FOCO.map(function (t) {
+    return '<button class="chip chico' + (FOCO.tamano === t ? ' on' : '') + '" onclick="FOCO.tamano=(FOCO.tamano===\'' + t + '\'?\'\':\'' + t + '\');pintarFocoForm()">' + h(t) + '</button>'; }).join('');
+  $('focoMalCaja').classList.toggle('oculto', !/maleza/i.test(FOCO.tipo));
+}
+function guardarFoco() {
+  if (!FOCO || FOCO.lat == null) return toast('Toque el mapa para poner el pin.');
+  var f = { lat: FOCO.lat, lon: FOCO.lon, tipo: FOCO.tipo, maleza: /maleza/i.test(FOCO.tipo) ? $('focoMal').value : '', tamano: FOCO.tamano, nota: $('focoNota').value.trim() };
+  if (FOCO.i >= 0) CAP.focos[FOCO.i] = f; else CAP.focos.push(f);
+  cerrarFoco(); pintarFocos(); guardarBorrador();
+}
+function quitarFoco() {
+  if (!FOCO || FOCO.i < 0 || !confirm('¿Quitar el foco ' + (FOCO.i + 1) + '?')) return;
+  CAP.focos.splice(FOCO.i, 1); cerrarFoco(); pintarFocos(); guardarBorrador();
+}
+function cerrarFoco() { FOCO = null; $('focoOv').classList.add('oculto'); }
+
+/** Mensaje para el administrador de la finca, con el enlace a cada punto. */
+function textoFocos(finca, lote, fecha, focos) {
+  return '*Focos y anomalías · ' + finca + ' · lote ' + lote + '*\n' + (fecha ? 'Visita del ' + dmy(fecha) + (SES ? ' · ' + SES.nombre : '') + '\n' : '') +
+    focos.map(function (f, i) {
+      return '\n' + (i + 1) + '. ' + f.tipo + (f.maleza ? ' – ' + f.maleza : '') + (f.tamano ? ' · ' + f.tamano : '') +
+        (f.nota ? '\n   ' + f.nota : '') + '\n   ' + enlaceMaps(f.lat, f.lon);
+    }).join('\n');
+}
+function compartirTexto(t) {
+  if (navigator.share) { navigator.share({ text: t }).catch(function () {}); return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+}
+function compartirFocos() { if (CAP && CAP.focos.length) compartirTexto(textoFocos(CAP.info.finca, CAP.lote, CAP.fecha, CAP.focos)); }
+
 function guardarCaptura() {
   var c = CAP;
   guardarPunto();
@@ -3015,6 +3180,7 @@ function guardarCaptura() {
                lat: p.gps ? p.gps.lat : '', lon: p.gps ? p.gps.lon : '', precision: p.gps ? p.gps.precision : '' };
     }),
     observaciones: c.obs, propuesta: c.propuesta, propuestaDet: c.propDet,
+    focos: (c.focos || []).map(function (f) { return { lat: f.lat, lon: f.lon, tipo: f.tipo, maleza: f.maleza || '', tamano: f.tamano || '', nota: f.nota || '' }; }),
     lat: gps0 ? gps0.lat : '', lon: gps0 ? gps0.lon : '', precision: gps0 ? gps0.precision : '', fotos: c.fotos };
   $('cGuardar').disabled = true;
   colaPoner({ uuid: id, payload: payload, cuando: new Date().toISOString(), intentos: 0, motivo: '',
@@ -3653,10 +3819,15 @@ function verVisita(id) {
       '<div class="grande"><div style="background:' + COLOR_CLASE[cl] + '22"><small>Control · ' + ROT_CLASE[cl] + '</small><b style="color:' + COLOR_CLASE[cl] + '">' + num(v.control, 1) + ' %</b></div><div><small>Cobertura de maleza</small><b>' + num(v.cobertura, 1) + ' %</b></div></div>' +
       (v.especies.length ? '<table class="tabla" style="margin-top:10px"><tr><th>Maleza</th><th class="num">% de la maleza</th><th class="num">% del lote</th><th>Etapa</th></tr>' +
         v.especies.map(function (e) { return '<tr><td>' + h(e.nombre) + '</td><td class="num">' + num(e.pct, 1) + '</td><td class="num">' + num(e.pctLote, 1) + '</td><td>' + h(e.etapa) + '</td></tr>'; }).join('') + '</table>' : '') +
+      (v.focos && v.focos.length ? '<h3 style="margin:14px 0 6px">Focos y anomalías</h3><div class="lista-focos">' + v.focos.map(function (f, i) {
+          return '<button onclick="window.open(\'' + enlaceMaps(f.lat, f.lon) + '\',\'_blank\')"><i>' + (i + 1) + '</i><span><b>' + h(f.tipo) + (f.maleza ? ' · ' + h(f.maleza) : '') + '</b>' +
+            '<small>' + (f.tamano ? h(f.tamano) + ' · ' : '') + (f.nota ? h(f.nota) + ' · ' : '') + 'abrir en Google Maps</small></span></button>';
+        }).join('') + '</div><button class="btn sec chico" id="vFocosWa">Enviar focos por WhatsApp</button>' : '') +
       (v.observaciones ? '<p><b>Observaciones:</b> ' + h(v.observaciones) + '</p>' : '') +
       (v.propuesta || v.propuestaDet ? '<p><b>Propuesta:</b> ' + h(v.propuesta) + (v.propuestaDet ? ' — ' + h(v.propuestaDet) : '') + '</p>' : '') +
       (v.nFotos ? '<div class="galeria" id="galeria"><div class="cargando">Bajando ' + v.nFotos + ' foto(s)…</div></div>' : '') +
       (SES.rol === 'ADMIN' ? '<p style="margin-top:14px"><button class="btn peligro chico" onclick="anular(\'' + h(v.id) + '\')">Anular esta visita</button></p>' : ''));
+    if (v.focos && v.focos.length) $('vFocosWa').onclick = function () { compartirTexto(textoFocos(v.finca, v.lote, v.fecha, v.focos)); };
     if (v.nFotos) json(servidor('getFotosVisita', TOKEN, v.id)).then(function (l) {
       var g = $('galeria'); if (!g) return;
       g.innerHTML = l.map(function (f) { return f.dato ? '<a href="' + h(f.url) + '" target="_blank"><img src="' + f.dato + '"></a>' : ''; }).join('');
@@ -3843,7 +4014,7 @@ function dibujarMapaReporte(visitas) {
     mw = caja[2] - caja[0]; mh = caja[3] - caja[1];
     var asp = W / (H - cabeza);
     if (mw / mh > asp) { var dh = mw / asp - mh; caja[1] -= dh / 2; caja[3] += dh / 2; } else { var dw = mh * asp - mw; caja[0] -= dw / 2; caja[2] += dw / 2; }
-    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var cv = document.createElement('canvas'), hayFocos = false; cv.width = W; cv.height = H;
     var ctx = cv.getContext('2d'), Hm = H - cabeza;
     ctx.fillStyle = '#E4E9DF'; ctx.fillRect(0, 0, W, H);
     var kx = W / (caja[2] - caja[0]), ky = Hm / (caja[3] - caja[1]);
@@ -3885,6 +4056,22 @@ function dibujarMapaReporte(visitas) {
           ctx.font = '13px Arial'; ctx.fillStyle = '#F4F4F4'; ctx.strokeText(F.lote, x, y); ctx.fillText(F.lote, x, y);
         }
       });
+      /* focos y anomalías: numerados como en la tabla del reporte (finca, lote, fecha) */
+      var nFoco = 0; hayFocos = false;
+      visitas.slice().sort(function (a, b) { return a.finca !== b.finca ? (a.finca < b.finca ? -1 : 1) : a.lote !== b.lote ? (a.lote < b.lote ? -1 : 1) : (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0); })
+        .forEach(function (v) {
+          (v.focos || []).forEach(function (f) {
+            nFoco++;
+            var m = geoAMercator(f.lon, f.lat), x = X(m[0]), y = Y(m[1]);
+            if (x < 0 || x > W || y < cabeza || y > H) return;
+            hayFocos = true;
+            ctx.save(); ctx.translate(x, y - 22);
+            ctx.beginPath(); ctx.arc(0, 0, 15, Math.PI * 0.85, Math.PI * 0.15); ctx.lineTo(0, 22); ctx.closePath();
+            ctx.fillStyle = '#E8590C'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(nFoco), 0, 0);
+            ctx.restore();
+          });
+        });
       /* encabezado */
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, cabeza);
       ctx.fillStyle = '#00963F'; ctx.fillRect(0, cabeza - 5, W, 5);
@@ -3896,6 +4083,11 @@ function dibujarMapaReporte(visitas) {
       var u = DATOS.umbrales || [5, 15, 30];
       var ley = rangosControl();
       var lx = W - 250, ly = H - 160;
+      if (hayFocos) {
+        ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(lx - 14, ly - 82, 250, 42);
+        ctx.fillStyle = '#E8590C'; ctx.beginPath(); ctx.arc(lx + 13, ly - 61, 11, 0, 2 * Math.PI); ctx.fill();
+        ctx.fillStyle = '#2F3A33'; ctx.font = '15px Arial'; ctx.textAlign = 'left'; ctx.fillText('Foco o anomalía (ver tabla)', lx + 36, ly - 60);
+      }
       ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(lx - 14, ly - 34, 250, 160);
       ctx.fillStyle = '#2F3A33'; ctx.font = 'bold 16px Arial'; ctx.fillText('Control de malezas', lx, ly - 14);
       ley.forEach(function (l, i) {
