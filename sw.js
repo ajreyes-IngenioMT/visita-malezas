@@ -1,6 +1,6 @@
 /* Trabajador de servicio: deja el módulo abriendo sin señal.
    Suba VERSION cada vez que publique un index.html nuevo. */
-var VERSION = 'visitas-malezas-beta-0.14.5';
+var VERSION = 'visitas-malezas-rc-1';
 var CASCARON = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icono.svg', 'icono-192.png', 'icono-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js'];

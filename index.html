@@ -770,7 +770,7 @@
 
 /* Versión visible. En prueba: "Beta 0.x". Al quedar oficial: 1.0, 1.1, 1.2…
    (suba también VERSION en sw.js para que los teléfonos la tomen) */
-var VERSION_WEB = 'Beta 0.14.5';
+var VERSION_WEB = 'RC 1';   // versión candidata; al aprobarse en campo: 1.0, luego 1.0.1 (arreglos) y 1.1, 1.2 (mejoras)
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -1677,7 +1677,11 @@ function versionMayor(a, b) {
   }
   return false;
 }
-function etiquetaApk(v) { var n = numerosVersion(v); return n.length ? (n[0] < 1 ? 'Beta ' : '') + n.join('.') : ''; }
+function etiquetaApk(v) {
+  var n = numerosVersion(v); if (!n.length) return '';
+  if (/rc/i.test(v)) return 'RC 1 (compilación ' + n[n.length - 1] + ')';
+  return (n[0] < 1 ? 'Beta ' : '') + n.join('.');
+}
 function hayApkNueva() { return EN_APK && APK_ULTIMA && APK_ULTIMA.version && versionMayor(APK_ULTIMA.version, VERSION_APK); }
 function revisarApk() {
   if (EN_APPS_SCRIPT || navigator.onLine === false) return Promise.resolve();
@@ -1686,7 +1690,7 @@ function revisarApk() {
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) {
       if (!j || !j.tag_name) return;
-      APK_ULTIMA = { version: j.tag_name.replace(/^[^\d]*/, ''), revisado: Date.now() };
+      APK_ULTIMA = { version: j.tag_name, revisado: Date.now() };
       LS.set('apkUltima', APK_ULTIMA);
       if ($('tarjetaApp')) pintarTarjetaApp();
       if (hayApkNueva()) mostrarAvisoApk();

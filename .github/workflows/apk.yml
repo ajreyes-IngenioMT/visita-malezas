@@ -49,7 +49,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: 0.${{ github.run_number }}-beta
+          VERSION_NAME: 1.0-rc${{ github.run_number }}
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Publicar en Releases
@@ -58,8 +58,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk visitas-malezas.apk
-          gh release create "beta-0.${{ github.run_number }}" visitas-malezas.apk \
-            --title "Visitas de Malezas Beta 0.${{ github.run_number }}" \
+          gh release create "rc-1.0.${{ github.run_number }}" visitas-malezas.apk \
+            --title "Visitas de Malezas RC 1 (compilación ${{ github.run_number }})" \
             --notes "App de Android del módulo de Visitas de Malezas. Descargue visitas-malezas.apk e instálelo (permita instalar desde esta fuente). Se actualiza encima de la versión anterior."
 
       # Sin llave: APK de prueba (firma de depuración). Sirve para revisar que
