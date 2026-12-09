@@ -59,7 +59,7 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk visitas-malezas.apk
           gh release create "rc-1.0.${{ github.run_number }}" visitas-malezas.apk \
-            --title "Visitas de Malezas RC 1 (compilación ${{ github.run_number }})" \
+            --title "Visitas de Malezas RC 2 (compilación ${{ github.run_number }})" \
             --notes "App de Android del módulo de Visitas de Malezas. Descargue visitas-malezas.apk e instálelo (permita instalar desde esta fuente). Se actualiza encima de la versión anterior."
 
       # Sin llave: APK de prueba (firma de depuración). Sirve para revisar que

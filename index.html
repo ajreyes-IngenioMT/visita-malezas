@@ -212,6 +212,39 @@
   .interruptor.on .bola{left:25px}
   .interruptor .txt b{display:block;font-size:15px}.interruptor .txt small{font-size:12.5px;color:var(--tenue)}
   .interruptor.on .txt b{color:var(--verde-osc)}
+  .filtros-ind{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px;position:sticky;top:60px;z-index:20;background:var(--fondo);padding:6px 0}
+  .filtros-ind > div{flex:1 1 150px;min-width:130px}
+  .filtros-ind label{font-size:11px}
+  .filtros-ind .btn{flex:0 0 auto;min-width:0}
+  .kpis.ind{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .kpis.ind .kpi small{display:block;font-size:12px;color:var(--tenue);font-weight:600;margin-top:2px}
+  .kpis.ind .kpi.malo b{color:#C62828}
+  .graf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .graf-grid .ancho{grid-column:1 / -1}
+  @media (max-width:900px){ .graf-grid{grid-template-columns:1fr} }
+  .graf{padding:14px 16px;min-width:0}
+  .graf-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .graf-cab h3{margin:0;font-size:15.5px}
+  .graf-cab .sub{font-size:12px;color:var(--tenue)}
+  .graf svg{display:block;width:100%;height:auto;overflow:visible}
+  .graf svg text{font-family:inherit;fill:#4A5650}
+  .graf svg .val{font-weight:700;fill:#2F3A33}
+  .graf svg .eje{stroke:#E3E8E4}
+  .graf svg [data-tip]{cursor:pointer}
+  .graf svg [data-tip]:hover{opacity:.82}
+  .leyenda-g{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--texto2);margin:2px 0 8px}
+  .leyenda-g span{display:inline-flex;gap:5px;align-items:center}.leyenda-g i{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .seg.chico{display:flex;background:var(--linea2);border-radius:9px;padding:3px;gap:3px}
+  .seg.chico button{border:0;background:none;border-radius:7px;padding:5px 12px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--texto2)}
+  .seg.chico button.on{background:#fff;color:var(--verde-osc);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .tip-g{position:fixed;z-index:1400;background:#24302A;color:#fff;border-radius:8px;padding:7px 10px;font-size:12.5px;line-height:1.45;pointer-events:none;
+    max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  .ver-todo{margin-top:8px}
+  .tabla-fuera{width:100%;border-collapse:collapse;font-size:13.5px}
+  .tabla-fuera th{text-align:left;font-size:11px;color:var(--tenue);text-transform:uppercase;letter-spacing:.6px;padding:6px 8px;border-bottom:1px solid var(--linea)}
+  .tabla-fuera td{padding:7px 8px;border-bottom:1px solid var(--linea2);vertical-align:top}
+  .tabla-fuera .ctrl{font-weight:800;border-radius:6px;padding:1px 7px;color:#fff;display:inline-block}
+  .sin-datos{color:var(--tenue);font-size:13.5px;padding:18px 0;text-align:center}
   .optima{display:inline-block;background:var(--verde-tenue);color:var(--verde-osc);border-radius:8px;padding:3px 8px;font-weight:800;margin-top:4px}
   @media (max-width:760px){ .ayuda{top:4px;right:4px;width:19px;height:19px;font-size:11px;line-height:16px} }
   .kpi.ventana{border-left-color:var(--ambar)}.kpi.ventana b{color:var(--ambar)}
@@ -466,6 +499,7 @@
       <div style="min-width:0"><b id="mNombre"></b><span id="mRol"></span></div></div>
     <nav id="nav">
     <button class="op on" data-tab="tablero" onclick="irTab('tablero')" title="Visitar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="txt">Visitar</span></button>
+    <button class="op" data-tab="indicadores" onclick="irTab('indicadores')" title="Indicadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="txt">Indicadores</span></button>
     <button class="op" data-tab="plan" onclick="irTab('plan')" title="Plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3v3H7z"/></svg><span class="txt">Plan</span></button>
     <button class="op" data-tab="mapa" onclick="irTab('mapa')" title="Mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span class="txt">Mapa</span></button>
     <button class="op" data-tab="visitas" onclick="irTab('visitas')" title="Hechas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span class="txt">Hechas</span></button>
@@ -510,6 +544,26 @@
     </div>
 
     <!-- ---------- PLAN DE SALIDAS ---------- -->
+    <div id="tab-indicadores" class="oculto">
+      <div class="titulo">Indicadores de visitas</div>
+      <p class="bajada" id="iBajada">Avance de las visitas de malezas y control logrado, con los datos de este teléfono.</p>
+      <div class="filtros-ind" id="iFiltros"></div>
+      <div class="kpis ind" id="iKpis"></div>
+      <div class="graf-grid">
+        <div class="panel graf"><div class="graf-cab"><h3>Avance por supervisor</h3><span class="sub">visitas que ya debían hacerse</span></div><div class="leyenda-g" id="lgAvance1"></div><div id="gSup"></div></div>
+        <div class="panel graf"><div class="graf-cab"><h3>Avance por finca</h3><span class="sub">las más atrasadas primero</span></div><div class="leyenda-g" id="lgAvance2"></div><div id="gFinca"></div></div>
+        <div class="panel graf ancho"><div class="graf-cab"><h3>Avance en el tiempo</h3>
+          <div class="seg chico" id="iPeriodo"></div></div><div class="leyenda-g" id="lgAvance3"></div><div id="gPeriodo"></div></div>
+        <div class="panel graf"><div class="graf-cab"><h3>Control promedio en el tiempo</h3><span class="sub" id="iPerSub"></span></div><div id="gControl"></div></div>
+        <div class="panel graf"><div class="graf-cab"><h3>Lotes por rango de control</h3><span class="sub">última visita de cada lote</span></div><div id="gRangos"></div></div>
+        <div class="panel graf"><div class="graf-cab"><h3>Maleza dominante</h3><span class="sub">lotes donde es la principal</span></div><div id="gMalezas"></div></div>
+        <div class="panel graf"><div class="graf-cab"><h3>Control por finca</h3><span class="sub">las de peor control primero · línea: límite</span></div><div id="gCtrlFinca"></div></div>
+        <div class="panel graf ancho"><div class="graf-cab"><h3>Lotes fuera de rango de control</h3>
+          <button class="btn chico sec" style="flex:0 0 auto" onclick="exportarFueraRango()">Descargar CSV</button></div><div id="gFuera"></div></div>
+      </div>
+      <div class="tip-g oculto" id="tipG"></div>
+    </div>
+
     <div id="tab-plan" class="oculto">
       <div class="titulo">Plan de visitas a campo</div>
       <p class="bajada">Se agrupan en una visita a campo los lotes de una finca cuyas ventanas tienen fechas cercanas, siempre que
@@ -770,7 +824,7 @@
 
 /* Versión visible. En prueba: "Beta 0.x". Al quedar oficial: 1.0, 1.1, 1.2…
    (suba también VERSION en sw.js para que los teléfonos la tomen) */
-var VERSION_WEB = 'RC 1';   // versión candidata; al aprobarse en campo: 1.0, luego 1.0.1 (arreglos) y 1.1, 1.2 (mejoras)
+var VERSION_WEB = 'RC 2';   // versión candidata; al aprobarse en campo: 1.0, luego 1.0.1 (arreglos) y 1.1, 1.2 (mejoras)
 
 /* La dirección /exec de la implementación vive en config.js, para cambiarla
    sin tocar este archivo. Dentro de Apps Script no hace falta. */
@@ -1306,6 +1360,295 @@ function ponerOjos(raiz) {
 }
 document.addEventListener('DOMContentLoaded', function () { ponerOjos(); });
 if (document.readyState !== 'loading') ponerOjos();
+/* ==========================================================================
+ *  INDICADORES (para gerencia)
+ *  Todo se calcula aquí con la programación del teléfono, así funciona sin
+ *  señal. Una "visita debida" es una ventana que ya abrió (en ventana,
+ *  vencida, omitida o hecha); las próximas no cuentan. El período de una
+ *  visita es su fecha si se hizo, o el inicio de su ventana si no.
+ * ========================================================================== */
+var IND = { zona: '', finca: '', mes: '', cat: '', periodo: 'cat', todo: {} };
+var IND_MAX = 12;   // filas visibles antes de "Ver todas"
+var CAL_MAPA = null;
+var EST_AV = [['aTiempo', 'Hecha a tiempo', '#1E9E4A'], ['tarde', 'Hecha fuera de ventana', '#8CC63F'],
+              ['ventana', 'En ventana', '#E8A317'], ['vencida', 'Vencida', '#D32F2F'], ['omitida', 'Omitida', '#9AA3A0']];
+var MESES_N = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+function calDe(iso) {
+  if (!iso) return { mes: '', cat: '', semana: '' };
+  if (!CAL_MAPA) {
+    CAL_MAPA = { m: {}, inicio: '' };
+    ((DATOS && DATOS.calendario) || []).forEach(function (r) { CAL_MAPA.m[r[0]] = { cat: r[1], mes: r[2], semana: r[3], dia: r[4] }; });
+    var l = ((DATOS && DATOS.calendario) || []); if (l.length) CAL_MAPA.inicio = l[0][0];
+  }
+  var x = CAL_MAPA.m[iso], mesN = MESES_N[Number(iso.slice(5, 7)) - 1];
+  /* la SEMANA del catálogo es la semana dentro de la catorcena (1 o 2); para el gráfico se usa la semana de zafra */
+  if (x) return { mes: x.mes || mesN, cat: x.cat, semana: x.dia ? Math.ceil(x.dia / 7) : (x.cat && x.semana ? (x.cat - 1) * 2 + Number(x.semana) : '') };
+  var dia = CAL_MAPA.inicio ? difDias(CAL_MAPA.inicio, iso) + 1 : 0;
+  return { mes: mesN, cat: dia > 0 ? Math.ceil(dia / 14) : '', semana: dia > 0 ? Math.ceil(dia / 7) : '' };
+}
+
+/** Registros: una fila por visita debida (y las extras, sólo para el control). */
+function registrosIndicadores() {
+  var out = [];
+  AGENDA.forEach(function (it) {
+    if (it.estado === 'RENOVAR' || !it.visitas) return;
+    var base = { zona: String(it.zona), finca: it.finca, lote: it.lote, area: Number(it.area) || 0, sup: it.sup || 'Sin asignar' };
+    it.visitas.forEach(function (v) {
+      if (v.estado === 'PROXIMA') return;
+      var r = Object.assign({ n: v.n, desde: v.ini, hasta: v.fin }, base), h = v.hecha;
+      if (h) {
+        r.fecha = h[1]; r.control = Number(h[2]); r.dom = h[4] || ''; r.quien = h[5] || ''; r.prop = h[7] || '';
+        r.est = r.fecha >= v.ini && r.fecha <= v.fin ? 'aTiempo' : 'tarde';
+      } else r.est = v.estado === 'EN_VENTANA' ? 'ventana' : v.estado === 'VENCIDA' ? 'vencida' : 'omitida';
+      var c = calDe(r.fecha || r.desde); r.mes = c.mes; r.cat = c.cat; r.semana = c.semana; r.ref = r.fecha || r.desde;
+      out.push(r);
+    });
+    if (it.extra) {
+      var e = Object.assign({ n: 0, est: 'extra', fecha: it.extra[1], control: Number(it.extra[2]), dom: it.extra[4] || '', quien: it.extra[5] || '', prop: it.extra[7] || '' }, base);
+      var ce = calDe(e.fecha); e.mes = ce.mes; e.cat = ce.cat; e.semana = ce.semana; e.ref = e.fecha;
+      out.push(e);
+    }
+  });
+  return out;
+}
+
+function fueraDeRango(control) { var c = claseCob(100 - control); return c === 'MEDIA' || c === 'ALTA'; }
+
+function pintarIndicadores() {
+  if (!AGENDA || !AGENDA.length) { $('iKpis').innerHTML = '<div class="sin-datos">Todavía no hay programación cargada.</div>'; return; }
+  CAL_MAPA = null;
+  var todos = registrosIndicadores();
+  /* filtros (las opciones salen de los datos; finca depende de la zona) */
+  var uniq = function (f, arr) { var o = {}; arr.forEach(function (r) { var v = f(r); if (v !== '' && v != null) o[v] = r.ref; }); return o; };
+  var zonas = Object.keys(uniq(function (r) { return r.zona; }, todos)).sort(function (a, b) { return a - b; });
+  var fincas = Object.keys(uniq(function (r) { return r.finca; }, todos.filter(function (r) { return !IND.zona || r.zona === IND.zona; }))).sort();
+  if (IND.finca && fincas.indexOf(IND.finca) < 0) IND.finca = '';
+  var mesesO = uniq(function (r) { return r.mes; }, todos), meses = Object.keys(mesesO).sort(function (a, b) { return mesesO[a] < mesesO[b] ? -1 : 1; });
+  var cats = Object.keys(uniq(function (r) { return r.cat; }, todos.filter(function (r) { return !IND.mes || r.mes === IND.mes; }))).sort(function (a, b) { return a - b; });
+  if (IND.cat && cats.indexOf(String(IND.cat)) < 0) IND.cat = '';
+  var sel = function (id, lab, val, ops, rot) {
+    return '<div><label for="' + id + '">' + lab + '</label><select id="' + id + '" onchange="IND.' + id.slice(2) + '=this.value;pintarIndicadores()">' +
+      '<option value="">Todas</option>' + ops.map(function (o) { return '<option value="' + h(o) + '"' + (String(val) === String(o) ? ' selected' : '') + '>' + h(rot ? rot(o) : o) + '</option>'; }).join('') + '</select></div>';
+  };
+  $('iFiltros').innerHTML = sel('i_zona', 'Zona', IND.zona, zonas, function (z) { return 'Zona ' + z; }) + sel('i_finca', 'Finca', IND.finca, fincas) +
+    sel('i_mes', 'Mes', IND.mes, meses) + sel('i_cat', 'Catorcena', IND.cat, cats, function (c) { return 'Catorcena ' + c; }) +
+    ((IND.zona || IND.finca || IND.mes || IND.cat) ? '<button class="btn chico sec" onclick="IND.zona=IND.finca=IND.mes=IND.cat=\'\';pintarIndicadores()">Quitar filtros</button>' : '');
+  var R = todos.filter(function (r) {
+    return (!IND.zona || r.zona === IND.zona) && (!IND.finca || r.finca === IND.finca) && (!IND.mes || r.mes === IND.mes) && (!IND.cat || String(r.cat) === String(IND.cat));
+  });
+  var deb = R.filter(function (r) { return r.est !== 'extra'; });
+  var hechas = deb.filter(function (r) { return r.est === 'aTiempo' || r.est === 'tarde'; });
+  var aTiempo = deb.filter(function (r) { return r.est === 'aTiempo'; }).length;
+  var vencidas = deb.filter(function (r) { return r.est === 'vencida'; }).length, enVentana = deb.filter(function (r) { return r.est === 'ventana'; }).length;
+  var omitidas = deb.filter(function (r) { return r.est === 'omitida'; }).length;
+  /* control: última visita de cada lote dentro del filtro */
+  var ult = {};
+  R.forEach(function (r) { if (r.control == null || isNaN(r.control)) return; var k = normLote(r.lote); if (!ult[k] || r.fecha > ult[k].fecha) ult[k] = r; });
+  var lotesC = Object.keys(ult).map(function (k) { return ult[k]; });
+  var sumA = 0, sumC = 0; lotesC.forEach(function (r) { var a = r.area || 1; sumA += a; sumC += r.control * a; });
+  var ctrlProm = sumA ? sumC / sumA : null;
+  var fuera = lotesC.filter(function (r) { return fueraDeRango(r.control); }).sort(function (a, b) { return a.control - b.control; });
+  var haFuera = fuera.reduce(function (a, r) { return a + r.area; }, 0), haVis = lotesC.reduce(function (a, r) { return a + r.area; }, 0);
+  var pct = function (a, b) { return b ? Math.round(a / b * 100) : 0; };
+  var limite = 100 - ((DATOS.umbrales || [5, 15, 30])[1]);   // por debajo: regular o bajo
+  $('iBajada').innerHTML = 'Avance de las visitas y control logrado' + (IND.zona || IND.finca || IND.mes || IND.cat ? ' · <b>con filtros</b>' : '') +
+    '. Fuera de rango = control menor de ' + limite + ' % (regular o bajo).';
+  var kpi = function (cls, v, t, sub, tip) { return '<div class="kpi ' + cls + '" title="' + h(tip || '') + '"><b>' + v + '</b><span>' + t + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; };
+  $('iKpis').innerHTML =
+    kpi('hecha', pct(hechas.length, deb.length) + ' %', 'Cumplimiento', hechas.length + ' de ' + deb.length + ' visitas debidas', 'Visitas hechas entre las que ya debían hacerse (ventana abierta o pasada).') +
+    kpi('', pct(aTiempo, hechas.length) + ' %', 'Hechas a tiempo', aTiempo + ' dentro de su ventana', 'De las visitas hechas, cuántas se hicieron dentro de su ventana.') +
+    kpi(vencidas ? 'vencida' : '', vencidas + enVentana, 'Pendientes', vencidas + ' vencidas · ' + enVentana + ' en ventana', 'Visitas que todavía se deben hacer.') +
+    kpi(omitidas ? 'gris' : '', omitidas, 'Omitidas', 'ya no se alcanzaron', 'Visitas cuya oportunidad ya pasó sin hacerse.') +
+    kpi('', ctrlProm == null ? '—' : num(ctrlProm, 1) + ' %', 'Control promedio', lotesC.length + ' lotes · ' + num(haVis, 0) + ' ha', 'Promedio ponderado por área, de la última visita de cada lote.') +
+    kpi(fuera.length ? 'malo' : 'hecha', fuera.length, 'Lotes fuera de rango', num(haFuera, 0) + ' ha · ' + pct(fuera.length, lotesC.length) + ' % de los visitados', 'Lotes cuya última visita tuvo control regular o bajo.');
+
+  var leyAv = EST_AV.map(function (e) { return '<span><i style="background:' + e[2] + '"></i>' + e[1] + '</span>'; }).join('');
+  ['lgAvance1', 'lgAvance2', 'lgAvance3'].forEach(function (id) { $(id).innerHTML = leyAv; });
+  var agrupar = function (f) {
+    var g = {};
+    deb.forEach(function (r) { var k = f(r); var x = g[k] || (g[k] = { nombre: k, aTiempo: 0, tarde: 0, ventana: 0, vencida: 0, omitida: 0, total: 0, orden: r.ref }); x[r.est]++; x.total++; if (r.ref < x.orden) x.orden = r.ref; });
+    return Object.keys(g).map(function (k) { var x = g[k]; x.hechas = x.aTiempo + x.tarde; x.pct = x.total ? x.hechas / x.total : 0; return x; });
+  };
+  barrasAvance($('gSup'), agrupar(function (r) { return r.sup; }).sort(function (a, b) { return b.pct - a.pct || b.total - a.total; }));
+  barrasAvance($('gFinca'), agrupar(function (r) { return r.finca; }).sort(function (a, b) { return a.pct - b.pct || b.total - a.total; }));
+
+  /* en el tiempo */
+  var per = IND.periodo, rotPer = { cat: 'Catorcena', semana: 'Semana', mes: 'Mes' };
+  $('iPeriodo').innerHTML = ['cat', 'semana', 'mes'].map(function (p) {
+    return '<button class="' + (per === p ? 'on' : '') + '" onclick="IND.periodo=\'' + p + '\';pintarIndicadores()">' + rotPer[p] + '</button>';
+  }).join('');
+  var claveP = function (r) { return per === 'mes' ? r.mes : (r[per] === '' ? 'Zafra ant.' : (per === 'cat' ? 'C' : 'S') + r[per]); };
+  /* por catorcena o semana sólo la zafra del calendario; lo anterior se cuenta aparte */
+  var ANT = 'Zafra ant.', gp = agrupar(claveP).sort(function (a, b) { return a.orden < b.orden ? -1 : 1; });
+  var ant = gp.filter(function (x) { return x.nombre === ANT; })[0];
+  columnasAvance($('gPeriodo'), gp.filter(function (x) { return x.nombre !== ANT; }));
+  if (ant && gp.length > 1) $('gPeriodo').insertAdjacentHTML('beforeend', '<div class="sub" style="font-size:12px;color:var(--tenue);margin-top:4px">' + ant.total +
+    ' visitas debidas antes del inicio de esta zafra no se muestran aquí (vea por Mes).</div>');
+  if (per !== 'mes' && !((DATOS && DATOS.calendario) || []).length)
+    $('gPeriodo').insertAdjacentHTML('afterbegin', '<div class="sin-datos" style="padding:4px 0 8px;text-align:left">El calendario de zafra (FECHA · CAT · MES · SEMANA) no está en el Catálogo; use la vista por mes.</div>');
+  $('iPerSub').textContent = 'por ' + rotPer[per].toLowerCase() + ' · ponderado por área';
+  var cp = {};
+  R.forEach(function (r) { if (r.control == null || isNaN(r.control)) return; var k = claveP(r), x = cp[k] || (cp[k] = { nombre: k, sa: 0, sc: 0, n: 0, orden: r.ref }); var a = r.area || 1; x.sa += a; x.sc += r.control * a; x.n++; if (r.ref < x.orden) x.orden = r.ref; });
+  delete cp['Zafra ant.'];
+  columnasControl($('gControl'), Object.keys(cp).map(function (k) { var x = cp[k]; return { nombre: k, valor: x.sc / x.sa, n: x.n, orden: x.orden }; })
+    .sort(function (a, b) { return a.orden < b.orden ? -1 : 1; }), limite);
+
+  /* rangos de control */
+  var clases = rangosControl().map(function (x) { return { clase: x[0], nombre: ROT_CLASE[x[0]] + ' ' + x[1], color: COLOR_CLASE[x[0]], n: 0, ha: 0 }; });
+  lotesC.forEach(function (r) { var c = claseCob(100 - r.control); clases.forEach(function (x) { if (x.clase === c) { x.n++; x.ha += r.area; } }); });
+  barrasSimples($('gRangos'), clases.map(function (x) { return { nombre: x.nombre, valor: x.n, color: x.color, etiqueta: x.n + ' lotes · ' + num(x.ha, 0) + ' ha',
+    tip: x.nombre + '<br>' + x.n + ' lotes · ' + num(x.ha, 1) + ' ha' }; }));
+
+  /* malezas */
+  var mz = {}; lotesC.forEach(function (r) { if (r.dom) mz[r.dom] = (mz[r.dom] || 0) + 1; });
+  barrasSimples($('gMalezas'), Object.keys(mz).map(function (k) { return { nombre: k, valor: mz[k], color: '#5B7F67', etiqueta: mz[k] + ' lotes', tip: k + '<br>principal en ' + mz[k] + ' lotes' }; })
+    .sort(function (a, b) { return b.valor - a.valor; }).slice(0, 8));
+
+  /* control por finca */
+  var cf = {}; lotesC.forEach(function (r) { var x = cf[r.finca] || (cf[r.finca] = { sa: 0, sc: 0, n: 0, fuera: 0 }); var a = r.area || 1; x.sa += a; x.sc += r.control * a; x.n++; if (fueraDeRango(r.control)) x.fuera++; });
+  barrasSimples($('gCtrlFinca'), Object.keys(cf).map(function (k) { var x = cf[k], v = x.sc / x.sa;
+    return { nombre: k, valor: v, color: COLOR_CLASE[claseCob(100 - v)], etiqueta: num(v, 1) + ' %', tip: k + '<br>control ' + num(v, 1) + ' % · ' + x.n + ' lotes' + (x.fuera ? '<br>' + x.fuera + ' fuera de rango' : '') }; })
+    .sort(function (a, b) { return a.valor - b.valor; }), 100, limite);
+
+  /* tabla */
+  IND_FUERA = fuera;
+  $('gFuera').innerHTML = !fuera.length ? '<div class="sin-datos">Ningún lote fuera de rango con estos filtros. 👍</div>' :
+    '<div style="overflow-x:auto"><table class="tabla-fuera"><tr><th>Finca</th><th>Lote</th><th>Visita</th><th>Fecha</th><th>Control</th><th>Maleza principal</th><th>Propuesta</th><th>Supervisor</th></tr>' +
+    recortar($('gFuera'), fuera).map(function (r) {
+      return '<tr><td>' + h(r.finca) + ' <span style="color:var(--tenue)">Z' + h(r.zona) + '</span></td><td><b>' + h(r.lote) + '</b><br><span style="color:var(--tenue)">' + num(r.area, 1) + ' ha</span></td>' +
+        '<td>' + (r.n ? 'V' + r.n : 'Extra') + '</td><td>' + dm(r.fecha) + '</td>' +
+        '<td><span class="ctrl" style="background:' + COLOR_CLASE[claseCob(100 - r.control)] + '">' + num(r.control, 0) + ' %</span></td>' +
+        '<td>' + h(r.dom || '—') + '</td><td>' + h(r.prop || '—') + '</td><td>' + h(r.quien || r.sup) + '</td></tr>';
+    }).join('') + '</table></div>' + botonVerTodo($('gFuera'), fuera.length);
+  prepararTip();
+}
+var IND_FUERA = [];
+
+/* ---------- gráficos (SVG, sin librerías: funcionan sin señal) ---------- */
+/** Ancho real del gráfico, para que el texto quede a su tamaño en teléfono y escritorio. */
+function anchoG(el) { return Math.max(300, Math.round(el.clientWidth || (el.parentNode && el.parentNode.clientWidth) || 640)); }
+function svgTexto(x, y, t, extra) { return '<text x="' + x + '" y="' + y + '" ' + (extra || '') + '>' + h(t) + '</text>'; }
+
+/** Barras horizontales apiladas del avance, una por supervisor/finca. */
+function botonVerTodo(el, total) {
+  if (total <= IND_MAX) return '';
+  var on = IND.todo[el.id];
+  return '<button class="btn chico sec ver-todo" onclick="IND.todo[\'' + el.id + '\']=' + !on + ';pintarIndicadores()">' + (on ? 'Ver menos' : 'Ver las ' + total) + '</button>';
+}
+function recortar(el, filas) { return IND.todo[el.id] ? filas : filas.slice(0, IND_MAX); }
+function barrasAvance(el, todas) {
+  if (!todas.length) { el.innerHTML = '<div class="sin-datos">Sin visitas debidas con estos filtros.</div>'; return; }
+  var filas = recortar(el, todas);
+  var W = anchoG(el), eti = W < 480 ? 104 : 150, der = 92, alto = 22, sep = 12, top = 4, H = top + filas.length * (alto + sep), corte = W < 480 ? 14 : 22;
+  var max = Math.max.apply(null, filas.map(function (f) { return f.total; }));
+  var esc = (W - eti - der) / max, o = '';
+  filas.forEach(function (f, i) {
+    var y = top + i * (alto + sep), x = eti;
+    o += svgTexto(eti - 8, y + alto / 2 + 4, f.nombre.length > corte ? f.nombre.slice(0, corte - 1) + '…' : f.nombre, 'text-anchor="end" font-size="12"');
+    EST_AV.forEach(function (e, k) {
+      var v = f[e[0]]; if (!v) return;
+      var w = v * esc;
+      o += '<rect x="' + (x + (k ? 1 : 0)) + '" y="' + y + '" width="' + Math.max(1, w - (k ? 2 : 1)) + '" height="' + alto + '" rx="3" fill="' + e[2] + '" data-tip="' +
+        h('<b>' + h(f.nombre) + '</b><br>' + e[1] + ': ' + v + ' de ' + f.total + ' (' + Math.round(v / f.total * 100) + ' %)') + '"/>';
+      x += w;
+    });
+    o += svgTexto(x + 8, y + alto / 2 + 4, Math.round(f.pct * 100) + ' %', 'class="val" font-size="13"') +
+         svgTexto(x + 46, y + alto / 2 + 4, f.hechas + '/' + f.total, 'font-size="11.5"');
+  });
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Avance">' + o + '</svg>' + botonVerTodo(el, todas.length);
+}
+
+/** Columnas apiladas del avance por período. */
+function columnasAvance(el, filas) {
+  if (!filas.length) { el.innerHTML = '<div class="sin-datos">Sin visitas debidas con estos filtros.</div>'; return; }
+  var W = anchoG(el), H = 230, abajo = 26, arriba = 22, izq = 34, n = filas.length;
+  var max = Math.max.apply(null, filas.map(function (f) { return f.total; }));
+  var paso = (W - izq) / n, ancho = Math.min(46, paso * 0.62), esc = (H - abajo - arriba) / max, o = '';
+  [0, 0.5, 1].forEach(function (t) { var y = H - abajo - t * max * esc; o += '<line class="eje" x1="' + izq + '" x2="' + W + '" y1="' + y + '" y2="' + y + '"/>' + svgTexto(izq - 6, y + 4, Math.round(t * max), 'text-anchor="end" font-size="11"'); });
+  filas.forEach(function (f, i) {
+    var x = izq + i * paso + (paso - ancho) / 2, y = H - abajo;
+    EST_AV.forEach(function (e, k) {
+      var v = f[e[0]]; if (!v) return;
+      var hh = v * esc;
+      o += '<rect x="' + x + '" y="' + (y - hh + (k ? 1 : 0)) + '" width="' + ancho + '" height="' + Math.max(1, hh - (k ? 2 : 0)) + '" rx="3" fill="' + e[2] + '" data-tip="' +
+        h('<b>' + h(f.nombre) + '</b><br>' + e[1] + ': ' + v + ' de ' + f.total) + '"/>';
+      y -= hh;
+    });
+    if (paso >= 34) o += svgTexto(x + ancho / 2, y - 6, Math.round(f.pct * 100) + '%', 'text-anchor="middle" class="val" font-size="11.5"');
+    if (paso >= 30 || i % Math.ceil(30 / paso) === 0) o += svgTexto(x + ancho / 2, H - 8, f.nombre, 'text-anchor="middle" font-size="11"');
+  });
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Avance por período">' + o + '</svg>';
+}
+
+/** Columnas del control promedio por período, con la línea del límite de rango. */
+function columnasControl(el, filas, limite) {
+  if (!filas.length) { el.innerHTML = '<div class="sin-datos">Sin visitas hechas con estos filtros.</div>'; return; }
+  var W = anchoG(el), H = 220, abajo = 26, arriba = 22, izq = 34, der = 58, n = filas.length;
+  var paso = (W - izq - der) / n, ancho = Math.min(40, paso * 0.6), esc = (H - abajo - arriba) / 100, o = '';
+  [0, 50, 100].forEach(function (t) { var y = H - abajo - t * esc; o += '<line class="eje" x1="' + izq + '" x2="' + W + '" y1="' + y + '" y2="' + y + '"/>' + svgTexto(izq - 6, y + 4, t + '%', 'text-anchor="end" font-size="11"'); });
+  filas.forEach(function (f, i) {
+    var x = izq + i * paso + (paso - ancho) / 2, hh = f.valor * esc, y = H - abajo - hh;
+    o += '<rect x="' + x + '" y="' + y + '" width="' + ancho + '" height="' + hh + '" rx="4" fill="' + COLOR_CLASE[claseCob(100 - f.valor)] + '" data-tip="' +
+      h('<b>' + h(f.nombre) + '</b><br>Control ' + num(f.valor, 1) + ' % · ' + f.n + ' visitas') + '"/>';
+    if (paso >= 26) o += svgTexto(x + ancho / 2, H - abajo - 6 - (hh > 22 ? 0 : hh), num(f.valor, 0), 'text-anchor="middle" font-size="11" style="fill:#fff;font-weight:700"'.replace('fill:#fff', hh > 22 ? 'fill:#fff' : 'fill:#2F3A33'));
+    if (paso >= 30 || i % Math.ceil(30 / paso) === 0) o += svgTexto(x + ancho / 2, H - 8, f.nombre, 'text-anchor="middle" font-size="11"');
+  });
+  var yl = H - abajo - limite * esc;
+  o += '<line x1="' + izq + '" x2="' + (W - der + 4) + '" y1="' + yl + '" y2="' + yl + '" stroke="#C62828" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+       svgTexto(W - der + 8, yl - 2, 'límite', 'font-size="11" style="fill:#C62828;font-weight:700"') + svgTexto(W - der + 8, yl + 11, limite + ' %', 'font-size="11" style="fill:#C62828;font-weight:700"');
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Control por período">' + o + '</svg>';
+}
+
+/** Barras horizontales simples (con escala fija opcional y línea de límite). */
+function barrasSimples(el, todas, maxFijo, limite) {
+  if (!todas.length || !todas.some(function (f) { return f.valor; })) { el.innerHTML = '<div class="sin-datos">Sin datos con estos filtros.</div>'; return; }
+  var filas = recortar(el, todas);
+  var W = anchoG(el), eti = W < 480 ? 104 : 150, der = W < 480 ? 112 : 150, alto = 20, sep = 10, top = 4, H = top + filas.length * (alto + sep) + (limite ? 16 : 0), corte = W < 480 ? 17 : 22;
+  var max = maxFijo || Math.max.apply(null, filas.map(function (f) { return f.valor; })) || 1, esc = (W - eti - der) / max, o = '';
+  filas.forEach(function (f, i) {
+    var y = top + i * (alto + sep), w = Math.max(f.valor ? 2 : 0, f.valor * esc);
+    o += svgTexto(eti - 8, y + alto / 2 + 4, f.nombre.length > corte ? f.nombre.slice(0, corte - 1) + '…' : f.nombre, 'text-anchor="end" font-size="12"');
+    o += '<rect x="' + eti + '" y="' + y + '" width="' + w + '" height="' + alto + '" rx="4" fill="' + f.color + '" data-tip="' + h(f.tip || '') + '"/>';
+    var xe = eti + w + 8;
+    if (limite && Math.abs(xe - (eti + limite * esc)) < 50 && xe < eti + limite * esc + 4) xe = eti + limite * esc + 6;
+    o += svgTexto(xe, y + alto / 2 + 4, f.etiqueta, 'font-size="12" class="val"');
+  });
+  if (limite) {
+    var xl = eti + limite * esc;
+    o += '<line x1="' + xl + '" x2="' + xl + '" y1="0" y2="' + (H - 14) + '" stroke="#C62828" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+         svgTexto(xl, H - 2, 'límite ' + limite + ' %', 'text-anchor="middle" font-size="11" style="fill:#C62828"');
+  }
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' + o + '</svg>' + botonVerTodo(el, todas.length);
+}
+
+/* globo de información al pasar o tocar una barra */
+window.addEventListener('resize', function () {
+  clearTimeout(window.__indRs); window.__indRs = setTimeout(function () { var t = $('tab-indicadores'); if (t && !t.classList.contains('oculto')) pintarIndicadores(); }, 250);
+});
+function prepararTip() {
+  if (prepararTip.listo) return; prepararTip.listo = true;
+  var tip = $('tipG');
+  var mostrarTip = function (e) {
+    var t = e.target.closest && e.target.closest('[data-tip]');
+    if (!t || !t.closest('#tab-indicadores') || !t.getAttribute('data-tip')) { tip.classList.add('oculto'); return; }
+    tip.innerHTML = t.getAttribute('data-tip'); tip.classList.remove('oculto');
+    var x = Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 12), y = e.clientY - tip.offsetHeight - 12;
+    tip.style.left = Math.max(8, x) + 'px'; tip.style.top = (y < 8 ? e.clientY + 16 : y) + 'px';
+  };
+  document.addEventListener('pointermove', mostrarTip);
+  document.addEventListener('pointerdown', mostrarTip);
+  document.addEventListener('scroll', function () { tip.classList.add('oculto'); }, true);
+}
+
+function exportarFueraRango() {
+  var filas = [['ZONA', 'FINCA', 'LOTE', 'AREA_HA', 'VISITA', 'FECHA', 'CONTROL_PCT', 'MALEZA_PRINCIPAL', 'PROPUESTA', 'SUPERVISOR', 'MES', 'CATORCENA', 'SEMANA']]
+    .concat(IND_FUERA.map(function (r) { return [r.zona, r.finca, r.lote, r.area, r.n ? 'V' + r.n : 'Extra', dmy(r.fecha), r.control, r.dom, r.prop, r.quien || r.sup, r.mes, r.cat, r.semana]; }));
+  var csv = '﻿' + filas.map(function (f) { return f.map(function (v) { v = v == null ? '' : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';'); }).join('\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'lotes_fuera_de_rango_' + hoyISO() + '.csv'; a.click();
+}
+
 /* ------------------------------------------------ ayudas (signo ?) */
 function textoVentanas(cultivo) {
   var ven = ((PROG && PROG.ventanas) || (DATOS && DATOS.ventanas) || {})[cultivo] || [];
@@ -1546,11 +1889,12 @@ var TAB = 'tablero';
 function verTab(t, desdeAtras) {
   if (!desdeAtras && TAB && TAB !== t) { HIST_TABS.push(TAB); if (HIST_TABS.length > 30) HIST_TABS.shift(); }
   TAB = t; LS.set('tab', t);
-  ['tablero', 'plan', 'mapa', 'visitas', 'reportes', 'admin'].forEach(function (x) { $('tab-' + x).classList.toggle('oculto', x !== t); });
+  ['tablero', 'indicadores', 'plan', 'mapa', 'visitas', 'reportes', 'admin'].forEach(function (x) { $('tab-' + x).classList.toggle('oculto', x !== t); });
   Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('on', b.dataset.tab === t); });
   window.scrollTo(0, 0);
   if (t === 'mapa') mapaIniciar(); else yoParar();
   if (t === 'plan') pintarPlan();
+  if (t === 'indicadores') pintarIndicadores();
   if (t === 'visitas') cargarVisitas();
   if (t === 'reportes') reporteIniciar();
   if (t === 'admin') adminIniciar();
@@ -1679,7 +2023,7 @@ function versionMayor(a, b) {
 }
 function etiquetaApk(v) {
   var n = numerosVersion(v); if (!n.length) return '';
-  if (/rc/i.test(v)) return 'RC 1 (compilación ' + n[n.length - 1] + ')';
+  if (/rc/i.test(v)) return 'RC 2 (compilación ' + n[n.length - 1] + ')';
   return (n[0] < 1 ? 'Beta ' : '') + n.join('.');
 }
 function hayApkNueva() { return EN_APK && APK_ULTIMA && APK_ULTIMA.version && versionMayor(APK_ULTIMA.version, VERSION_APK); }
