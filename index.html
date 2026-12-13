@@ -415,6 +415,8 @@
   .m-capturas{position:absolute;left:50%;transform:translateX(-50%);top:60px;z-index:960;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:92%}
   .m-capturas button{border:0;border-radius:24px;padding:11px 18px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;
     background:var(--verde);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);display:flex;gap:8px;align-items:center}
+  .m-capturas .cap-abierta{display:flex;gap:4px}
+  .m-capturas button.quitar{padding:8px 12px;color:#C62828}
   .m-capturas button.otra{background:#fff;color:var(--verde-osc);font-size:13px;padding:8px 14px}
   .yo-marca{pointer-events:none}
   .yo-marca .punto{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#1A73E8;border:3px solid #fff;
@@ -763,7 +765,7 @@
 </div>
 <div class="hoja oculto" id="hoja">
   <div class="barra">
-    <button onclick="cerrarCaptura()" aria-label="Cerrar">×</button>
+    <button onclick="cancelarCaptura()" aria-label="Cerrar">×</button>
     <div style="min-width:0;flex:1"><b id="cTitulo">Lote</b><span id="cSub"></span></div>
     <button class="ver-mapa" onclick="verMapaDesdeCaptura()" aria-label="Ver el mapa sin cerrar la captura" title="Ver el mapa sin cerrar la captura">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mapa</span></button>
@@ -843,7 +845,7 @@
     </div>
     <div id="cAviso"></div>
   </div>
-  <div class="pie"><button class="btn sec" style="flex:0 0 auto" onclick="cerrarCaptura()">Cancelar</button>
+  <div class="pie"><button class="btn sec" style="flex:0 0 auto" onclick="cancelarCaptura()">Cancelar</button>
     <button class="btn" id="cGuardar" onclick="guardarCaptura()">Guardar visita</button></div>
 </div>
 
@@ -2660,6 +2662,31 @@ function abrirCaptura(lote, n) {
   iniciarGPS();
 }
 
+/** Cancelar: si no hay nada llenado se cierra y no queda nada; si hay algo, se pregunta qué hacer. */
+function capturaConDatos(c) {
+  return !!c && (c.control != null || (c.fotos || []).length || c.obs || (c.focos || []).length || (c.puntos || []).some(function (p) { return p.control != null; }));
+}
+function cancelarCaptura() {
+  if (!CAP) return;
+  if (CAP.puntos) guardarPunto();
+  if (!capturaConDatos(CAP)) { descartarCaptura(true); return; }
+  abrirModal('<h3 style="margin-top:0">¿Qué hago con la captura del lote ' + h(CAP.lote) + '?</h3>' +
+    '<p class="sub">Tiene datos llenados que todavía no se han guardado como visita.</p>' +
+    '<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">' +
+    '<button class="btn sec" onclick="cerrarModal();guardarBorrador();cerrarCaptura(true);">Dejarla abierta para seguir después</button>' +
+    '<button class="btn peligro" onclick="cerrarModal();descartarCaptura(true)">Descartarla (se borra lo llenado)</button>' +
+    '<button class="btn" onclick="cerrarModal()">Seguir llenando</button></div>');
+}
+function descartarCaptura(sinPreguntar, lote) {
+  lote = lote || (CAP && CAP.lote);
+  if (!lote) return;
+  if (!sinPreguntar && !confirm('¿Descartar la captura del lote ' + lote + '? Se borra lo llenado.')) return;
+  quitarBorrador(lote);
+  if (CAP && normLote(CAP.lote) === normLote(lote)) { CAP = null; cerrarCaptura(true); }
+  else pintarCapturasAbiertas();
+  toast('Captura del lote ' + lote + ' descartada.');
+}
+
 function cerrarCaptura(sinPreguntar) {
   if (!sinPreguntar && CAP && (CAP.control != null || CAP.fotos.length || CAP.obs || (CAP.puntos || []).some(function (p) { return p.control != null; })) &&
       !confirm('¿Salir? Lo llenado queda como borrador en este teléfono.')) return;
@@ -2743,7 +2770,8 @@ function pintarCapturasAbiertas() {
   Object.keys(b).forEach(function (k) {
     if (k === actual) return;
     var c = b[k].cap, n = (c.puntos || []).filter(function (p) { return p.control != null; }).length;
-    html += '<button class="otra" onclick="volverACaptura(\'' + h(b[k].lote) + '\')">Captura abierta · ' + h(b[k].lote) + ' (' + n + ' punto' + (n === 1 ? '' : 's') + ')</button>';
+    html += '<span class="cap-abierta"><button class="otra" onclick="volverACaptura(\'' + h(b[k].lote) + '\')">Captura abierta · ' + h(b[k].lote) + ' (' + n + ' punto' + (n === 1 ? '' : 's') + ')</button>' +
+      '<button class="otra quitar" onclick="descartarCaptura(false, \'' + h(b[k].lote) + '\')" title="Descartar esta captura" aria-label="Descartar">✕</button></span>';
   });
   e.innerHTML = html;
 }
