@@ -6,7 +6,7 @@ name: App Android (APK)
 on:
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/apk.yml']
+    paths: ['android/**']   # sólo si cambia el marco de Android
   workflow_dispatch:
 
 permissions:

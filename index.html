@@ -1915,7 +1915,7 @@ function abrirApp() {
   $('mNombre').textContent = SES.nombre;
   $('mRol').textContent = SES.rol + (SES.zona ? ' · zona ' + SES.zona : '');
   $('navAdmin').classList.toggle('oculto', SES.rol !== 'ADMIN');
-  $('pieLat').textContent = 'Visitas de Malezas · ' + VERSION_WEB + (VERSION_APK ? ' · app ' + etiquetaApk(VERSION_APK) : '');
+  $('pieLat').textContent = 'Visitas de Malezas · ' + VERSION_WEB;
   pintarTarjetaApp();
   $('pieApp').textContent = (DATOS.titulo || '') + ' · ' + (DATOS.credito || '') + ' · ' + (DATOS.actualizado || '') + ' · ' + VERSION_WEB;
   prepararIndices();
@@ -2103,7 +2103,11 @@ function etiquetaApk(v) {
   if (/rc/i.test(v)) return 'RC 2 (compilación ' + n[n.length - 1] + ')';
   return (n[0] < 1 ? 'Beta ' : '') + n.join('.');
 }
-function hayApkNueva() { return EN_APK && APK_ULTIMA && APK_ULTIMA.version && versionMayor(APK_ULTIMA.version, VERSION_APK); }
+/* La app de Android sólo es el marco: las pantallas y funciones llegan solas desde la página.
+   Sólo se pide reinstalar si cambió el marco (código de Android). Cuando eso pase,
+   se sube APK_MINIMA a la versión nueva; mientras tanto, ningún teléfono ve el aviso. */
+var APK_MINIMA = '0';
+function hayApkNueva() { return EN_APK && !!VERSION_APK && versionMayor(APK_MINIMA, VERSION_APK) && APK_ULTIMA && APK_ULTIMA.version && versionMayor(APK_ULTIMA.version, VERSION_APK); }
 function revisarApk() {
   if (EN_APPS_SCRIPT || navigator.onLine === false) return Promise.resolve();
   if (APK_ULTIMA && Date.now() - APK_ULTIMA.revisado < 6 * 3600 * 1000) return Promise.resolve();
@@ -2129,7 +2133,7 @@ function pintarTarjetaApp() {
     t.innerHTML = nueva
       ? '<b>Hay una versión nueva: ' + h(etiquetaApk(ult)) + '</b><p>Tiene la ' + h(etiquetaApk(VERSION_APK)) + '. Descárguela e instálela encima; no se pierde nada.</p>' +
         '<button class="btn chico ancho" onclick="bajarApk()">Actualizar app</button>'
-      : '<b>App al día</b><p>Versión ' + h(etiquetaApk(VERSION_APK)) + (ult ? ' · última publicada ' + h(etiquetaApk(ult)) : '') + '.</p>' +
+      : '<b>App al día · ' + h(VERSION_WEB) + '</b><p>Las mejoras llegan solas al abrir la app con señal; no hay que descargar nada.</p>' +
         '<button class="btn chico sec ancho" onclick="APK_ULTIMA=null;revisarApk()">Buscar actualización</button>';
     return;
   }
