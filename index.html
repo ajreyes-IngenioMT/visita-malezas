@@ -680,7 +680,7 @@
         <div><label for="hDesde">Desde</label><input type="date" id="hDesde"></div>
         <div><label for="hHasta">Hasta</label><input type="date" id="hHasta"></div>
         <div><label for="hFinca">Finca</label><select id="hFinca"></select></div>
-        <div><label for="hSup">Supervisor</label><select id="hSup" onchange="cargarVisitas()"></select></div>
+        <div id="hSupCaja"><label for="hSup">Supervisor</label><select id="hSup" onchange="cargarVisitas()"></select></div>
         <div style="flex:0 0 auto;min-width:0"><button class="btn" onclick="cargarVisitas()">Buscar</button></div>
       </div></div>
       <div id="hLista"></div>
@@ -701,6 +701,7 @@
           <div><label for="rHasta">Hasta</label><input type="date" id="rHasta"></div>
           <div><label for="rZona">Zona</label><select id="rZona" onchange="llenarFincasDe('rZona','rFinca',true)"></select></div>
           <div><label for="rFinca">Finca</label><select id="rFinca"></select></div>
+          <div id="rSupCaja"><label for="rSup">Supervisor</label><select id="rSup" onchange="reporteBuscar()"></select></div>
           <div style="flex:0 0 auto;min-width:0"><button class="btn" onclick="reporteBuscar()">Buscar visitas</button></div>
         </div>
         <label class="casilla"><input type="checkbox" id="rSoloPend" checked onchange="reporteBuscar()"> Sólo las visitas que todavía no salen en un reporte</label>
@@ -3969,8 +3970,11 @@ function cargarVisitas() {
 }
 
 /** Supervisores para el filtro: primero "Mis visitas" (lo normal), luego todos y cada uno. */
-function llenarSupervisores() {
-  var sel = $('hSup'); if (!sel || sel.options.length) return;
+function llenarSupervisores(id) {
+  id = id || 'hSup';
+  $(id + 'Caja').classList.toggle('oculto', !SES.veEquipo);
+  var sel = $(id); if (!sel || sel.options.length) return;
+  if (!SES.veEquipo) { sel.innerHTML = '<option value="">Mis visitas</option>'; return; }
   var nombres = {};
   (AGENDA || []).forEach(function (it) { if (it.sup) nombres[it.sup] = 1; });
   ((DATOS && DATOS.usuarios) || []).forEach(function (u) { if (u.nombre) nombres[u.nombre] = 1; });
@@ -4061,25 +4065,31 @@ function cargarAvisos() {
   return json(servidor('getAvisos', TOKEN)).then(function (a) { AVISOS = a; LS.set('avisos', a); pintarAvisos(); }).catch(function () {});
 }
 function pintarAvisos() {
-  var a = AVISOS || LS.get('avisos', null), n = a ? a.sinReporte : 0;
+  var a = AVISOS || LS.get('avisos', null), n = a ? a.sinReporte : 0, eq = (a && a.equipo) || [];
   $('navRepN').textContent = n > 99 ? '99+' : n; $('navRepN').classList.toggle('oculto', !n);
-  var txt = !n ? '' : '<b>' + (n === 1 ? 'Tiene 1 visita' : 'Tiene ' + n + ' visitas') + ' sin reporte</b>' +
-    (SES && SES.rol === 'ADMIN' ? ' (de todos los supervisores)' : '') + '. La más antigua es del ' + dmy(a.masVieja) +
+  var txt = !n ? '' : '<b>' + (n === 1 ? 'Tiene 1 visita' : 'Tiene ' + n + ' visitas') + ' sin reporte</b>. La más antigua es del ' + dmy(a.masVieja) +
     (a.diasMasVieja > 0 ? ' (hace ' + a.diasMasVieja + ' días)' : '') + '. Mientras no salgan en un reporte, sus fotos se conservan; ' +
     'cuando salen en uno, quedan en el PDF y a los ' + a.diasFotos + ' días se quitan de Drive.' +
-    '<div style="margin-top:8px"><button class="btn chico" onclick="prepararPendientes()">Hacer el reporte ahora</button></div>';
-  ['tAvisoRep', 'rAvisoRep'].forEach(function (id) { $(id).innerHTML = txt; $(id).classList.toggle('oculto', !n); });
+    '<div style="margin-top:8px"><button class="btn chico" onclick="prepararPendientes()">Hacer mi reporte ahora</button></div>';
+  /* jefatura y administrador: lo pendiente de cada supervisor, sólo para saberlo */
+  if (eq.length) txt += (txt ? '<hr style="border:0;border-top:1px solid rgba(0,0,0,.1);margin:10px 0">' : '') +
+    '<b>Pendientes del equipo:</b> ' + eq.map(function (x) {
+      return h(x.supervisor) + ' <b>' + x.n + '</b>' + (x.dias > 0 ? ' <span style="color:var(--tenue)">(desde hace ' + x.dias + ' días)</span>' : '');
+    }).join(' · ');
+  ['tAvisoRep', 'rAvisoRep'].forEach(function (id) { $(id).innerHTML = txt; $(id).classList.toggle('oculto', !txt); });
 }
 function prepararPendientes() {
   irTab('reportes');
   var a = AVISOS || LS.get('avisos', null);
   if (a && a.masVieja) $('rDesde').value = a.masVieja;
   $('rHasta').value = hoyISO(); $('rZona').value = ''; $('rFinca').value = ''; $('rSoloPend').checked = true;
+  llenarSupervisores('rSup'); if (SES.veEquipo) $('rSup').value = SES.nombre;
   reporteBuscar();
 }
 
 function reporteBuscar() {
-  var f = { desde: $('rDesde').value, hasta: $('rHasta').value, zona: $('rZona').value, finca: $('rFinca').value };
+  llenarSupervisores('rSup');
+  var f = { desde: $('rDesde').value, hasta: $('rHasta').value, zona: $('rZona').value, finca: $('rFinca').value, supervisor: $('rSup').value };
   $('rLista').innerHTML = '<div class="cargando">Buscando…</div>';
   json(servidor('getVisitas', TOKEN, f)).then(function (r) {
     REP.visitas = (r.visitas || []).filter(function (v) { return !$('rSoloPend').checked || !v.enReporte; });
