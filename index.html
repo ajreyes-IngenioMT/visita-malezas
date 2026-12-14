@@ -511,7 +511,13 @@
   .limite{color:var(--rojo);font-weight:700}
   .apoyo{display:inline-block;background:var(--azul-bg);color:var(--azul);font-size:11px;font-weight:900;text-transform:uppercase;
     letter-spacing:.5px;border-radius:8px;padding:1px 6px;vertical-align:1px}
-  .barra-version{position:fixed;top:0;left:0;right:0;z-index:1400;background:var(--azul);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center}
+  /* aviso de versión nueva: abajo y lejos de la barra del teléfono, con botones grandes */
+  .barra-version{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:1400;max-width:480px;margin:0 auto;
+    background:var(--azul);color:#fff;padding:12px 14px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);
+    display:flex;gap:10px;align-items:center;font-weight:700}
+  .barra-version span{flex:1;line-height:1.3}
+  .barra-version .btn{flex:0 0 auto;min-width:0;min-height:44px;padding:10px 18px;background:#fff;color:var(--azul);border-color:#fff}
+  .barra-version .cerrar-v{flex:0 0 auto;width:40px;height:44px;border:0;background:none;color:#fff;font-size:22px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -522,8 +528,9 @@
     <path d="M32 34c0-8-6-13-14-13 0 8 6 13 14 13Z" fill="#8CC63F"/><path d="M32 29c0-9 7-15 16-15 0 9-7 15-16 15Z" fill="#fff"/></symbol>
 </svg>
 
-<div id="barraVersion" class="barra-version oculto"><span>Hay una versión nueva del módulo.</span>
-  <button class="btn chico sec" onclick="entrarVersionNueva()">Actualizar</button></div>
+<div id="barraVersion" class="barra-version oculto" role="status"><span>Hay una versión nueva del módulo.</span>
+  <button class="btn" onclick="entrarVersionNueva()">Actualizar</button>
+  <button class="cerrar-v" onclick="$('barraVersion').classList.add('oculto')" aria-label="Más tarde" title="Más tarde">×</button></div>
 
 <div class="aviso-apk oculto" id="avisoApk"></div>
 
@@ -2219,7 +2226,8 @@ function registrarTrabajador() {
   var recargado = false;
   navigator.serviceWorker.addEventListener('controllerchange', function () { if (!recargado) { recargado = true; location.reload(); } });
 }
-function avisarVersionNueva(w) { SW_ESPERANDO = w; $('barraVersion').classList.remove('oculto'); }
+/* con una captura abierta no se muestra (taparía "Guardar visita"); sale al cerrarla */
+function avisarVersionNueva(w) { SW_ESPERANDO = w; if (!(typeof CAP !== 'undefined' && CAP && !CAP_OCULTA)) $('barraVersion').classList.remove('oculto'); }
 function entrarVersionNueva() { if (SW_ESPERANDO) SW_ESPERANDO.postMessage('ENTRAR_YA'); else location.reload(); }
 window.addEventListener('beforeinstallprompt', function (e) {
   e.preventDefault(); PROMPT_INSTALAR = e;
@@ -2837,6 +2845,7 @@ function cerrarCaptura(sinPreguntar) {
   if (!sinPreguntar && CAP) guardarBorrador();
   CAP = null; CAP_OCULTA = false;
   pintarCapturasAbiertas();
+  if (SW_ESPERANDO) $('barraVersion').classList.remove('oculto');
   if (GPS_W != null && navigator.geolocation) { navigator.geolocation.clearWatch(GPS_W); GPS_W = null; }
   /* si se vino del mapa, se vuelve a él tal como estaba, con el lote ya pintado */
   if (TAB === 'mapa' && LMAPA) setTimeout(function () { LMAPA.invalidateSize(); mapaRepintar(true); }, 60);
