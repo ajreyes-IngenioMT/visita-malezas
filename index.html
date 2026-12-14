@@ -57,6 +57,11 @@
   html[data-tema="oscuro"] .capas-barra .chip-t.on{border-color:#C38FE0;color:#D7B3EE;background:#2E2238}
   html[data-tema="oscuro"] .leaflet-control-zoom a,html[data-tema="oscuro"] .leaflet-bar a{background:#1A231F;color:#E4EAE5;border-color:#33403A}
   html[data-tema="oscuro"] img.logo-claro{filter:brightness(.9)}
+  .nav-n{font-style:normal;margin-left:auto;background:#D97706;color:#fff;border-radius:10px;font-size:11.5px;font-weight:800;padding:1px 7px;line-height:1.5}
+  body.lat-mini .nav-n{position:absolute;margin:0;transform:translate(14px,-10px);font-size:10px;padding:0 5px}
+  .sin-rep{display:inline-block;font-size:10.5px;font-weight:800;color:var(--ambar);border:1px solid var(--ambar);border-radius:6px;padding:0 4px;margin-left:2px}
+  .casilla{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--texto2);font-weight:600;margin-top:10px}
+  .casilla input{width:18px;height:18px}
   .tema-seg{display:flex;gap:4px;margin:4px 14px 6px;background:var(--linea2);border-radius:10px;padding:3px}
   .tema-seg button{flex:1;border:0;background:none;border-radius:8px;padding:7px 4px;font:inherit;font-size:13px;font-weight:700;color:var(--texto2);cursor:pointer}
   .tema-seg button.on{background:var(--panel);color:var(--verde-osc);box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -560,7 +565,7 @@
     <button class="op" data-tab="plan" onclick="irTab('plan')" title="Plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3v3H7z"/></svg><span class="txt">Plan</span></button>
     <button class="op" data-tab="mapa" onclick="irTab('mapa')" title="Mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span class="txt">Mapa</span></button>
     <button class="op" data-tab="visitas" onclick="irTab('visitas')" title="Hechas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span class="txt">Hechas</span></button>
-    <button class="op" data-tab="reportes" onclick="irTab('reportes')" title="Reportes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="txt">Reportes</span></button>
+    <button class="op" data-tab="reportes" onclick="irTab('reportes')" title="Reportes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="txt">Reportes</span><i class="nav-n oculto" id="navRepN"></i></button>
     <button class="op oculto" data-tab="admin" id="navAdmin" onclick="irTab('admin')" title="Admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span class="txt">Admin</span></button>
     </nav>
     <div class="grupo">App móvil</div>
@@ -579,6 +584,7 @@
   <main>
     <!-- ---------- TABLERO ---------- -->
     <div id="tab-tablero">
+      <div class="aviso ojo aviso-rep oculto" id="tAvisoRep"></div>
       <div class="fila" style="align-items:center;margin-bottom:6px">
         <div style="flex:3;min-width:220px"><div class="titulo">Lotes por visitar</div>
           <p class="bajada" id="tBajada" style="margin:0">Calculado con las fechas de corte y siembra.</p></div>
@@ -674,6 +680,7 @@
         <div><label for="hDesde">Desde</label><input type="date" id="hDesde"></div>
         <div><label for="hHasta">Hasta</label><input type="date" id="hHasta"></div>
         <div><label for="hFinca">Finca</label><select id="hFinca"></select></div>
+        <div><label for="hSup">Supervisor</label><select id="hSup" onchange="cargarVisitas()"></select></div>
         <div style="flex:0 0 auto;min-width:0"><button class="btn" onclick="cargarVisitas()">Buscar</button></div>
       </div></div>
       <div id="hLista"></div>
@@ -684,6 +691,7 @@
       <div class="titulo">Reporte para la zona</div>
       <p class="bajada">Escoja las visitas, escriba lo que proponen y el módulo arma el PDF: la primera hoja es el resumen
         (mapa, control por finca y propuesta) y después va el detalle por lote con las fotos.</p>
+      <div class="aviso ojo aviso-rep oculto" id="rAvisoRep"></div>
       <div class="aviso ojo" style="margin:0 0 12px">Las fotos se guardan en Drive 15 días. Después sólo quedan dentro del PDF del
         reporte, así que genere el reporte de cada visita a tiempo. Si una visita no ha salido en un reporte, sus fotos no se borran
         y le llega un recordatorio por correo.</div>
@@ -695,6 +703,7 @@
           <div><label for="rFinca">Finca</label><select id="rFinca"></select></div>
           <div style="flex:0 0 auto;min-width:0"><button class="btn" onclick="reporteBuscar()">Buscar visitas</button></div>
         </div>
+        <label class="casilla"><input type="checkbox" id="rSoloPend" checked onchange="reporteBuscar()"> Sólo las visitas que todavía no salen en un reporte</label>
         <div id="rLista" style="margin-top:12px"></div>
       </div>
       <div class="panel" id="rArmar">
@@ -1233,6 +1242,15 @@ function lienzoIndice(I, g, modo) {
   var esq = [utmAGeo(c[0], c[1], utm), utmAGeo(c[2], c[1], utm), utmAGeo(c[0], c[3], utm), utmAGeo(c[2], c[3], utm)];
   var oeste = Math.min.apply(null, esq.map(function (e) { return e[0]; })), este = Math.max.apply(null, esq.map(function (e) { return e[0]; }));
   var sur = Math.min.apply(null, esq.map(function (e) { return e[1]; })), norte = Math.max.apply(null, esq.map(function (e) { return e[1]; }));
+  /* sólo los lotes y una orilla de 10 m (un píxel) alrededor, para no perder los bordes */
+  var cerca = new Uint8Array(W * H);
+  for (var pj = 0; pj < H; pj++) for (var pi = 0; pi < W; pi++) {
+    if (lot[pj * W + pi] < 0) continue;
+    for (var dj = -1; dj <= 1; dj++) for (var di = -1; di <= 1; di++) {
+      var nj = pj + dj, ni = pi + di;
+      if (nj >= 0 && ni >= 0 && nj < H && ni < W) cerca[nj * W + ni] = 1;
+    }
+  }
   var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   var x = cv.getContext('2d'), img = x.createImageData(W, H), d = img.data;
   for (var v = 0; v < H; v++) for (var u = 0; u < W; u++) {
@@ -1246,9 +1264,10 @@ function lienzoIndice(I, g, modo) {
       col = colorDif(vv - medDe[lot[q]]); if (!col) continue;
       d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = col[3];
     } else {
+      if (!cerca[q]) continue;
       var val = valorIdx(I, nombrePx(q), q); if (val == null) continue;
       col = colorRampa((val - lo) / (hi - lo));
-      d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = lot[q] >= 0 ? 255 : 120;
+      d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
     }
   }
   x.putImageData(img, 0, 0);
@@ -2039,6 +2058,7 @@ function abrirApp() {
   $('mNombre').textContent = SES.nombre;
   $('mRol').textContent = SES.rol + (SES.zona ? ' · zona ' + SES.zona : '');
   $('navAdmin').classList.toggle('oculto', SES.rol !== 'ADMIN');
+  setTimeout(function () { pintarAvisos(); cargarAvisos(); }, 0);
   $('pieLat').textContent = 'Visitas de Malezas · ' + VERSION_WEB;
   pintarTarjetaApp();
   $('pieApp').textContent = (DATOS.titulo || '') + ' · ' + (DATOS.credito || '') + ' · ' + (DATOS.actualizado || '') + ' · ' + VERSION_WEB;
@@ -2148,7 +2168,7 @@ function sincronizar(aMano) {
     .then(function () { return cargarTodo(false); })
     .then(function () {
       SINCRONIZANDO = false; colaLeer();
-      prepararIndices(); pintarTablero();
+      prepararIndices(); pintarTablero(); cargarAvisos();
       if (subidas) toast(subidas === 1 ? 'Se subió 1 visita.' : 'Se subieron ' + subidas + ' visitas.');
       else if (aMano && !fallos) toast('Todo al día.');
       if (fallos) toast(fallos + ' visita(s) no subieron. Revise en "Hechas".', 5000);
@@ -3937,7 +3957,8 @@ function cargarVisitas() {
       h(r.motivo ? 'Último intento: ' + r.motivo : 'Esperando señal') + '</td></tr>';
   }).join('');
   caja.innerHTML = '<div class="cargando">Buscando…</div>';
-  var f = { desde: $('hDesde').value, hasta: $('hHasta').value, finca: $('hFinca').value };
+  llenarSupervisores();
+  var f = { desde: $('hDesde').value, hasta: $('hHasta').value, finca: $('hFinca').value, supervisor: $('hSup').value };
   json(servidor('getVisitas', TOKEN, f)).then(function (r) {
     VISITAS = r.visitas || [];
     caja.innerHTML = tablaVisitas(locales, VISITAS);
@@ -3947,12 +3968,25 @@ function cargarVisitas() {
   });
 }
 
+/** Supervisores para el filtro: primero "Mis visitas" (lo normal), luego todos y cada uno. */
+function llenarSupervisores() {
+  var sel = $('hSup'); if (!sel || sel.options.length) return;
+  var nombres = {};
+  (AGENDA || []).forEach(function (it) { if (it.sup) nombres[it.sup] = 1; });
+  ((DATOS && DATOS.usuarios) || []).forEach(function (u) { if (u.nombre) nombres[u.nombre] = 1; });
+  delete nombres[SES.nombre];
+  sel.innerHTML = '<option value="' + h(SES.nombre) + '">Mis visitas</option><option value="">Todos</option>' +
+    Object.keys(nombres).sort().map(function (n) { return '<option value="' + h(n) + '">' + h(n) + '</option>'; }).join('');
+  sel.value = SES.nombre;
+}
+
 function tablaVisitas(locales, lista) {
   if (!locales && !lista.length) return '<div class="vacio">No hay visitas en ese rango.</div>';
   return '<div class="tabla-env"><table class="tabla"><tr><th></th><th>Fecha</th><th>Finca</th><th>Lote</th><th>Visita</th><th class="num">Control</th><th class="num">Cobertura</th><th>Malezas</th></tr>' +
     locales + lista.map(function (v) {
       var cl = claseCob(v.cobertura);
-      return '<tr class="clic" onclick="verVisita(\'' + h(v.id) + '\')"><td>' + (v.nFotos ? '📷' + v.nFotos : '') + '</td><td>' + dmy(v.fecha) + '</td><td>' + h(v.finca) + '</td><td><b>' + h(v.lote) + '</b></td>' +
+      return '<tr class="clic" onclick="verVisita(\'' + h(v.id) + '\')"><td style="white-space:nowrap">' + (v.nFotos ? '📷' + v.nFotos : '') +
+        (v.enReporte ? ' <span title="Ya sale en un reporte">📄</span>' : ' <span class="sin-rep" title="Todavía no sale en ningún reporte">sin reporte</span>') + '</td><td>' + dmy(v.fecha) + '</td><td>' + h(v.finca) + '</td><td><b>' + h(v.lote) + '</b></td>' +
         '<td>' + (v.n ? 'V' + v.n : 'Extra') + '</td><td class="num"><span class="pastilla" style="background:' + COLOR_CLASE[cl] + '">' + num(v.control, 1) + ' %</span></td>' +
         '<td class="num">' + num(v.cobertura, 1) + ' %</td><td>' + h(v.malezas) + '</td></tr>';
     }).join('') + '</table></div>';
@@ -3982,6 +4016,10 @@ function verVisita(id) {
           return '<button onclick="window.open(\'' + enlaceMaps(f.lat, f.lon) + '\',\'_blank\')"><i>' + (i + 1) + '</i><span><b>' + h(f.tipo) + (f.maleza ? ' · ' + h(f.maleza) : '') + '</b>' +
             '<small>' + (f.tamano ? h(f.tamano) + ' · ' : '') + (f.nota ? h(f.nota) + ' · ' : '') + 'abrir en Google Maps</small></span></button>';
         }).join('') + '</div><button class="btn sec chico" id="vFocosWa">Enviar focos por WhatsApp</button>' : '') +
+      (v.reportes && v.reportes.length ? '<div class="aviso info" style="margin:10px 0">📄 Sale en ' + (v.reportes.length === 1 ? 'el reporte' : 'los reportes') + ' ' +
+        v.reportes.map(function (r) { return '<a href="' + h(r.url) + '" target="_blank"><b>' + h(r.id) + '</b> del ' + dmy(r.fecha) + '</a>'; }).join(', ') +
+        (v.fotosBorradas ? '. Sus ' + v.fotosBorradas + ' foto(s) ya se quitaron de Drive: <b>están en el PDF</b>.' : '. Ahí quedan sus fotos para siempre.') + '</div>'
+        : '<div class="aviso ojo" style="margin:10px 0">Esta visita todavía no sale en ningún reporte. Genérelo en <a href="#" onclick="cerrarModal();irTab(\'reportes\');return false">Reportes</a> para que sus fotos queden guardadas en el PDF.</div>') +
       (v.observaciones ? '<p><b>Observaciones:</b> ' + h(v.observaciones) + '</p>' : '') +
       (v.propuesta || v.propuestaDet ? '<p><b>Propuesta:</b> ' + h(v.propuesta) + (v.propuestaDet ? ' — ' + h(v.propuestaDet) : '') + '</p>' : '') +
       (v.nFotos ? '<div class="galeria" id="galeria"><div class="cargando">Bajando ' + v.nFotos + ' foto(s)…</div></div>' : '') +
@@ -4016,11 +4054,35 @@ function reporteIniciar() {
   $('rArmar').classList.toggle('oculto', !SES.captura);
 }
 
+/* ---------- avisos: visitas sin reporte ---------- */
+var AVISOS = null;
+function cargarAvisos() {
+  if (!TOKEN || navigator.onLine === false) return Promise.resolve();
+  return json(servidor('getAvisos', TOKEN)).then(function (a) { AVISOS = a; LS.set('avisos', a); pintarAvisos(); }).catch(function () {});
+}
+function pintarAvisos() {
+  var a = AVISOS || LS.get('avisos', null), n = a ? a.sinReporte : 0;
+  $('navRepN').textContent = n > 99 ? '99+' : n; $('navRepN').classList.toggle('oculto', !n);
+  var txt = !n ? '' : '<b>' + (n === 1 ? 'Tiene 1 visita' : 'Tiene ' + n + ' visitas') + ' sin reporte</b>' +
+    (SES && SES.rol === 'ADMIN' ? ' (de todos los supervisores)' : '') + '. La más antigua es del ' + dmy(a.masVieja) +
+    (a.diasMasVieja > 0 ? ' (hace ' + a.diasMasVieja + ' días)' : '') + '. Mientras no salgan en un reporte, sus fotos se conservan; ' +
+    'cuando salen en uno, quedan en el PDF y a los ' + a.diasFotos + ' días se quitan de Drive.' +
+    '<div style="margin-top:8px"><button class="btn chico" onclick="prepararPendientes()">Hacer el reporte ahora</button></div>';
+  ['tAvisoRep', 'rAvisoRep'].forEach(function (id) { $(id).innerHTML = txt; $(id).classList.toggle('oculto', !n); });
+}
+function prepararPendientes() {
+  irTab('reportes');
+  var a = AVISOS || LS.get('avisos', null);
+  if (a && a.masVieja) $('rDesde').value = a.masVieja;
+  $('rHasta').value = hoyISO(); $('rZona').value = ''; $('rFinca').value = ''; $('rSoloPend').checked = true;
+  reporteBuscar();
+}
+
 function reporteBuscar() {
   var f = { desde: $('rDesde').value, hasta: $('rHasta').value, zona: $('rZona').value, finca: $('rFinca').value };
   $('rLista').innerHTML = '<div class="cargando">Buscando…</div>';
   json(servidor('getVisitas', TOKEN, f)).then(function (r) {
-    REP.visitas = r.visitas || [];
+    REP.visitas = (r.visitas || []).filter(function (v) { return !$('rSoloPend').checked || !v.enReporte; });
     if (!REP.visitas.length) return ($('rLista').innerHTML = '<div class="vacio">No hay visitas con esos filtros.</div>');
     var zonas = {}; REP.visitas.forEach(function (v) { zonas[v.zona] = 1; });
     $('rLista').innerHTML = (Object.keys(zonas).length > 1 ? '<div class="aviso ojo">Hay visitas de varias zonas. Para enviar, conviene un reporte por zona.</div>' : '') +
@@ -4029,7 +4091,7 @@ function reporteBuscar() {
       REP.visitas.map(function (v, i) {
         var cl = claseCob(v.cobertura);
         return '<tr><td><input type="checkbox" class="rSel" data-i="' + i + '" checked></td><td>' + dmy(v.fecha) + '</td><td>' + h(v.zona) + '</td><td>' + h(v.finca) +
-          '</td><td><b>' + h(v.lote) + '</b></td><td>' + (v.n ? 'V' + v.n : 'Extra') + '</td><td class="num"><span class="pastilla" style="background:' + COLOR_CLASE[cl] + '">' +
+          '</td><td><b>' + h(v.lote) + '</b>' + (v.enReporte ? ' <span title="Ya sale en un reporte">📄</span>' : '') + '</td><td>' + (v.n ? 'V' + v.n : 'Extra') + '</td><td class="num"><span class="pastilla" style="background:' + COLOR_CLASE[cl] + '">' +
           num(v.control, 1) + ' %</span></td><td>' + h(v.malezas) + '</td><td>' + h(v.supervisor) + (v.apoyo ? ' <span class="apoyo">apoyo</span>' : '') + '</td></tr>';
       }).join('') + '</table></div>';
   }).catch(function (e) { $('rLista').innerHTML = '<div class="aviso error">' + h(e.message) + '</div>'; });
