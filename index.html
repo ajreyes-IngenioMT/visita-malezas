@@ -3709,7 +3709,6 @@ function pintarCapas() {
   e.innerHTML = '<div class="seg">' +
       '<button class="' + (MAPA_COLOR === 'programa' ? 'on' : '') + '" onclick="MAPA_COLOR=\'programa\';mapaRepintar(true);pintarCapas()">Programa</button>' +
       '<button class="' + (MAPA_COLOR === 'control' ? 'on' : '') + '" onclick="MAPA_COLOR=\'control\';mapaRepintar(true);pintarCapas()">Control</button></div>' +
-    '<button class="chip-t ' + (VER_PUNTOS_VISITA ? 'on' : '') + '" onclick="ponerPuntosVisita(' + !VER_PUNTOS_VISITA + ')" title="Puntos de muestreo de la última visita de cada lote">● Puntos de visitas</button>' +
     '<select class="' + (INDICE_MODO !== 'no' ? 'on' : '') + '" onchange="ponerIndice(this.value)" title="Índice satelital (Sentinel-2)">' +
       opc.map(function (o) { return '<option value="' + o[0] + '"' + (INDICE_MODO === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
     (INDICE_MODO !== 'no' ? '<button class="chip-t ' + (IDX_VER_PUNTOS ? 'on' : '') + '" onclick="ponerVerPuntos(' + !IDX_VER_PUNTOS + ')">' +
@@ -3758,19 +3757,17 @@ function mapaDibujarVarias(lista, mismaVista) {
     });
     var it = ag[normLote(f.lote)], col;
     if (MAPA_COLOR === 'control') { var u = ultimaVisita(f.lote); col = u ? COLOR_CLASE[claseCob(Number(u[3]))] : null; }
-    else col = it ? COLOR_EST[it.estado] : null;
+    else col = it ? COLOR_EST[estadoMapa(it)] : null;
     var capa = L.polygon(anillos, estiloLote(col));
     capa.colorBase = col;
     capa.bindTooltip(String(f.lote), { permanent: true, direction: 'center', className: 'etq-lote' });
     capa.on('click', function () { popupLote(capa, f, it, zona, finca); });
     capa.addTo(LCAPA); LCAPAS[normLote(f.lote)] = capa;
-    /* puntos de muestreo de la última visita, con el color de su control */
-    var uv = VER_PUNTOS_VISITA ? ultimaVisita(f.lote) : null;
-    ((uv && uv[6]) || []).forEach(function (pt, i) {
-      if (!pt || !pt[0] || !pt[1]) return;
-      var cp = COLOR_CLASE[claseCob(100 - Number(pt[2]))];
-      L.circleMarker([pt[0], pt[1]], { renderer: LRENDER, radius: 6, color: '#fff', weight: 2, fillColor: cp, fillOpacity: 1 })
-        .bindTooltip('Punto ' + (i + 1) + ' · control ' + pt[2] + ' %', { direction: 'top' })
+    /* sólo los puntos de la visita que se está haciendo (captura abierta), no los de visitas anteriores */
+    puntosCapturaAbierta(f.lote).forEach(function (pt) {
+      var cp = pt.control != null ? COLOR_CLASE[claseCob(100 - Number(pt.control))] : '#888';
+      L.circleMarker([pt.lat, pt.lon], { renderer: LRENDER, radius: 7, color: '#fff', weight: 2, fillColor: cp, fillOpacity: 1 })
+        .bindTooltip('Punto ' + pt.n + (pt.control != null ? ' · control ' + pt.control + ' %' : '') + ' (visita en curso)', { direction: 'top' })
         .on('click', function () { popupLote(capa, f, it, zona, finca); })
         .addTo(LCAPA);
     });
@@ -3793,6 +3790,18 @@ function mapaDibujarVarias(lista, mismaVista) {
   $('mapaL').classList.toggle('sin-etq', LMAPA.getZoom() < 14);
   MAPA_FINCAS = lista.map(function (x) { return { zona: x.zona, finca: x.finca, g: x.g }; });
   indicesEnMapa(true);
+}
+
+/** Color del lote en el mapa: si la visita que tocaba ya se hizo y la siguiente aún no abre, va en verde. */
+function estadoMapa(it) {
+  if (it.estado === 'PROXIMA' && (it.visitas || []).some(function (v) { return v.estado === 'HECHA'; })) return 'HECHA';
+  return it.estado;
+}
+/** Puntos con GPS de la captura abierta de un lote (la que está en pantalla o un borrador). */
+function puntosCapturaAbierta(lote) {
+  var k = normLote(lote), c = (CAP && normLote(CAP.lote) === k) ? CAP : ((borradores()[k] || {}).cap || null);
+  if (!c || !c.puntos) return [];
+  return c.puntos.map(function (p, i) { return p && p.gps && p.gps.lat ? { lat: p.gps.lat, lon: p.gps.lon, control: p.control, n: i + 1 } : null; }).filter(Boolean);
 }
 
 function popupLote(capa, f, it, zona, finca) {
