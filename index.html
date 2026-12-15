@@ -425,6 +425,8 @@
   .capas-barra .seg button.on{background:var(--panel);color:var(--verde-osc);box-shadow:0 1px 3px rgba(0,0,0,.15)}
   .capas-barra select{width:auto;flex:0 1 230px;min-width:150px;padding:8px 10px;font-size:14px;font-weight:700}
   .capas-barra select.on{border-color:var(--verde);color:var(--verde-osc);background-color:var(--verde-tenue)}
+  .capas-barra select.pts.on{border-color:#8E44AD;color:#7B2CBF;background-color:#F5ECFA}
+  html[data-tema="oscuro"] .capas-barra select.pts.on{color:#D7B3EE;background-color:#2E2238;border-color:#C38FE0}
   .capas-barra .chip-t{border:1.5px solid var(--linea);background:var(--panel);border-radius:18px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--texto2)}
   .capas-barra .chip-t.on{border-color:#7B1FA2;color:#7B1FA2;background:#F5ECFA}
   .capas-barra .tri{display:inline-block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #7B1FA2;margin-right:6px}
@@ -1012,7 +1014,7 @@ function abrirModal(html) { $('modalCuerpo').innerHTML = html; ponerOjos($('moda
 var INDICE_MODO = 'no';      // no | auto | NDVI | MSAVI | NDRE | LCI | NDWI | DIF ; se lee del teléfono al arrancar
 var IDX_LISTA = [];           // lo que el servidor tiene
 var IDX_VER_PUNTOS = true;    // mostrar los puntos a revisar
-var VER_PUNTOS_VISITA = false;   // puntos de muestreo de visitas anteriores en el mapa: apagados por omisión
+var VER_PUNTOS_VISITA = 'no';   // puntos de visitas ya hechas en el mapa: 'no' | 'ultima' | '1' | '2' | '3' | '0' (extra). Apagados por omisión
 var IDX_MEM = {};             // clave -> {meta, ancho, alto, pxA, pxB}
 var IDX_ANOM = {};            // lote -> {indice, escena, puntos:[...]}
 var IDX_CAPA = null, IDX_PINTADAS = {}, MAPA_FINCAS = [], CAP_REVISAR = null, IDX_AVISO_ZOOM = false;
@@ -1354,7 +1356,7 @@ function ponerIndice(m) {
   if (INDICE_MODO !== 'no' && !IDX_LISTA.length) indicesLista().then(function () { mapaRepintar(true); });
   else mapaRepintar(true);
 }
-function ponerPuntosVisita(v) { VER_PUNTOS_VISITA = !!v; LS.set('ptsVisita', VER_PUNTOS_VISITA); mapaRepintar(true); pintarCapas(); }
+function ponerPuntosVisita(v) { VER_PUNTOS_VISITA = v || 'no'; LS.set('ptsVisita2', VER_PUNTOS_VISITA); mapaRepintar(true); pintarCapas(); }
 function ponerVerPuntos(v) { IDX_VER_PUNTOS = !!v; LS.set('idxPuntos', IDX_VER_PUNTOS); indicesEnMapa(true); pintarLeyendaMapa(); }
 
 /** Con "Guardar fincas sin señal": baja también la imagen de índices de esas fincas. */
@@ -1847,7 +1849,7 @@ var LS = {
   set: function (k, v) { try { localStorage.setItem('vm_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   del: function (k) { try { localStorage.removeItem('vm_' + k); } catch (e) {} }
 };
-INDICE_MODO = migrarModoIndice(LS.get('indiceModo', 'no')); IDX_LISTA = LS.get('idxLista', []); IDX_VER_PUNTOS = LS.get('idxPuntos', true) !== false; VER_PUNTOS_VISITA = LS.get('ptsVisita', false) === true;
+INDICE_MODO = migrarModoIndice(LS.get('indiceModo', 'no')); IDX_LISTA = LS.get('idxLista', []); IDX_VER_PUNTOS = LS.get('idxPuntos', true) !== false; VER_PUNTOS_VISITA = LS.get('ptsVisita2', 'no');
 
 /* ==========================================================================
  *  LA PUERTA AL SERVIDOR (la misma de los módulos de mapas y ensayos)
@@ -3709,6 +3711,9 @@ function pintarCapas() {
   e.innerHTML = '<div class="seg">' +
       '<button class="' + (MAPA_COLOR === 'programa' ? 'on' : '') + '" onclick="MAPA_COLOR=\'programa\';mapaRepintar(true);pintarCapas()">Programa</button>' +
       '<button class="' + (MAPA_COLOR === 'control' ? 'on' : '') + '" onclick="MAPA_COLOR=\'control\';mapaRepintar(true);pintarCapas()">Control</button></div>' +
+    '<select class="pts ' + (VER_PUNTOS_VISITA !== 'no' ? 'on' : '') + '" onchange="ponerPuntosVisita(this.value)" title="Puntos de muestreo de visitas ya hechas, para revisarlos">' +
+      [['no', '● Puntos: visita en curso'], ['ultima', '● Puntos: última visita'], ['1', '● Puntos: V1'], ['2', '● Puntos: V2'], ['3', '● Puntos: V3'], ['0', '● Puntos: extra']]
+        .map(function (o) { return '<option value="' + o[0] + '"' + (VER_PUNTOS_VISITA === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
     '<select class="' + (INDICE_MODO !== 'no' ? 'on' : '') + '" onchange="ponerIndice(this.value)" title="Índice satelital (Sentinel-2)">' +
       opc.map(function (o) { return '<option value="' + o[0] + '"' + (INDICE_MODO === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
     (INDICE_MODO !== 'no' ? '<button class="chip-t ' + (IDX_VER_PUNTOS ? 'on' : '') + '" onclick="ponerVerPuntos(' + !IDX_VER_PUNTOS + ')">' +
@@ -3763,7 +3768,17 @@ function mapaDibujarVarias(lista, mismaVista) {
     capa.bindTooltip(String(f.lote), { permanent: true, direction: 'center', className: 'etq-lote' });
     capa.on('click', function () { popupLote(capa, f, it, zona, finca); });
     capa.addTo(LCAPA); LCAPAS[normLote(f.lote)] = capa;
-    /* sólo los puntos de la visita que se está haciendo (captura abierta), no los de visitas anteriores */
+    /* puntos de visitas ya hechas: sólo si se piden con el filtro (para validarlos) */
+    var vh = puntosVisitaHecha(f.lote);
+    ((vh && vh[6]) || []).forEach(function (pt, i) {
+      if (!pt || !pt[0] || !pt[1]) return;
+      var cp = COLOR_CLASE[claseCob(100 - Number(pt[2]))];
+      L.circleMarker([pt[0], pt[1]], { renderer: LRENDER, radius: 6, color: '#fff', weight: 2, fillColor: cp, fillOpacity: 0.9, dashArray: '3 2' })
+        .bindTooltip('Punto ' + (i + 1) + ' · control ' + pt[2] + ' % · visita del ' + dmy(vh[1]) + (vh[5] ? ' · ' + vh[5] : ''), { direction: 'top' })
+        .on('click', function () { popupLote(capa, f, it, zona, finca); })
+        .addTo(LCAPA);
+    });
+    /* los puntos de la visita que se está haciendo (captura abierta), siempre */
     puntosCapturaAbierta(f.lote).forEach(function (pt) {
       var cp = pt.control != null ? COLOR_CLASE[claseCob(100 - Number(pt.control))] : '#888';
       L.circleMarker([pt.lat, pt.lon], { renderer: LRENDER, radius: 7, color: '#fff', weight: 2, fillColor: cp, fillOpacity: 1 })
@@ -3796,6 +3811,13 @@ function mapaDibujarVarias(lista, mismaVista) {
 function estadoMapa(it) {
   if (it.estado === 'PROXIMA' && (it.visitas || []).some(function (v) { return v.estado === 'HECHA'; })) return 'HECHA';
   return it.estado;
+}
+/** La visita hecha cuyos puntos pide el filtro del mapa (null si está apagado o no hay). */
+function puntosVisitaHecha(lote) {
+  var modo = VER_PUNTOS_VISITA; if (!modo || modo === 'no') return null;
+  if (modo === 'ultima') return ultimaVisita(lote);
+  var k = normLote(lote), loc = (hechasLocales()[k] || {})[modo], srv = (((PROG && PROG.hechas) || {})[k] || {})[modo];
+  return loc && (!srv || String(loc[1]) >= String(srv[1])) ? loc : (srv || null);
 }
 /** Puntos con GPS de la captura abierta de un lote (la que está en pantalla o un borrador). */
 function puntosCapturaAbierta(lote) {
