@@ -307,6 +307,13 @@
   .lista-focos small{display:block;color:var(--tenue)}
   .optima{display:inline-block;background:var(--verde-tenue);color:var(--verde-osc);border-radius:8px;padding:3px 8px;font-weight:800;margin-top:4px}
   @media (max-width:760px){ .ayuda{top:4px;right:4px;width:19px;height:19px;font-size:11px;line-height:16px} }
+  .kpi.avisitar{border-left-color:var(--verde)}.kpi.avisitar b{color:var(--verde-osc)}
+  .kpi .desglose{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:11.5px;color:var(--tenue);font-weight:600;margin-top:4px}
+  .kpi .desglose i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:-2px}
+  .kpi .desglose .dv{background:var(--ambar)}.kpi .desglose .dr{background:var(--rojo)}.kpi .desglose .da{background:var(--azul)}
+  .grupo-t{grid-column:1 / -1;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--texto2);margin:6px 0 -2px;text-transform:uppercase;letter-spacing:.6px}
+  .grupo-t i{width:12px;height:12px;border-radius:4px}.grupo-t span{color:var(--tenue);font-weight:700}
+  .grupo-t.ventana i{background:var(--ambar)}.grupo-t.vencido i{background:var(--rojo)}.grupo-t.proximo i{background:var(--azul)}
   .kpi.ventana{border-left-color:var(--ambar)}.kpi.ventana b{color:var(--ambar)}
   .kpi.vencida{border-left-color:var(--rojo)}.kpi.vencida b{color:var(--rojo)}
   .kpi.proxima{border-left-color:var(--azul)}.kpi.proxima b{color:var(--azul)}
@@ -1817,7 +1824,8 @@ function textoVentanas(cultivo) {
 function textoAyuda(clave) {
   var prox = (DATOS && DATOS.diasProximas) || 7;
   var T = {
-    pendientes: ['Por visitar hoy', 'Todos los lotes que hoy tienen visita pendiente: los que están dentro de su ventana de visita más los que ya se vencieron y todavía se pueden recuperar.'],
+    avisitar: ['Lotes a visitar en ' + prox + ' días', 'Todo lo que se puede visitar en la semana: los que están en ventana (visitar ya), los vencidos que todavía se pueden recuperar y los que abren su ventana en los próximos ' + prox + ' días. El color de cada tarjeta dice cuál es cuál.'],
+    pendientes: ['Por visitar hoy', 'Lotes en ventana más los vencidos que todavía se pueden recuperar.'],
     ventana: ['En ventana', 'Lotes cuya fecha de hoy cae dentro de la ventana de visita. Soca: ' + textoVentanas('SOCA') + ' días después del corte. Plantía: ' + textoVentanas('PLANTIA') + ' días después de la siembra.'],
     vencidas: ['Vencidos', 'Lotes que pasaron el último día de su ventana sin visita. Todavía se pueden visitar hasta que abre la ventana siguiente (o 30 días después de la última); después cuentan como omitidas.'],
     semana: ['Abren en ' + prox + ' días', 'Lotes cuya próxima ventana de visita empieza dentro de los próximos ' + prox + ' días. Sirve para organizar la semana.'],
@@ -2470,6 +2478,7 @@ function filtrarAgenda(conEstado) {
     if (q && norm(it.lote + ' ' + it.finca + ' ' + it.desc).indexOf(q) === -1) return false;
     if (!conEstado) return true;
     var e = it.estado;
+    if (FILTRO_ESTADO === 'avisitar') return e === 'EN_VENTANA' || e === 'VENCIDA' || (e === 'PROXIMA' && difDias(hoy, it.actual.ini) <= prox);
     if (FILTRO_ESTADO === 'pendientes') return e === 'EN_VENTANA' || e === 'VENCIDA';
     if (FILTRO_ESTADO === 'ventana') return e === 'EN_VENTANA';
     if (FILTRO_ESTADO === 'vencidas') return e === 'VENCIDA';
@@ -2500,12 +2509,17 @@ function pintarTablero() {
     it.visitas.forEach(function (v) { if (v.estado === 'HECHA') c.hechas++; if (v.estado === 'OMITIDA') c.omitidas++; });
   });
   /* sin nada para hoy, abrir en lo que viene: así siempre se ve el programa */
-  if (FILTRO_ESTADO === 'auto') FILTRO_ESTADO = (c.ventana + c.vencidas) ? 'pendientes' : 'proximas';
+  if (FILTRO_ESTADO === 'auto' || FILTRO_ESTADO === 'pendientes') FILTRO_ESTADO = (c.ventana + c.vencidas + c.semana) ? 'avisitar' : 'proximas';
   function k(clave, cls, n, t) {
     return '<button class="kpi ' + cls + (FILTRO_ESTADO === clave ? ' on' : '') + '" onclick="FILTRO_ESTADO=\'' + clave + '\';pintarTablero()">' +
       botonAyuda(clave) + '<b>' + n + '</b><span>' + t + '</span></button>';
   }
-  $('tKpis').innerHTML = k('pendientes', 'ventana', c.ventana + c.vencidas, 'Por visitar hoy') +
+  /* la primera tarjeta junta todo lo de la semana; abajo, de qué color es cada parte */
+  var n7 = c.ventana + c.vencidas + c.semana;
+  $('tKpis').innerHTML = '<button class="kpi avisitar' + (FILTRO_ESTADO === 'avisitar' ? ' on' : '') + '" onclick="FILTRO_ESTADO=\'avisitar\';pintarTablero()">' +
+      botonAyuda('avisitar') + '<b>' + n7 + '</b><span>Lotes a visitar · ' + prox + ' días</span>' +
+      '<small class="desglose"><i class="dv"></i>' + c.ventana + ' en ventana' + (c.vencidas ? ' <i class="dr"></i>' + c.vencidas + ' vencido' + (c.vencidas === 1 ? '' : 's') : '') +
+      ' <i class="da"></i>' + c.semana + ' abren</small></button>' +
     k('ventana', 'ventana', c.ventana, 'En ventana') + k('vencidas', 'vencida', c.vencidas, 'Vencidos') +
     k('semana', 'proxima', c.semana, 'Abren en ' + prox + ' días') + k('proximas', 'proxima', c.proximas, 'Próximos (todos)') + k('hechas', 'hecha', c.hechas, 'Lotes visitados') +
     k('omitidas', 'gris', c.omitidas, 'Omitidos') + (c.renovar ? k('renovar', 'gris', c.renovar, 'Por sembrar') : '');
@@ -2529,11 +2543,21 @@ function pintarTablero() {
   } else mostrar('tAviso');
 
   if (!lista.length) {
-    $('tLista').innerHTML = '<div class="vacio">' + (FILTRO_ESTADO === 'pendientes' ? '¡Nada pendiente para hoy con estos filtros!' : 'No hay lotes con estos filtros.') + '</div>';
+    $('tLista').innerHTML = '<div class="vacio">' + (FILTRO_ESTADO === 'avisitar' ? '¡Nada por visitar esta semana con estos filtros!' : 'No hay lotes con estos filtros.') + '</div>';
     return;
   }
-  var MAX = 300;
-  $('tLista').innerHTML = lista.slice(0, MAX).map(tarjetaLote).join('') +
+  var MAX = 300, grupo = '';
+  /* en "a visitar", la lista va por partes: vencidos, en ventana y los que abren en la semana */
+  var TIT = { VENCIDA: ['vencido', 'Vencidos · todavía se pueden recuperar'], EN_VENTANA: ['ventana', 'En ventana · visitar ya'], PROXIMA: ['proximo', 'Abren en los próximos ' + prox + ' días'] };
+  $('tLista').innerHTML = lista.slice(0, MAX).map(function (it) {
+    var cab = '';
+    if (FILTRO_ESTADO === 'avisitar' && it.estado !== grupo && TIT[it.estado]) {
+      grupo = it.estado;
+      var n = lista.filter(function (x) { return x.estado === grupo; }).length;
+      cab = '<div class="grupo-t ' + TIT[grupo][0] + '"><i></i>' + TIT[grupo][1] + ' <span>' + n + '</span></div>';
+    }
+    return cab + tarjetaLote(it);
+  }).join('') +
     (lista.length > MAX ? '<div class="vacio">… y ' + (lista.length - MAX) + ' más. Use los filtros.</div>' : '');
 }
 
