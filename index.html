@@ -1506,9 +1506,8 @@ if (document.readyState !== 'loading') ponerOjos();
 var IND = { zona: '', finca: '', sup: '', mes: '', cat: '', periodo: 'cat', todo: {} };
 var IND_MAX = 12;   // filas visibles antes de "Ver todas"
 var CAL_MAPA = null;
-/* a tiempo = dentro de la ventana o hasta DIAS_ANTES_VENTANA días antes (Config); antes de eso, "antes de tiempo" */
-function diasAntes() { var d = DATOS && DATOS.diasAntes; return d == null || isNaN(d) ? 5 : Number(d); }
-var EST_AV = [['aTiempo', 'Hecha a tiempo', '#1E9E4A'], ['antes', 'Hecha antes de tiempo', '#17BECF'], ['tarde', 'Hecha tarde', '#8C564B'],
+/* En los indicadores, ir antes de que abra la ventana cuenta como a tiempo; sólo es "tarde" si se hizo después de que cerró. */
+var EST_AV = [['aTiempo', 'Hecha a tiempo', '#1E9E4A'], ['tarde', 'Hecha tarde', '#8C564B'],
               ['ventana', 'En ventana', '#E8A317'], ['vencida', 'Vencida', '#D32F2F'], ['omitida', 'Omitida', '#9AA3A0'],
               ['extra', 'Previa / extra', '#3B5BDB']];   // hechas antes de su ventana: se muestran, no cuentan en el %
 var MESES_N = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -1538,7 +1537,7 @@ function registrosIndicadores() {
       var r = Object.assign({ n: v.n, desde: v.ini, hasta: v.fin }, base), h = v.hecha;
       if (h) {
         r.fecha = h[1]; r.control = Number(h[2]); r.dom = h[4] || ''; r.quien = h[5] || ''; r.prop = h[7] || '';
-        r.est = r.fecha > v.fin ? 'tarde' : (r.fecha < masDias(v.ini, -diasAntes()) ? 'antes' : 'aTiempo');
+        r.est = r.fecha > v.fin ? 'tarde' : 'aTiempo';
       } else r.est = v.estado === 'EN_VENTANA' ? 'ventana' : v.estado === 'VENCIDA' ? 'vencida' : 'omitida';
       var c = calDe(r.fecha || r.desde); r.mes = c.mes; r.cat = c.cat; r.semana = c.semana; r.ref = r.fecha || r.desde;
       out.push(r);
@@ -1598,8 +1597,8 @@ function pintarIndicadores() {
     return (!IND.zona || r.zona === IND.zona) && (!IND.finca || r.finca === IND.finca) && (!IND.sup || r.resp === IND.sup) && (!IND.mes || r.mes === IND.mes) && (!IND.cat || String(r.cat) === String(IND.cat));
   });
   var deb = R.filter(function (r) { return r.est !== 'extra'; });
-  var hechas = deb.filter(function (r) { return r.est === 'aTiempo' || r.est === 'antes' || r.est === 'tarde'; });
-  var nAntes = deb.filter(function (r) { return r.est === 'antes'; }).length, nTarde = deb.filter(function (r) { return r.est === 'tarde'; }).length;
+  var hechas = deb.filter(function (r) { return r.est === 'aTiempo' || r.est === 'tarde'; });
+  var nTarde = deb.filter(function (r) { return r.est === 'tarde'; }).length;
   var aTiempo = deb.filter(function (r) { return r.est === 'aTiempo'; }).length;
   var vencidas = deb.filter(function (r) { return r.est === 'vencida'; }).length, enVentana = deb.filter(function (r) { return r.est === 'ventana'; }).length;
   var omitidas = deb.filter(function (r) { return r.est === 'omitida'; }).length;
@@ -1615,13 +1614,12 @@ function pintarIndicadores() {
   var pct = function (a, b) { return b ? Math.round(a / b * 100) : 0; };
   var limite = 100 - ((DATOS.umbrales || [5, 15, 30])[1]);   // por debajo: regular o bajo
   $('iBajada').innerHTML = 'Avance de las visitas y control logrado' + (IND.zona || IND.finca || IND.sup || IND.mes || IND.cat ? ' · <b>con filtros</b>' : '') +
-    '. Fuera de rango = control menor de ' + limite + ' % (regular o bajo). <b>A tiempo</b> = dentro de la ventana o hasta ' + diasAntes() +
-    ' días antes de que abra; si se va antes, cuenta como <b>antes de tiempo</b>.';
+    '. Fuera de rango = control menor de ' + limite + ' % (regular o bajo). <b>A tiempo</b> = antes de que cierre la ventana (ir antes de que abra también cuenta); <b>tarde</b> = después de que cerró.';
   var kpi = function (cls, v, t, sub, tip) { return '<div class="kpi ' + cls + '" title="' + h(tip || '') + '"><b>' + v + '</b><span>' + t + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; };
   $('iKpis').innerHTML =
     kpi(deb.length ? 'hecha' : '', deb.length ? pct(hechas.length, deb.length) + ' %' : '—', 'Cumplimiento', deb.length ? hechas.length + ' de ' + deb.length + ' visitas debidas' : 'aún no abre ninguna ventana', 'Visitas hechas entre las que ya debían hacerse (ventana abierta o pasada).') +
-    kpi('', hechas.length ? pct(aTiempo, hechas.length) + ' %' : '—', 'Hechas a tiempo', aTiempo + ' a tiempo' + (nAntes ? ' · ' + nAntes + ' antes' : '') + (nTarde ? ' · ' + nTarde + ' tarde' : ''),
-      'A tiempo: dentro de la ventana o hasta ' + diasAntes() + ' días antes de que abra. Antes de tiempo: más de ' + diasAntes() + ' días antes. Tarde: después de que cerró.') +
+    kpi('', hechas.length ? pct(aTiempo, hechas.length) + ' %' : '—', 'Hechas a tiempo', aTiempo + ' a tiempo' + (nTarde ? ' · ' + nTarde + ' tarde' : ''),
+      'A tiempo: antes de que cierre la ventana (ir unos días antes de que abra también cuenta). Tarde: después de que cerró.') +
     kpi(vencidas ? 'vencida' : '', vencidas + enVentana, 'Pendientes', vencidas + ' vencidas · ' + enVentana + ' en ventana', 'Visitas que todavía se deben hacer.') +
     kpi(omitidas ? 'gris' : '', omitidas, 'Omitidas', 'ya no se alcanzaron', 'Visitas cuya oportunidad ya pasó sin hacerse.') +
     kpi('', previas, 'Previas / extras', 'hechas antes de su ventana', 'Visitas hechas antes de que abriera la ventana programada. Se muestran en azul y no cuentan en el cumplimiento.') +
@@ -1632,8 +1630,8 @@ function pintarIndicadores() {
   ['lgAvance1', 'lgAvance2', 'lgAvance3'].forEach(function (id) { $(id).innerHTML = leyAv; });
   var agrupar = function (f) {
     var g = {};
-    R.forEach(function (r) { var k = f(r); var x = g[k] || (g[k] = { nombre: k, aTiempo: 0, antes: 0, tarde: 0, ventana: 0, vencida: 0, omitida: 0, extra: 0, total: 0, orden: r.ref }); x[r.est]++; if (r.est !== 'extra') x.total++; if (r.ref < x.orden) x.orden = r.ref; });
-    return Object.keys(g).map(function (k) { var x = g[k]; x.hechas = x.aTiempo + x.antes + x.tarde; x.pct = x.total ? x.hechas / x.total : 0; x.barra = x.total + x.extra; return x; });
+    R.forEach(function (r) { var k = f(r); var x = g[k] || (g[k] = { nombre: k, aTiempo: 0, tarde: 0, ventana: 0, vencida: 0, omitida: 0, extra: 0, total: 0, orden: r.ref }); x[r.est]++; if (r.est !== 'extra') x.total++; if (r.ref < x.orden) x.orden = r.ref; });
+    return Object.keys(g).map(function (k) { var x = g[k]; x.hechas = x.aTiempo + x.tarde; x.pct = x.total ? x.hechas / x.total : 0; x.barra = x.total + x.extra; return x; });
   };
   barrasAvance($('gSup'), agrupar(function (r) { return r.resp; }).sort(function (a, b) { return (!b.total - !a.total) || b.pct - a.pct || b.barra - a.barra; }));
   barrasAvance($('gFinca'), agrupar(function (r) { return r.finca; }).sort(function (a, b) { return (!a.total - !b.total) || a.pct - b.pct || b.barra - a.barra; }));
@@ -2972,8 +2970,7 @@ function pintarVisitaChips() {
   if (CAP.n === 0) t = 'Visita fuera del programa.';
   else if (v) {
     if (v.estado === 'HECHA') t = '⚠ Esta visita ya está registrada' + (v.hecha && v.hecha[1] ? ' (' + dmy(v.hecha[1]) + ')' : '') + '. Si guarda, queda otra más.';
-    else if (CAP.fecha < masDias(v.ini, -diasAntes())) t = 'Antes de tiempo: la ventana abre el ' + dmy(v.ini) + ' (se acepta hasta ' + diasAntes() + ' días antes).';
-    else if (CAP.fecha < v.ini) t = '✓ A tiempo: la ventana abre el ' + dmy(v.ini) + ', y hasta ' + diasAntes() + ' días antes cuenta como a tiempo.';
+    else if (CAP.fecha < v.ini) t = 'Anticipada: la ventana abre el ' + dmy(v.ini) + '.';
     else if (CAP.fecha > v.fin) t = 'Tardía: la ventana cerró el ' + dmy(v.fin) + '.';
     else t = '✓ Dentro de la ventana (' + dmy(v.ini) + ' al ' + dmy(v.fin) + ').';
   }
