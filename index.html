@@ -76,6 +76,11 @@
   .id-cat{display:inline-block;font-size:11.5px;font-weight:800;color:var(--verde-osc);background:var(--verde-tenue);border-radius:6px;padding:0 6px}
   .id-cand .btn{flex:0 0 auto;min-width:0}
   .id-credito{font-size:11px;color:var(--tenue);margin:12px 0 0}
+  .dias-control{flex:0 0 auto;font-size:14px;color:var(--texto2);white-space:nowrap}.dias-control b{font-size:18px;color:var(--verde-osc)}
+  .aplic-caja{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px;padding:10px 12px;border:1px solid var(--linea);border-radius:12px}
+  .aplic-caja > div{display:flex;flex-direction:column}.aplic-caja small{font-size:11px;color:var(--tenue);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+  .aplic-caja b{font-size:18px}.aplic-edit{flex-direction:row!important;gap:6px;margin-left:auto}.aplic-edit input{width:auto}
+  .aplic-edit .btn{flex:0 0 auto;min-width:0}
   .tema-seg{display:flex;gap:4px;margin:4px 14px 6px;background:var(--linea2);border-radius:10px;padding:3px}
   .tema-seg button{flex:1;border:0;background:none;border-radius:8px;padding:7px 4px;font:inherit;font-size:13px;font-weight:700;color:var(--texto2);cursor:pointer}
   .tema-seg button.on{background:var(--panel);color:var(--verde-osc);box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -873,6 +878,9 @@
       <label for="cFecha">Fecha de la visita</label>
       <input type="date" id="cFecha">
       <div id="cOport" class="sub" style="margin:6px 0 0"></div>
+      <label for="cAplic">Fecha de aplicación del herbicida <span style="text-transform:none;letter-spacing:0;font-weight:600">(opcional; si no la sabe, se pone después en la oficina)</span></label>
+      <div class="fila" style="align-items:center"><input type="date" id="cAplic"><div class="dias-control" id="cDiasCtrl"></div></div>
+      <div id="cAplicSug" class="sub" style="margin:6px 0 0"></div>
     </div>
 
     <div class="bloque" id="cPuntosB">
@@ -2399,7 +2407,7 @@ function hechasLocales() {
     var p = r.payload, k = normLote(p.lote);
     var pts = (p.puntos || []).filter(function (x) { return x.lat !== '' && x.lat != null; }).map(function (x) { return [x.lat, x.lon, x.control]; });
     if (!pts.length && p.lat) pts = [[p.lat, p.lon, p.control]];
-    (out[k] || (out[k] = {}))[String(p.nVisita)] = ['LOCAL', p.fechaVisita, p.control, r1(100 - p.control), (p.malezas[0] || {}).nombre || '', SES ? SES.nombre : '', pts];
+    (out[k] || (out[k] = {}))[String(p.nVisita)] = ['LOCAL', p.fechaVisita, p.control, r1(100 - p.control), (p.malezas[0] || {}).nombre || '', SES ? SES.nombre : '', pts, p.propuesta || '', 0, p.fechaAplicacion || ''];
   });
   return out;
 }
@@ -2838,7 +2846,9 @@ function abrirCaptura(lote, n) {
     '<div><small>Área</small>' + num(info.area, 2) + ' ha</div>' +
     (ag && ag.base ? '<div><small>' + (ag.cultivo === 'PLANTIA' ? 'Siembra' : 'Corte') + '</small>' + dmy(ag.base) + ' · ' + ag.dias + (ag.cultivo === 'PLANTIA' ? ' dds' : ' ddc') + '</div>' : '<div><small>Programa</small>Sin fecha base</div>');
   $('cFecha').value = CAP.fecha; $('cFecha').max = hoyISO();
-  $('cFecha').onchange = function () { CAP.fecha = this.value; pintarVisitaChips(); guardarBorrador(); };
+  $('cFecha').onchange = function () { CAP.fecha = this.value; pintarVisitaChips(); pintarAplicacion(); guardarBorrador(); };
+  $('cAplic').onchange = function () { CAP.fechaAplic = this.value; pintarAplicacion(); guardarBorrador(); };
+  pintarAplicacion();
   $('cObs').value = CAP.obs; $('cObs').oninput = function () { CAP.obs = this.value; guardarBorrador(); };
   $('cPropDet').value = CAP.propDet; $('cPropDet').oninput = function () { CAP.propDet = this.value; guardarBorrador(); };
   $('cRapidas').innerHTML = [100, 95, 90, 85, 80, 70, 60, 50].map(function (v) { return '<button onclick="ponerControl(' + v + ')">' + v + '</button>'; }).join('');
@@ -3228,6 +3238,26 @@ function achicarFoto(archivo) {
 }
 /* ---------- identificar maleza con foto (Pl@ntNet, por medio del servidor) ---------- */
 var ID_FOTO = null;
+/* ---------- días control: de la aplicación de herbicida al muestreo ---------- */
+function diasControlDe(aplic, visita) { return aplic && visita ? difDias(aplic, visita) : null; }
+/** La última fecha de aplicación conocida del lote (de sus visitas de esta zafra), para sugerirla. */
+function ultimaAplicacion(lote) {
+  var k = normLote(lote), mejor = '';
+  [((PROG && PROG.hechas) || {})[k] || {}, hechasLocales()[k] || {}].forEach(function (o) {
+    Object.keys(o).forEach(function (n) { var a = o[n] && o[n][9]; if (a && a > mejor) mejor = a; });
+  });
+  return mejor;
+}
+function pintarAplicacion() {
+  if (!CAP) return;
+  $('cAplic').value = CAP.fechaAplic || ''; $('cAplic').max = CAP.fecha || hoyISO();
+  var d = diasControlDe(CAP.fechaAplic, CAP.fecha);
+  $('cDiasCtrl').innerHTML = d == null ? '' : d < 0 ? '<span style="color:var(--rojo)">después de la visita</span>' : '<b>' + d + '</b> días control';
+  var sug = ultimaAplicacion(CAP.lote);
+  $('cAplicSug').innerHTML = !CAP.fechaAplic && sug && sug <= CAP.fecha ? 'Última aplicación registrada en este lote: <b>' + dmy(sug) + '</b> · ' +
+    '<a href="#" onclick="CAP.fechaAplic=\'' + sug + '\';pintarAplicacion();guardarBorrador();return false">usar esa fecha</a>' : '';
+}
+
 function identificarConFoto(input) {
   var f = input.files && input.files[0]; input.value = '';
   if (!f) return;
@@ -3454,7 +3484,8 @@ function guardarCaptura() {
   var r = promedioPuntos(llenos);
   var gps0 = (llenos.filter(function (p) { return p.gps; })[0] || {}).gps || c.gps;
   var id = uuid();
-  var payload = { token: TOKEN, uuid: id, lote: c.lote, nVisita: c.n, fechaVisita: c.fecha, control: r.control,
+  if (c.fechaAplic && c.fechaAplic > c.fecha) { toast('La fecha de aplicación no puede ser después de la visita.'); return; }
+  var payload = { token: TOKEN, uuid: id, lote: c.lote, nVisita: c.n, fechaVisita: c.fecha, fechaAplicacion: c.fechaAplic || '', control: r.control,
     malezas: r.malezas,
     puntos: llenos.map(function (p) {
       return { control: p.control, malezas: 100 - p.control > 0 ? p.malezas.filter(function (m) { return m.pct > 0; }) : [],
@@ -4117,14 +4148,35 @@ function llenarSupervisores(id) {
 
 function tablaVisitas(locales, lista) {
   if (!locales && !lista.length) return '<div class="vacio">No hay visitas en ese rango.</div>';
-  return '<div class="tabla-env"><table class="tabla"><tr><th></th><th>Fecha</th><th>Finca</th><th>Lote</th><th>Visita</th><th class="num">Control</th><th class="num">Cobertura</th><th>Malezas</th></tr>' +
+  return '<div class="tabla-env"><table class="tabla"><tr><th></th><th>Fecha</th><th>Finca</th><th>Lote</th><th>Visita</th><th class="num">Control</th><th class="num">Cobertura</th><th class="num">Días control</th><th>Malezas</th></tr>' +
     locales + lista.map(function (v) {
       var cl = claseCob(v.cobertura);
       return '<tr class="clic" onclick="verVisita(\'' + h(v.id) + '\')"><td style="white-space:nowrap">' + (v.nFotos ? '📷' + v.nFotos : '') +
         (v.enReporte ? ' <span title="Ya sale en un reporte">📄</span>' : ' <span class="sin-rep" title="Todavía no sale en ningún reporte">sin reporte</span>') + '</td><td>' + dmy(v.fecha) + '</td><td>' + h(v.finca) + '</td><td><b>' + h(v.lote) + '</b></td>' +
         '<td>' + (v.n ? 'V' + v.n : 'Extra') + '</td><td class="num"><span class="pastilla" style="background:' + COLOR_CLASE[cl] + '">' + num(v.control, 1) + ' %</span></td>' +
-        '<td class="num">' + num(v.cobertura, 1) + ' %</td><td>' + h(v.malezas) + '</td></tr>';
+        '<td class="num">' + num(v.cobertura, 1) + ' %</td><td class="num">' + (v.diasControl !== '' && v.diasControl != null ? v.diasControl :
+          '<span class="sin-rep" title="Falta la fecha de aplicación: tóquela para ponerla">falta</span>') + '</td><td>' + h(v.malezas) + '</td></tr>';
     }).join('') + '</table></div>';
+}
+
+function cajaAplicacion(v) {
+  var puede = SES.veEquipo || norm(v.supervisor) === norm(SES.nombre);
+  return '<div><small>Aplicación de herbicida</small><b>' + (v.fechaAplicacion ? dmy(v.fechaAplicacion) : '—') + '</b></div>' +
+    '<div><small>Días control</small><b>' + (v.diasControl !== '' && v.diasControl != null ? v.diasControl : '—') + '</b></div>' +
+    (puede ? '<div class="aplic-edit"><input type="date" id="vAplicF" value="' + (v.fechaAplicacion || '') + '" max="' + v.fecha + '">' +
+      '<button class="btn chico" onclick="guardarAplicacion(\'' + h(v.id) + '\',\'' + v.fecha + '\')">' + (v.fechaAplicacion ? 'Cambiar' : 'Poner fecha') + '</button></div>' : '');
+}
+function guardarAplicacion(id, fechaVisita) {
+  var f = $('vAplicF').value;
+  if (f && f > fechaVisita) return toast('La fecha de aplicación no puede ser después de la visita.');
+  if (navigator.onLine === false) return toast('Para guardar la fecha de aplicación necesita señal.');
+  servidor('setAplicacionVisita', TOKEN, id, f).then(function (r) {
+    $('vAplic').innerHTML = cajaAplicacion({ id: id, fecha: fechaVisita, fechaAplicacion: r.fechaAplicacion, diasControl: r.diasControl,
+      supervisor: (VISITAS.filter(function (x) { return x.id === id; })[0] || {}).supervisor || SES.nombre });
+    VISITAS.forEach(function (x) { if (x.id === id) { x.fechaAplicacion = r.fechaAplicacion; x.diasControl = r.diasControl; } });
+    if ($('hLista')) $('hLista').innerHTML = tablaVisitas('', VISITAS);
+    toast(r.fechaAplicacion ? 'Listo: ' + r.diasControl + ' días control.' : 'Fecha de aplicación quitada.');
+  }).catch(function (e) { toast(e.message); });
 }
 
 function verPendiente(id) {
@@ -4145,6 +4197,7 @@ function verVisita(id) {
       '<p class="sub">' + (v.n ? 'Visita ' + v.n : 'Visita extra') + ' del ' + dmy(v.fecha) + (v.oportunidad ? ' (' + h(v.oportunidad.toLowerCase()) + ')' : '') +
       ' · ' + h(v.supervisor) + (v.apoyo ? ' <span class="apoyo">apoyo a ' + h(v.asignado) + '</span>' : '') + (v.dias !== '' ? ' · ' + v.dias + (v.estadoCultivo === 'PLANTIA' ? ' dds' : ' ddc') : '') + '</p>' +
       '<div class="grande"><div style="background:' + COLOR_CLASE[cl] + '22"><small>Control · ' + ROT_CLASE[cl] + '</small><b style="color:' + COLOR_CLASE[cl] + '">' + num(v.control, 1) + ' %</b></div><div><small>Cobertura de maleza</small><b>' + num(v.cobertura, 1) + ' %</b></div></div>' +
+      '<div class="aplic-caja" id="vAplic">' + cajaAplicacion(v) + '</div>' +
       (v.especies.length ? '<table class="tabla" style="margin-top:10px"><tr><th>Maleza</th><th class="num">% de la maleza</th><th class="num">% del lote</th><th>Etapa</th></tr>' +
         v.especies.map(function (e) { return '<tr><td>' + h(e.nombre) + '</td><td class="num">' + num(e.pct, 1) + '</td><td class="num">' + num(e.pctLote, 1) + '</td><td>' + h(e.etapa) + '</td></tr>'; }).join('') + '</table>' : '') +
       (v.focos && v.focos.length ? '<h3 style="margin:14px 0 6px">Focos y anomalías</h3><div class="lista-focos">' + v.focos.map(function (f, i) {
