@@ -81,6 +81,7 @@
   .bloque h3.ctrl-tit,.ctrl-tit{display:block!important;margin:18px 0 2px;font-size:15px}.ctrl-tit span{display:block;font-size:12px;font-weight:600;color:var(--tenue)}
   .ctrl-fila{margin-top:8px}.ctrl-fila label{margin:0 0 4px}.ctrl-fila > b{display:block;font-size:16px}
   .ctrl-f{display:flex;gap:10px;align-items:center}.ctrl-f input{flex:1 1 auto;min-width:0}.ctrl-fila input[type=text]{margin-bottom:6px}
+  .btn.wa{background:#1FA855;border-color:#1FA855;color:#fff}.grande-wa{width:100%;min-height:56px;font-size:18px;margin-top:6px}
   .tema-seg{display:flex;gap:4px;margin:4px 14px 6px;background:var(--linea2);border-radius:10px;padding:3px}
   .tema-seg button{flex:1;border:0;background:none;border-radius:8px;padding:7px 4px;font:inherit;font-size:13px;font-weight:700;color:var(--texto2);cursor:pointer}
   .tema-seg button.on{background:var(--panel);color:var(--verde-osc);box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -754,6 +755,7 @@
           <button class="btn sec" onclick="reporteVista()">Vista previa</button>
           <button class="btn sec" onclick="reporteGenerar(false)">Sólo guardar PDF</button>
           <button class="btn" onclick="reporteGenerar(true)">Guardar y enviar a la zona</button>
+          <button class="btn wa" onclick="reporteGenerar('wa')">Guardar y mandar por WhatsApp</button>
         </div>
       </div>
       <div class="panel"><h2>Reportes anteriores</h2><div id="rAnteriores"><div class="cargando">…</div></div></div>
@@ -4268,7 +4270,7 @@ function reporteIniciar() {
     $('rAnteriores').innerHTML = l.length ? '<div class="tabla-env"><table class="tabla"><tr><th>Fecha</th><th>Zona</th><th>Fincas</th><th class="num">Visitas</th><th>Enviado</th><th></th></tr>' +
       l.map(function (r) {
         return '<tr><td>' + h(r.fecha) + '</td><td>' + h(r.zona) + '</td><td>' + h(r.fincas) + '</td><td class="num">' + r.visitas + '</td><td>' + (r.enviado ? 'Sí' : 'No') +
-          '</td><td><a href="' + h(r.url) + '" target="_blank">Abrir PDF</a></td></tr>';
+          '</td><td style="white-space:nowrap"><a href="' + h(r.url) + '" target="_blank">Abrir PDF</a> · <a href="#" onclick="compartirReporteWa(\'' + h(r.id) + '\');return false">WhatsApp</a></td></tr>';
       }).join('') + '</table></div>' : '<p class="sub">Todavía no hay reportes.</p>';
   }).catch(function (e) { $('rAnteriores').innerHTML = '<p class="sub">' + h(e.sinRed ? 'Sin señal.' : e.message) + '</p>'; });
   $('rArmar').classList.toggle('oculto', !SES.captura);
@@ -4352,6 +4354,7 @@ function reporteVista() {
 }
 
 function reporteGenerar(enviar) {
+  var wa = enviar === 'wa'; if (wa) enviar = false;
   if (enviar && !confirm('Se va a guardar el PDF y enviar por correo. ¿Seguir?')) return;
   reporteOpciones($('rConMapa').classList.contains('on')).then(function (op) {
     op.enviar = !!enviar;
@@ -4361,7 +4364,35 @@ function reporteGenerar(enviar) {
     mostrar('rAviso', 'ok', 'Listo: <a href="' + h(r.url) + '" target="_blank">' + h(r.nombre) + '</a>' +
       (r.enviado ? '<br>Enviado a ' + h(r.destinatarios.join(', ')) + '.' : ''));
     reporteIniciar();
+    if (wa) compartirReporteWa(r.id);
   }).catch(function (e) { mostrar('rAviso', 'error', h(e.message)); });
+}
+
+/* ---------------------------------------------------- reporte por WhatsApp
+ * En el navegador del celular se manda el PDF como archivo (no queda público).
+ * Donde no se puede (la app, la computadora) se manda el enlace al PDF. */
+function puedeCompartirArchivo() {
+  try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'r.pdf', { type: 'application/pdf' })] })); } catch (e) { return false; }
+}
+function compartirReporteWa(id) {
+  var archivo = puedeCompartirArchivo();
+  abrirModal('<h2>Mandar por WhatsApp</h2><div class="cargando">' + (archivo ? 'Preparando el PDF…' : 'Preparando el enlace al PDF…') + '</div>');
+  json(servidor('whatsappReporte', TOKEN, id, archivo ? 'archivo' : 'enlace')).then(function (r) {
+    var listo = '<h2>Mandar por WhatsApp</h2><p class="sub">' + (archivo ? 'Se manda el PDF como archivo. Escoja WhatsApp y el chat o grupo.' :
+      'Se manda el mensaje con el enlace al PDF. Quien tenga el enlace lo puede abrir.') + '</p>' +
+      '<button class="btn wa grande-wa" id="waIr">📲 Enviar por WhatsApp</button>';
+    abrirModal(listo);
+    if (archivo) {
+      var bin = atob(r.base64), u = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      var f = new File([u], r.nombre, { type: 'application/pdf' });
+      $('waIr').onclick = function () {
+        navigator.share({ files: [f], text: r.texto }).then(cerrarModal).catch(function (e) { if (e && e.name !== 'AbortError') toast('No se pudo compartir: ' + e.message); });
+      };
+    } else {
+      $('waIr').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(r.texto), '_blank'); cerrarModal(); };
+    }
+  }).catch(function (e) { abrirModal('<h2>Mandar por WhatsApp</h2><div class="aviso error">' + h(e.message) + '</div>'); });
 }
 
 /* --------------------------------------------- mapa del reporte en un lienzo */
