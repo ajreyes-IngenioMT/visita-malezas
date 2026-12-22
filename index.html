@@ -1870,7 +1870,7 @@ function textoAyuda(clave) {
     hechas: ['Lotes visitados', 'Lotes con visita registrada en esta zafra, incluidas las que están guardadas en el teléfono y aún no se suben.'],
     omitidas: ['Omitidos', 'Lotes cuya visita no se hizo a tiempo: ya abrió la ventana siguiente, o pasaron 30 días desde que cerró la última.'],
     renovar: ['Por sembrar', 'Lotes que van a renovación. Serán plantía: su programa de visitas empieza cuando se cargue la fecha de siembra.'],
-    excluidos: ['No se visitarán', 'Lotes que se marcaron para no visitar por un motivo (semillero, se va a renovar, etc.). Sus visitas pendientes no cuentan como atrasadas. Se pueden volver a programar desde la tarjeta del lote.'],
+    excluidos: ['No se visitarán', 'Lotes que se marcaron para no visitar por un motivo (semillero, lote sin caña, etc.). Sus visitas pendientes no cuentan como atrasadas. Se pueden volver a programar desde la tarjeta del lote.'],
     margen: ['Margen antes del cierre', 'Días de reserva antes del último día de la ventana. Con 2 días, la visita a campo se pone a más tardar 2 días antes de que cierre la ventana del lote más apurado, por si llueve o surge algo. Sin margen se aprovecha hasta el último día, pero sin colchón.'],
     pSalidas: ['Visitas a campo', 'Cuántas veces hay que ir al campo en el período elegido, ya con los lotes de cada finca agrupados.'],
     pLotes: ['Visitas de lote', 'Cuántos lotes se visitan en total en esas visitas a campo, y cuántas hectáreas suman.'],
@@ -2654,8 +2654,8 @@ function tarjetaLote(it) {
     (SES.captura && it.estado === 'EXCLUIDO' ? '<div class="acc"><button class="btn sec chico" onclick="reactivarLote(\'' + h(it.lote) + '\')">Volver a programar</button></div>' :
      SES.captura && it.estado !== 'RENOVAR' ? '<div class="acc"><button class="btn chico" onclick="abrirCaptura(\'' + h(it.lote) + '\')">Visitar</button>' +
       '<button class="btn sec chico" onclick="verLoteEnMapa(\'' + h(it.zona) + '\',\'' + h(it.finca) + '\',\'' + h(it.lote) + '\')">Mapa</button>' +
-      '<button class="btn sec chico no-vis" onclick="excluirLote(\'' + h(it.lote) + '\')" title="El lote no se va a visitar (semillero, se renueva…)">No visitar</button></div>' :
-     SES.captura && it.estado === 'RENOVAR' ? '<div class="acc"><button class="btn sec chico no-vis" onclick="excluirLote(\'' + h(it.lote) + '\')">No visitar</button></div>' : '') +
+      '<button class="btn sec chico no-vis" onclick="excluirLote(\'' + h(it.lote) + '\')" title="El lote no se va a visitar (semillero, lote sin caña…)">No visitar</button></div>' :
+     '') +
     '</div>';
 }
 
@@ -2666,7 +2666,7 @@ function refrescarVistas() {
   if (TAB === 'mapa' && typeof mapaRepintar === 'function') mapaRepintar(true);
   if (TAB === 'indicadores' && typeof pintarIndicadores === 'function') pintarIndicadores();
 }
-var MOTIVOS_NO_VISITA = ['Semillero', 'Se va a renovar', 'Lote sin caña / abandonado', 'Otro'];
+var MOTIVOS_NO_VISITA = ['Semillero', 'Lote sin caña / abandonado', 'Otro'];
 function excluirLote(lote) {
   var it = AGENDA.filter(function (x) { return normLote(x.lote) === normLote(lote); })[0] || { lote: lote, finca: '' };
   abrirModal('<h2>No visitar el lote ' + h(it.lote) + '</h2><p class="sub">' + h(it.finca) + '. Sus visitas pendientes dejan de contar como atrasadas. ' +
