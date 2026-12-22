@@ -48,6 +48,9 @@
   html[data-tema="oscuro"] .extra-previa.chip-mini{background:#2E2645}
   html[data-tema="oscuro"] .puntos button.fuera{border-color:#7A3A3A;background:#3A1E1E}
   html[data-tema="oscuro"] .estado.OMITIDA{background:#2C3330;color:#A5AEA8}
+  html[data-tema="oscuro"] .estado.EXCLUIDO{background:#2E2840;color:#C9BFE0}
+  html[data-tema="oscuro"] .no-visita{background:#2A2538;color:#DDD5F0}html[data-tema="oscuro"] .no-visita small{color:#A79FBF}
+  html[data-tema="oscuro"] .kpi.excluido b,html[data-tema="oscuro"] .btn.no-vis{color:#C9BFE0}
   html[data-tema="oscuro"] .estado.LOCAL{background:#3A1E1E}
   html[data-tema="oscuro"] .maleza{background:#1E2924}
   html[data-tema="oscuro"] .fotos div{background:#2A322E}
@@ -361,6 +364,10 @@
   .estado.PROXIMA{background:var(--azul-bg);color:var(--azul)}
   .estado.HECHA{background:var(--verde-tenue);color:var(--verde-osc)}
   .estado.OMITIDA{background:#EEE;color:#666}
+  .estado.EXCLUIDO{background:#EEEAF6;color:#5B4A85}.tira i.EXCLUIDA{background:#C9BFE0}.tarjeta.EXCLUIDO{border-left-color:#7E6BA8}
+  .kpi.excluido{border-left-color:#7E6BA8}.kpi.excluido b{color:#5B4A85}
+  .no-visita{background:#F4F1FA;border-left:3px solid #7E6BA8;border-radius:8px;padding:6px 10px;color:#3E3360}
+  .no-visita small{display:block;color:#7A7290;margin-top:2px}.btn.no-vis{color:#5B4A85}
   .estado.LOCAL{background:#FFF0F0;color:var(--rojo)}
   .tarjeta .dato{font-size:14px;color:var(--texto2)}
   .tarjeta .dato b{color:var(--texto)}
@@ -1560,7 +1567,7 @@ function registrosIndicadores() {
     if (it.estado === 'RENOVAR' || !it.visitas) return;
     var base = { zona: String(it.zona), finca: it.finca, lote: it.lote, area: Number(it.area) || 0, sup: it.sup || 'Sin asignar' };
     it.visitas.forEach(function (v) {
-      if (v.estado === 'PROXIMA') return;
+      if (v.estado === 'PROXIMA' || v.estado === 'EXCLUIDA') return;
       var r = Object.assign({ n: v.n, desde: v.ini, hasta: v.fin }, base), h = v.hecha;
       if (h) {
         r.fecha = h[1]; r.control = Number(h[2]); r.dom = h[4] || ''; r.quien = h[5] || ''; r.prop = h[7] || '';
@@ -1863,6 +1870,7 @@ function textoAyuda(clave) {
     hechas: ['Lotes visitados', 'Lotes con visita registrada en esta zafra, incluidas las que están guardadas en el teléfono y aún no se suben.'],
     omitidas: ['Omitidos', 'Lotes cuya visita no se hizo a tiempo: ya abrió la ventana siguiente, o pasaron 30 días desde que cerró la última.'],
     renovar: ['Por sembrar', 'Lotes que van a renovación. Serán plantía: su programa de visitas empieza cuando se cargue la fecha de siembra.'],
+    excluidos: ['No se visitarán', 'Lotes que se marcaron para no visitar por un motivo (semillero, se va a renovar, etc.). Sus visitas pendientes no cuentan como atrasadas. Se pueden volver a programar desde la tarjeta del lote.'],
     margen: ['Margen antes del cierre', 'Días de reserva antes del último día de la ventana. Con 2 días, la visita a campo se pone a más tardar 2 días antes de que cierre la ventana del lote más apurado, por si llueve o surge algo. Sin margen se aprovecha hasta el último día, pero sin colchón.'],
     pSalidas: ['Visitas a campo', 'Cuántas veces hay que ir al campo en el período elegido, ya con los lotes de cada finca agrupados.'],
     pLotes: ['Visitas de lote', 'Cuántos lotes se visitan en total en esas visitas a campo, y cuántas hectáreas suman.'],
@@ -2421,7 +2429,9 @@ function calcularAgenda() {
     var it = { zona: String(r[0]), finca: r[1], lote: r[2], desc: r[3], variedad: r[4], area: r[5],
                cultivo: r[6], base: r[7], sup: r[8], visitas: [], actual: null };
     var k = normLote(it.lote);
-    if (it.cultivo === 'RENOVAR' || !it.base) { it.estado = 'RENOVAR'; out.push(it); return; }
+    var exc = ((PROG && PROG.excluidos) || {})[k];
+    if (exc) it.excluido = { motivo: exc[0], detalle: exc[1], quien: exc[2], fecha: exc[3] };
+    if (it.cultivo === 'RENOVAR' || !it.base) { it.estado = exc ? 'EXCLUIDO' : 'RENOVAR'; out.push(it); return; }
     it.dias = difDias(it.base, hoy);
     var hechas = srv[k] || {}, locales = loc[k] || {};
     it.extra = locales['0'] || hechas['0'] || null;   // visita extra (V0) ya hecha
@@ -2442,6 +2452,12 @@ function calcularAgenda() {
       if (v.estado !== 'VENCIDA') return;
       if (sig ? hoy >= sig.ini : difDias(v.fin, hoy) > MARGEN_ULTIMA) v.estado = 'OMITIDA';
     });
+    /* lote que no se va a visitar (semillero, etc.): lo pendiente no cuenta como atrasado */
+    if (exc) {
+      var ultH = null;
+      it.visitas.forEach(function (v) { if (v.estado === 'HECHA') ultH = v; else v.estado = 'EXCLUIDA'; });
+      it.actual = ultH; it.estado = 'EXCLUIDO'; out.push(it); return;
+    }
     for (var i = 0; i < it.visitas.length; i++) {
       var v = it.visitas[i];
       if (v.estado === 'EN_VENTANA' || v.estado === 'VENCIDA') { it.actual = v; break; }
@@ -2517,6 +2533,7 @@ function filtrarAgenda(conEstado) {
     if (FILTRO_ESTADO === 'hechas') return it.visitas.some(function (v) { return v.estado === 'HECHA'; });
     if (FILTRO_ESTADO === 'omitidas') return it.visitas.some(function (v) { return v.estado === 'OMITIDA'; });
     if (FILTRO_ESTADO === 'renovar') return e === 'RENOVAR';
+    if (FILTRO_ESTADO === 'excluidos') return e === 'EXCLUIDO';
     return true;
   });
 }
@@ -2530,12 +2547,13 @@ function pintarTablero() {
     '<button class="chip ' + (ALCANCE === 'todos' ? 'on' : '') + '" onclick="ALCANCE=\'todos\';pintarTablero()">Todos</button>';
   $('cajaSup').classList.toggle('oculto', ALCANCE === 'mios');
 
-  var base = filtrarAgenda(false), c = { ventana: 0, vencidas: 0, proximas: 0, semana: 0, hechas: 0, omitidas: 0, renovar: 0 };
+  var base = filtrarAgenda(false), c = { ventana: 0, vencidas: 0, proximas: 0, semana: 0, hechas: 0, omitidas: 0, renovar: 0, excluidos: 0 };
   base.forEach(function (it) {
     if (it.estado === 'EN_VENTANA') c.ventana++;
     if (it.estado === 'VENCIDA') c.vencidas++;
     if (it.estado === 'PROXIMA') { c.proximas++; if (difDias(hoy, it.actual.ini) <= prox) c.semana++; }
     if (it.estado === 'RENOVAR') c.renovar++;
+    if (it.estado === 'EXCLUIDO') c.excluidos++;
     it.visitas.forEach(function (v) { if (v.estado === 'HECHA') c.hechas++; if (v.estado === 'OMITIDA') c.omitidas++; });
   });
   /* sin nada para hoy, abrir en lo que viene: así siempre se ve el programa */
@@ -2552,10 +2570,11 @@ function pintarTablero() {
       ' <i class="da"></i>' + c.semana + ' abren</small></button>' +
     k('ventana', 'ventana', c.ventana, 'En ventana') + k('vencidas', 'vencida', c.vencidas, 'Vencidos') +
     k('semana', 'proxima', c.semana, 'Abren en ' + prox + ' días') + k('proximas', 'proxima', c.proximas, 'Próximos (todos)') + k('hechas', 'hecha', c.hechas, 'Lotes visitados') +
-    k('omitidas', 'gris', c.omitidas, 'Omitidos') + (c.renovar ? k('renovar', 'gris', c.renovar, 'Por sembrar') : '');
+    k('omitidas', 'gris', c.omitidas, 'Omitidos') + (c.renovar ? k('renovar', 'gris', c.renovar, 'Por sembrar') : '') +
+    (c.excluidos ? k('excluidos', 'excluido', c.excluidos, 'No se visitarán') : '');
 
   var lista = filtrarAgenda(true);
-  var peso = { VENCIDA: 0, EN_VENTANA: 1, PROXIMA: 2, HECHA: 3, TERMINADO: 4, RENOVAR: 5 };
+  var peso = { VENCIDA: 0, EN_VENTANA: 1, PROXIMA: 2, HECHA: 3, TERMINADO: 4, RENOVAR: 5, EXCLUIDO: 6 };
   lista.sort(function (a, b) {
     if (peso[a.estado] !== peso[b.estado]) return peso[a.estado] - peso[b.estado];
     var fa = a.actual ? (a.estado === 'PROXIMA' ? a.actual.ini : a.actual.fin) : 'z';
@@ -2592,7 +2611,7 @@ function pintarTablero() {
 }
 
 var ROT_ESTADO = { EN_VENTANA: 'En ventana', VENCIDA: 'Vencido', PROXIMA: 'Próximo', HECHA: 'Visitado', OMITIDA: 'Omitido',
-                   TERMINADO: 'Sin visitas', RENOVAR: 'Por sembrar', LOCAL: 'Sin subir' };
+                   TERMINADO: 'Sin visitas', RENOVAR: 'Por sembrar', LOCAL: 'Sin subir', EXCLUIDO: 'No se visitará', EXCLUIDA: 'No se visitará' };
 
 /** Texto "hecha por X (apoyo)" si la hizo alguien que no es el asignado del lote. */
 function quienHizo(hecha, asignado) {
@@ -2604,7 +2623,11 @@ function quienHizo(hecha, asignado) {
 function tarjetaLote(it) {
   var hoy = hoyISO(), a = it.actual, linea = '';
   if (it.estado === 'RENOVAR') linea = '<b>Renovación</b> · será plantía: las visitas se programan cuando se cargue la fecha de siembra.';
-  else if (a) {
+  else if (it.estado === 'EXCLUIDO') {
+    var x = it.excluido;
+    linea = '<div class="no-visita"><b>No se visitará · ' + h(x.motivo) + '</b>' + (x.detalle ? '<br>' + h(x.detalle) : '') +
+      '<small>Marcado por ' + h(x.quien) + (x.fecha ? ' el ' + dmy(x.fecha) : '') + '</small></div>';
+  } else if (a) {
     var cuando = a.estado === 'PROXIMA' ? 'abre en ' + difDias(hoy, a.ini) + ' día(s)'
       : a.estado === 'EN_VENTANA' ? 'quedan ' + difDias(hoy, a.fin) + ' día(s)'
       : a.estado === 'VENCIDA' ? 'venció hace ' + difDias(a.fin, hoy) + ' día(s)' : '';
@@ -2628,9 +2651,51 @@ function tarjetaLote(it) {
       ' · ' + num(it.area, 2) + ' ha · ' + h(it.variedad || '') + '</div>' : '') +
     (it.sup ? '<div class="dato" style="font-size:13px">Supervisor: ' + h(it.sup) + '</div>' : '') +
     (tira ? '<div class="tira">' + tira + '</div>' : '') +
-    (SES.captura && it.estado !== 'RENOVAR' ? '<div class="acc"><button class="btn chico" onclick="abrirCaptura(\'' + h(it.lote) + '\')">Visitar</button>' +
-      '<button class="btn sec chico" onclick="verLoteEnMapa(\'' + h(it.zona) + '\',\'' + h(it.finca) + '\',\'' + h(it.lote) + '\')">Mapa</button></div>' : '') +
+    (SES.captura && it.estado === 'EXCLUIDO' ? '<div class="acc"><button class="btn sec chico" onclick="reactivarLote(\'' + h(it.lote) + '\')">Volver a programar</button></div>' :
+     SES.captura && it.estado !== 'RENOVAR' ? '<div class="acc"><button class="btn chico" onclick="abrirCaptura(\'' + h(it.lote) + '\')">Visitar</button>' +
+      '<button class="btn sec chico" onclick="verLoteEnMapa(\'' + h(it.zona) + '\',\'' + h(it.finca) + '\',\'' + h(it.lote) + '\')">Mapa</button>' +
+      '<button class="btn sec chico no-vis" onclick="excluirLote(\'' + h(it.lote) + '\')" title="El lote no se va a visitar (semillero, se renueva…)">No visitar</button></div>' :
+     SES.captura && it.estado === 'RENOVAR' ? '<div class="acc"><button class="btn sec chico no-vis" onclick="excluirLote(\'' + h(it.lote) + '\')">No visitar</button></div>' : '') +
     '</div>';
+}
+
+/* ---------- marcar un lote para no visitarlo (y volver a programarlo) ---------- */
+function guardarProgLocal() { AGENDA_IDX = null; LS.set('prog', PROG); }
+function refrescarVistas() {
+  prepararIndices(); pintarTablero();
+  if (TAB === 'mapa' && typeof mapaRepintar === 'function') mapaRepintar(true);
+  if (TAB === 'indicadores' && typeof pintarIndicadores === 'function') pintarIndicadores();
+}
+var MOTIVOS_NO_VISITA = ['Semillero', 'Se va a renovar', 'Lote sin caña / abandonado', 'Otro'];
+function excluirLote(lote) {
+  var it = AGENDA.filter(function (x) { return normLote(x.lote) === normLote(lote); })[0] || { lote: lote, finca: '' };
+  abrirModal('<h2>No visitar el lote ' + h(it.lote) + '</h2><p class="sub">' + h(it.finca) + '. Sus visitas pendientes dejan de contar como atrasadas. ' +
+    'Las que ya se hicieron se conservan, y se puede volver a programar cuando quiera.</p>' +
+    '<label>Motivo</label><div class="chips" id="exMotivo">' + MOTIVOS_NO_VISITA.map(function (m) {
+      return '<button class="chip" onclick="document.querySelectorAll(\'#exMotivo .chip\').forEach(function(c){c.classList.remove(\'on\')});this.classList.add(\'on\')">' + h(m) + '</button>'; }).join('') + '</div>' +
+    '<label for="exDetalle">Detalle (opcional, obligatorio si es "Otro")</label><textarea id="exDetalle" maxlength="200" placeholder="Ej.: pasa a semillero de la variedad CG02-163"></textarea>' +
+    '<div class="fila" style="margin-top:10px"><button class="btn sec" onclick="cerrarModal()">Cancelar</button><button class="btn" id="exGuardar">Guardar</button></div>');
+  $('exGuardar').onclick = function () {
+    var on = document.querySelector('#exMotivo .chip.on'), motivo = on ? on.textContent : '', det = $('exDetalle').value.trim();
+    if (!motivo) return toast('Escoja el motivo.');
+    if (motivo === 'Otro' && !det) return toast('Escriba el motivo.');
+    if (navigator.onLine === false) return toast('Para marcar el lote necesita señal.');
+    this.disabled = true;
+    servidor('excluirLote', TOKEN, it.lote, motivo, det).then(function (r) {
+      if (PROG) (PROG.excluidos || (PROG.excluidos = {}))[normLote(r.lote)] = r.excluido;
+      guardarProgLocal(); cerrarModal(); refrescarVistas();
+      toast('Lote ' + r.lote + ': no se visitará.');
+    }).catch(function (e) { $('exGuardar').disabled = false; toast(e.message); });
+  };
+}
+function reactivarLote(lote) {
+  if (!confirm('¿Volver a programar las visitas del lote ' + lote + '?')) return;
+  if (navigator.onLine === false) return toast('Para esto necesita señal.');
+  servidor('reactivarLote', TOKEN, lote).then(function (r) {
+    if (PROG && PROG.excluidos) delete PROG.excluidos[normLote(r.lote)];
+    guardarProgLocal(); refrescarVistas();
+    toast('Lote ' + r.lote + ' vuelve al programa.');
+  }).catch(function (e) { toast(e.message); });
 }
 
 function exportarAgenda() {
@@ -3711,7 +3776,7 @@ function dondeEstoy() {
  * ========================================================================== */
 var MAPA_FOCO_SIN_POPUP = false, MAPA_FOCO_PUNTO = null, LSEL = null;
 var LRENDER = null, LMAPA = null, LCAPA = null, LYO = null, LCAPAS = {}, MAPA_FOCO = null;
-var COLOR_EST = { EN_VENTANA: '#E8A317', VENCIDA: '#D32F2F', PROXIMA: '#4A90D9', HECHA: '#1E9E4A', OMITIDA: '#9E9E9E', TERMINADO: '#1E9E4A' };
+var COLOR_EST = { EN_VENTANA: '#E8A317', VENCIDA: '#D32F2F', PROXIMA: '#4A90D9', HECHA: '#1E9E4A', OMITIDA: '#9E9E9E', TERMINADO: '#1E9E4A', EXCLUIDO: '#7E6BA8', EXCLUIDA: '#7E6BA8' };
 
 function cargarLeaflet() {
   if (window.L && L.map) return Promise.resolve();
